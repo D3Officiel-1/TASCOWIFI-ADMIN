@@ -96,9 +96,18 @@ const itemVariants = {
 
 export default function DashboardPage() {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [greeting, setGreeting] = useState({ text: 'Bonjour', emoji: '☀️' });
 
   useEffect(() => {
     setIsLoaded(true);
+    
+    // Déterminer le message d'accueil côté client pour éviter les erreurs d'hydratation
+    const hours = new Date().getHours();
+    if (hours >= 5 && hours < 19) {
+      setGreeting({ text: 'Bonjour', emoji: '☀️' });
+    } else {
+      setGreeting({ text: 'Bonsoir', emoji: '🌙' });
+    }
   }, []);
 
   const stats = [
@@ -156,7 +165,7 @@ export default function DashboardPage() {
             <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-                  Bonjour, <span className="text-sky-500">Admin</span>
+                  {greeting.text} {greeting.emoji}, <span className="text-sky-500">Admin</span>
                 </h1>
                 <p className="text-slate-500 font-medium mt-1">
                   Voici l'état actuel de votre infrastructure <span className="text-sky-500 font-bold">TASCOWIFI</span>.
