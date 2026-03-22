@@ -31,6 +31,12 @@ import { BarreNavTablette } from '@/components/barre-nav-tablette';
 import { BarreNavOrdinateur } from '@/components/barre-nav-ordinateur';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogTrigger 
+} from '@/components/ui/dialog';
+import { CreateVoucherForm } from '@/components/create-voucher-form';
 
 const data = [
   { name: '00:00', value: 400, baseline: 300 },
@@ -166,9 +172,16 @@ export default function DashboardPage() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <Button className="w-full md:w-auto rounded-2xl h-12 px-6 shadow-lg shadow-sky-500/20 hover:scale-[1.02] active:scale-95 transition-all bg-sky-500/80 backdrop-blur-md hover:bg-sky-600 border border-white/20 font-bold text-white">
-                  <Plus className="mr-2 h-5 w-5" /> Nouveau Voucher
-                </Button>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button className="w-full md:w-auto rounded-2xl h-12 px-6 shadow-lg shadow-sky-500/20 hover:scale-[1.02] active:scale-95 transition-all bg-sky-500/80 backdrop-blur-md hover:bg-sky-600 border border-white/20 font-bold text-white">
+                      <Plus className="mr-2 h-5 w-5" /> Nouveau Voucher
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="sm:max-w-[600px] p-0 bg-transparent border-none shadow-none">
+                    <CreateVoucherForm />
+                  </DialogContent>
+                </Dialog>
               </div>
             </motion.div>
 
