@@ -218,35 +218,33 @@ export default function VouchersPage() {
         </motion.div>
       </motion.div>
 
-      {/* Zone d'impression multi-pages ultra-optimisée */}
-      <div className="hidden print:block p-4 bg-white">
+      {/* Zone d'impression multi-pages ultra-optimisée avec guides de coupe */}
+      <div className="hidden print:block p-0 bg-white">
         {sortedPlanTypes.map((plan, pIdx) => (
-          <div key={plan} className={cn("w-full mb-10", pIdx < sortedPlanTypes.length - 1 ? "break-after-page" : "")}>
-            <div className="text-center mb-6">
+          <div key={plan} className={cn("w-full mb-0", pIdx < sortedPlanTypes.length - 1 ? "break-after-page" : "")}>
+            <div className="text-center py-6 border-b border-dashed border-slate-300">
               <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase">TASCOWIFI - TICKETS {plan.toUpperCase()}</h1>
               <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">
                 Généré le : {mounted ? new Date().toLocaleDateString() : ''} • Page {pIdx + 1}
               </p>
             </div>
             
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-5 gap-0 border-l border-t border-dashed border-slate-400">
               {vouchersByPlan[plan].map((v, i) => (
-                <div key={i} className="border border-slate-300 rounded-lg p-2 flex flex-col items-center gap-1 break-inside-avoid bg-white mb-1 shadow-sm h-32 justify-center relative overflow-hidden">
-                  <div className="absolute top-0 left-0 w-full h-0.5 bg-sky-500/20" />
-                  
-                  <div className="w-full flex justify-between items-start">
+                <div key={i} className="border-r border-b border-dashed border-slate-400 p-3 flex flex-col items-center gap-1 break-inside-avoid bg-white h-32 justify-center relative overflow-hidden">
+                  <div className="w-full flex justify-between items-start mb-1">
                     <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
                     <p className="text-[6px] font-bold text-sky-500 uppercase leading-none">{v.user}</p>
                   </div>
 
                   <div className="text-center w-full py-1">
                     <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
-                    <div className="text-xs font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1 rounded-sm border border-slate-100">
+                    <div className="text-sm font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1.5 rounded-sm border border-slate-100 shadow-sm">
                       {v.id}
                     </div>
                   </div>
 
-                  <div className="text-center">
+                  <div className="text-center mt-1">
                     <p className="text-[5px] font-medium text-slate-400 leading-tight italic">
                       Saisissez ce code sur <br/> la page de connexion.
                     </p>
