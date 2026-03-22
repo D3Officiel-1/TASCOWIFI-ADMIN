@@ -1,10 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import Image from 'next/image';
-import { Button } from '@/components/ui/button';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowRight } from 'lucide-react';
 
 export default function SplashPage() {
   const splashImage = PlaceHolderImages.find((img) => img.id === 'splash-bg');
@@ -46,29 +43,9 @@ export default function SplashPage() {
           </div>
         </div>
         
-        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter mb-4 bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/60">
+        <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/60">
           TASCOWIFI ADMIN
         </h1>
-        
-        <p className="text-xl text-muted-foreground mb-12 max-w-md leading-relaxed">
-          Gérez votre infrastructure réseau avec précision et efficacité via notre portail d'administration dédié.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-          <Button asChild size="lg" className="rounded-full px-10 h-14 text-base font-bold transition-all hover:scale-105 shadow-xl shadow-primary/20">
-            <Link href="/dashboard">
-              Accéder au Panel <ArrowRight className="ml-2 h-5 w-5" />
-            </Link>
-          </Button>
-          <Button variant="outline" size="lg" className="rounded-full px-10 h-14 text-base font-bold backdrop-blur-sm bg-background/50 transition-all hover:bg-background/80 border-white/20">
-            <Link href="/login">Se connecter</Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <div className="absolute bottom-8 z-10 text-xs font-medium tracking-widest text-muted-foreground/50 uppercase">
-        © {new Date().getFullYear()} TASCOWIFI Infrastructure. Tous droits réservés.
       </div>
     </div>
   );
