@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useMemo } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -71,7 +71,13 @@ export function BarreNavMobile() {
   const pathname = usePathname();
   const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
-  const activeIndex = navItems.findIndex(item => item.href === pathname);
+  
+  // Calcul de l'index actif avec une valeur par défaut sécurisée
+  const activeIndex = useMemo(() => {
+    const index = navItems.findIndex(item => item.href === pathname);
+    return index === -1 ? 0 : index;
+  }, [pathname]);
+
   const itemWidthPercent = 100 / navItems.length;
 
   const handleDragEnd = (event: any, info: any) => {
@@ -97,14 +103,14 @@ export function BarreNavMobile() {
         transition={{ type: 'spring', damping: 25, stiffness: 120 }}
         className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/40 backdrop-blur-[5px] shadow-[0_20px_50px_rgba(14,165,233,0.3),_inset_0_1px_2px_rgba(255,255,255,0.4),_inset_0_-1px_2px_rgba(0,0,0,0.1)] rounded-[40px] border border-white/30 overflow-hidden select-none touch-none"
       >
-        {/* Effet d'épaisseur cristalline (Highlight supérieur) */}
+        {/* Effet d'épaisseur cristalline */}
         <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/60 to-transparent z-10" />
         
-        {/* Bordures cristallines (Lueur interne) */}
+        {/* Bordures cristallines */}
         <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none" />
         <div className="absolute inset-0 bg-sky-400/5 pointer-events-none" />
 
-        {/* Sélecteur Liquide Déformable - Centrage Dynamique Optimisé */}
+        {/* Sélecteur Liquide Déformable - Positionnement Magnétique */}
         <motion.div 
           drag="x"
           dragConstraints={containerRef}
@@ -119,32 +125,29 @@ export function BarreNavMobile() {
           animate={{ 
             left: `${(activeIndex * itemWidthPercent) + (itemWidthPercent * 0.1)}%`,
             width: `${itemWidthPercent * 0.8}%`,
-            scaleX: 1,
-            scaleY: 1,
           }}
           transition={{ 
             type: 'spring', 
-            stiffness: 350, 
+            stiffness: 400, 
             damping: 30,
-            mass: 0.8,
-            left: { type: 'spring', stiffness: 350, damping: 25 },
+            mass: 0.6,
           }}
-          className="absolute top-1.5 bottom-1.5 z-30 bg-white/10 backdrop-blur-[2px] rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing origin-center"
+          className="absolute top-2 bottom-2 z-30 bg-white/20 backdrop-blur-[4px] rounded-[32px] border border-white/30 shadow-xl cursor-grab active:cursor-grabbing"
         >
-          {/* Brillance interne liquide mouvante */}
+          {/* Brillance interne liquide */}
           <motion.div 
             animate={{
-              x: [-2, 2, -2],
-              opacity: [0.1, 0.3, 0.1]
+              x: [-1, 1, -1],
+              opacity: [0.2, 0.4, 0.2]
             }}
             transition={{
-              duration: 4,
+              duration: 3,
               repeat: Infinity,
               ease: "easeInOut"
             }}
-            className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent rounded-[32px] pointer-events-none" 
+            className="absolute inset-0 bg-gradient-to-br from-white/50 to-transparent rounded-[32px] pointer-events-none" 
           />
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-white/30 blur-[2px] rounded-full" />
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-white/40 blur-[2px] rounded-full" />
         </motion.div>
 
         {navItems.map((item, index) => {
@@ -159,11 +162,11 @@ export function BarreNavMobile() {
             >
               <motion.div 
                 animate={{
-                  scale: isActive ? 1.15 : 1,
+                  scale: isActive ? 1.2 : 1,
                   y: isActive ? -1 : 0,
-                  opacity: isActive ? 1 : 0.5
+                  opacity: isActive ? 1 : 0.6
                 }}
-                transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                transition={{ type: 'spring', stiffness: 500, damping: 25 }}
                 className={cn(
                   "relative flex items-center justify-center transition-colors duration-300",
                   isActive ? "text-white" : "text-sky-100"
@@ -173,13 +176,13 @@ export function BarreNavMobile() {
                   {isActive && (
                     <motion.div 
                       initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1.6, opacity: 1 }}
+                      animate={{ scale: 1.8, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
                       className="absolute inset-0 flex items-center justify-center -z-10"
                     >
                       <Lottie 
                         animationData={activeTabPulse} 
-                        className="w-24 h-24 opacity-30" 
+                        className="w-24 h-24 opacity-40" 
                         loop={true}
                       />
                     </motion.div>
@@ -188,7 +191,7 @@ export function BarreNavMobile() {
 
                 <Icon className={cn(
                   "h-6 w-6 transition-all duration-500",
-                  isActive ? "drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]" : ""
+                  isActive ? "drop-shadow-[0_0_12px_rgba(255,255,255,0.7)]" : ""
                 )} />
               </motion.div>
             </div>
