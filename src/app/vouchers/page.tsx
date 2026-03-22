@@ -1,7 +1,7 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Zap, 
@@ -45,6 +45,12 @@ const VOUCHERS_DATA = [
 ];
 
 export default function VouchersPage() {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const handlePrint = () => {
     window.print();
   };
@@ -167,7 +173,9 @@ export default function VouchersPage() {
       <div className="hidden print:block">
         <div className="text-center mb-10">
           <h1 className="text-3xl font-black text-slate-900 tracking-tighter">TASCOWIFI - ACCÈS RÉSEAU</h1>
-          <p className="text-xs font-bold text-slate-500 mt-2 uppercase tracking-[0.3em]">Émis le : {new Date().toLocaleDateString()}</p>
+          <p className="text-xs font-bold text-slate-500 mt-2 uppercase tracking-[0.3em]">
+            Émis le : {mounted ? new Date().toLocaleDateString() : ''}
+          </p>
         </div>
         
         <div className="grid grid-cols-2 gap-10">
