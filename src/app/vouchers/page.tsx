@@ -17,19 +17,11 @@ import {
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { BarreNavMobile } from '@/components/barre-nav-mobile';
 import { BarreNavTablette } from '@/components/barre-nav-tablette';
 import { BarreNavOrdinateur } from '@/components/barre-nav-ordinateur';
+import { CreateVoucherForm } from '@/components/create-voucher-form';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -49,17 +41,6 @@ const itemVariants = {
 };
 
 export default function VouchersPage() {
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedCount, setGeneratedCount] = useState(0);
-
-  const handleGenerate = () => {
-    setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
-      setGeneratedCount(prev => prev + 1);
-    }, 2000);
-  };
-
   return (
     <div className="flex h-screen overflow-hidden bg-white">
       <BarreNavTablette />
@@ -89,91 +70,9 @@ export default function VouchersPage() {
             </motion.div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Carte de Création de Voucher */}
+              {/* Composant de Création de Voucher */}
               <motion.div variants={itemVariants} className="lg:col-span-2">
-                <Card className="border-none shadow-[0_20px_60px_rgba(14,165,233,0.08)] bg-white/60 backdrop-blur-xl rounded-[40px] overflow-hidden border border-white/40">
-                  <CardHeader className="p-8 pb-4">
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 bg-sky-500/10 rounded-2xl">
-                        <Plus className="h-6 w-6 text-sky-500" />
-                      </div>
-                      <div>
-                        <CardTitle className="text-xl md:text-2xl font-black">Nouveau Voucher</CardTitle>
-                        <CardDescription className="font-bold text-xs uppercase tracking-widest text-slate-400">Configuration du ticket d'accès</CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-8 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Forfait / Durée</Label>
-                        <Select defaultValue="1h">
-                          <SelectTrigger className="h-14 rounded-2xl bg-white/50 border-slate-100 font-bold focus:ring-sky-500/20">
-                            <SelectValue placeholder="Sélectionner un plan" />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-2xl border-slate-100 shadow-xl">
-                            <SelectItem value="1h" className="rounded-xl font-bold">1 Heure (Standard)</SelectItem>
-                            <SelectItem value="3h" className="rounded-xl font-bold">3 Heures (Premium)</SelectItem>
-                            <SelectItem value="24h" className="rounded-xl font-bold">24 Heures (Full Access)</SelectItem>
-                            <SelectItem value="7d" className="rounded-xl font-bold">Hebdomadaire</SelectItem>
-                            <SelectItem value="free" className="rounded-xl font-bold">Libre / Public</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Nombre de Tickets</Label>
-                        <Input 
-                          type="number" 
-                          placeholder="Ex: 5" 
-                          defaultValue="1"
-                          className="h-14 rounded-2xl bg-white/50 border-slate-100 font-bold focus:ring-sky-500/20"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-xs font-black uppercase tracking-widest text-slate-500 ml-1">Nom du Client / Note (Optionnel)</Label>
-                      <Input 
-                        placeholder="Ex: Jean Dupont - Bureau 402" 
-                        className="h-14 rounded-2xl bg-white/50 border-slate-100 font-bold focus:ring-sky-500/20"
-                      />
-                    </div>
-
-                    <div className="pt-4">
-                      <Button 
-                        onClick={handleGenerate}
-                        disabled={isGenerating}
-                        className="w-full h-16 rounded-[28px] text-lg font-black shadow-lg shadow-sky-500/30 bg-sky-500/80 backdrop-blur-md hover:bg-sky-600 transition-all active:scale-95 group relative overflow-hidden"
-                      >
-                        <AnimatePresence mode="wait">
-                          {isGenerating ? (
-                            <motion.div 
-                              key="loading"
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -10 }}
-                              className="flex items-center gap-3"
-                            >
-                              <Zap className="h-6 w-6 animate-pulse text-white" />
-                              Génération en cours...
-                            </motion.div>
-                          ) : (
-                            <motion.div 
-                              key="idle"
-                              initial={{ opacity: 0, y: 10 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -10 }}
-                              className="flex items-center gap-3"
-                            >
-                              <Ticket className="h-6 w-6 group-hover:rotate-12 transition-transform" />
-                              Générer les Vouchers
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
+                <CreateVoucherForm />
               </motion.div>
 
               {/* Sidebar Info */}
@@ -198,7 +97,7 @@ export default function VouchersPage() {
                 <motion.div variants={itemVariants}>
                   <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl overflow-hidden">
                     <CardHeader className="p-6">
-                      <CardTitle className="text-sm font-black flex items-center gap-2">
+                      <CardTitle className="text-sm font-black flex items-center gap-2 text-slate-900">
                         <AlertCircle className="h-4 w-4 text-sky-500" />
                         AIDE RAPIDE
                       </CardTitle>
