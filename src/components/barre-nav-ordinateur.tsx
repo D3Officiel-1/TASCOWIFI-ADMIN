@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 
 export function BarreNavOrdinateur() {
   return (
-    <header className="hidden lg:flex items-center justify-between px-8 h-20 bg-white/60 backdrop-blur-xl border border-white/40 rounded-[28px] sticky top-0 z-50 w-full shadow-[0_20px_40px_rgba(14,165,233,0.05)] transition-all duration-500 hover:shadow-[0_25px_60px_rgba(14,165,233,0.08)] mb-8">
+    <header className="hidden lg:flex items-center justify-between px-8 h-20 bg-white/60 backdrop-blur-xl border border-white/40 rounded-[28px] z-50 w-full shadow-[0_20px_40px_rgba(14,165,233,0.05)] transition-all duration-500 hover:shadow-[0_25px_60px_rgba(14,165,233,0.08)]">
       {/* Zone de Recherche */}
       <div className="flex items-center w-full max-w-md">
         <div className="relative w-full group">

@@ -129,10 +129,13 @@ export default function DashboardPage() {
       <BarreNavTablette />
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8 scroll-smooth">
-          {/* La navigation ordinateur est maintenant sticky à l'intérieur de la zone défilante */}
+        {/* Header fixe (non scrollable) pour ordinateur */}
+        <div className="hidden lg:block bg-slate-50/30 px-8 pt-8">
           <BarreNavOrdinateur />
+        </div>
 
+        {/* Zone de contenu scrollable */}
+        <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8 scroll-smooth">
           <motion.div
             variants={containerVariants}
             initial="hidden"
