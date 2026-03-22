@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -55,35 +55,57 @@ const networkAnimation = {
   ]
 };
 
+const LOADING_STEPS = [
+  "Initialisation du noyau...",
+  "Analyse des protocoles...",
+  "Sécurisation des accès...",
+  "Synchronisation réseau...",
+  "Optimisation de l'interface...",
+  "Prêt pour le déploiement."
+];
+
 export default function SplashPage() {
   const [mounted, setMounted] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
+  const [currentStep, setCurrentStep] = useState(0);
   const router = useRouter();
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
   useEffect(() => {
     setMounted(true);
     
-    // Simulation de chargement
+    const duration = 4000;
+    const intervalTime = 30;
+    const totalSteps = duration / intervalTime;
+    const increment = 100 / totalSteps;
+
     const interval = setInterval(() => {
       setLoadingProgress(prev => {
         if (prev >= 100) {
           clearInterval(interval);
           return 100;
         }
-        return prev + 1;
+        return prev + increment;
       });
-    }, 30);
+    }, intervalTime);
 
     const timer = setTimeout(() => {
       router.push('/dashboard');
-    }, 4000);
+    }, duration + 500);
 
     return () => {
       clearTimeout(timer);
       clearInterval(interval);
     };
   }, [router]);
+
+  useEffect(() => {
+    const stepIndex = Math.min(
+      Math.floor((loadingProgress / 100) * LOADING_STEPS.length),
+      LOADING_STEPS.length - 1
+    );
+    setCurrentStep(stepIndex);
+  }, [loadingProgress]);
 
   if (!mounted) return null;
 
@@ -100,24 +122,24 @@ export default function SplashPage() {
       </div>
 
       {/* Particules Flottantes */}
-      {[...Array(6)].map((_, i) => (
+      {[...Array(8)].map((_, i) => (
         <motion.div
           key={i}
           initial={{ opacity: 0, y: 100 }}
           animate={{ 
             opacity: [0, 0.4, 0],
             y: -200,
-            x: Math.sin(i) * 100
+            x: Math.sin(i) * 150
           }}
           transition={{
-            duration: 8 + i,
+            duration: 10 + i,
             repeat: Infinity,
-            delay: i * 1.5,
+            delay: i * 1.2,
             ease: "linear"
           }}
-          className="absolute w-2 h-2 rounded-full bg-sky-200 blur-sm"
+          className="absolute w-2 h-2 rounded-full bg-sky-300 blur-sm"
           style={{
-            left: `${15 + i * 15}%`,
+            left: `${10 + i * 12}%`,
             bottom: '10%'
           }}
         />
@@ -127,58 +149,72 @@ export default function SplashPage() {
       <div className="relative z-10 flex flex-col items-center">
         {/* Logo avec effet de lueur */}
         <motion.div
-          initial={{ scale: 0.5, opacity: 0, rotate: -10 }}
-          animate={{ scale: 1, opacity: 1, rotate: 0 }}
+          initial={{ scale: 0.8, opacity: 0, y: 20 }}
+          animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{
             type: "spring",
-            stiffness: 80,
-            damping: 12,
-            duration: 1.2
+            stiffness: 100,
+            damping: 15,
+            duration: 1.5
           }}
           className="relative"
         >
-          {/* Halo pulsant */}
+          {/* Halo pulsant complexe */}
           <motion.div
             animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.2, 0.4, 0.2],
+              scale: [1, 1.3, 1],
+              opacity: [0.3, 0.5, 0.3],
             }}
             transition={{
-              duration: 3,
+              duration: 4,
               repeat: Infinity,
               ease: "easeInOut"
             }}
-            className="absolute inset-[-20px] bg-sky-400/20 rounded-full blur-3xl"
+            className="absolute inset-[-40px] bg-sky-400/10 rounded-full blur-3xl"
           />
           
-          <div className="relative w-44 h-44 md:w-56 md:h-56 p-6 rounded-full bg-white/80 backdrop-blur-sm shadow-[0_20px_50px_rgba(186,230,253,0.3)] flex items-center justify-center border border-white/50">
+          <div className="relative w-48 h-48 md:w-64 md:h-64 p-8 rounded-full bg-white/40 backdrop-blur-md shadow-[0_25px_60px_rgba(186,230,253,0.4)] flex items-center justify-center border border-white/60 group overflow-hidden">
+            {/* Effet de balayage lumineux sur le logo */}
+            <motion.div
+              animate={{
+                left: ['-100%', '200%']
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut",
+                delay: 1
+              }}
+              className="absolute top-0 bottom-0 w-1/2 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-12"
+            />
+            
             {logoImage && (
               <Image
                 src={logoImage.imageUrl}
                 alt="Logo TASCOWIFI"
-                width={180}
-                height={180}
-                className="object-contain"
+                width={200}
+                height={200}
+                className="object-contain relative z-10"
                 priority
               />
             )}
           </div>
         </motion.div>
 
-        {/* Titre Animé Lettre par Lettre */}
-        <div className="mt-12 overflow-hidden flex">
+        {/* Titre avec animation de lettres */}
+        <div className="mt-14 overflow-hidden flex">
           {"TASCOWIFI ADMIN".split("").map((char, i) => (
             <motion.span
               key={i}
-              initial={{ y: 80, opacity: 0 }}
+              initial={{ y: 100, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{
-                delay: 0.8 + (i * 0.04),
+                delay: 0.5 + (i * 0.05),
                 type: "spring",
-                stiffness: 100,
+                stiffness: 80,
                 damping: 20
               }}
-              className={`text-4xl md:text-6xl font-black tracking-tighter ${char === " " ? "w-4" : "text-sky-500 drop-shadow-sm"}`}
+              className={`text-5xl md:text-7xl font-black tracking-tighter ${char === " " ? "w-6" : "text-sky-500 drop-shadow-md"}`}
               style={{
                 fontFamily: 'Inter, sans-serif'
               }}
@@ -188,24 +224,59 @@ export default function SplashPage() {
           ))}
         </div>
 
-        {/* Sous-titre et barre de progression */}
+        {/* Section de Chargement Réinventée */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2, duration: 1 }}
-          className="mt-8 flex flex-col items-center gap-4"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 1.5, duration: 0.8 }}
+          className="mt-12 w-80 md:w-96 flex flex-col items-center"
         >
-          <span className="text-sky-400 font-bold tracking-[0.3em] text-xs uppercase">
-            Initialisation du système
-          </span>
+          {/* Messages de chargement dynamiques */}
+          <div className="h-6 mb-4 overflow-hidden relative w-full text-center">
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={currentStep}
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -20, opacity: 0 }}
+                transition={{ duration: 0.4, ease: "easeInOut" }}
+                className="absolute inset-0 text-sky-400 font-bold tracking-[0.15em] text-[10px] md:text-xs uppercase"
+              >
+                {LOADING_STEPS[currentStep]}
+              </motion.span>
+            </AnimatePresence>
+          </div>
           
-          <div className="w-48 h-1 bg-sky-100 rounded-full overflow-hidden shadow-inner">
+          {/* Barre de progression ultra-moderne */}
+          <div className="relative w-full h-1.5 bg-sky-100/50 rounded-full overflow-hidden shadow-inner border border-sky-200/20 backdrop-blur-sm">
+            {/* Remplissage principal */}
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${loadingProgress}%` }}
-              className="h-full bg-gradient-to-r from-sky-400 to-sky-600 shadow-[0_0_10px_rgba(14,165,233,0.5)]"
+              transition={{ ease: "linear" }}
+              className="absolute left-0 top-0 h-full bg-gradient-to-r from-sky-400 via-sky-500 to-sky-600 shadow-[0_0_15px_rgba(14,165,233,0.6)]"
+            />
+            
+            {/* Effet de brillance qui voyage */}
+            <motion.div
+              animate={{
+                left: ['-50%', '150%']
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                ease: "linear"
+              }}
+              className="absolute top-0 bottom-0 w-24 bg-gradient-to-r from-transparent via-white/80 to-transparent"
             />
           </div>
+
+          {/* Pourcentage discret */}
+          <motion.span
+            className="mt-3 text-sky-300 font-mono text-[10px] tabular-nums"
+          >
+            {Math.round(loadingProgress)}%
+          </motion.span>
         </motion.div>
       </div>
     </div>
