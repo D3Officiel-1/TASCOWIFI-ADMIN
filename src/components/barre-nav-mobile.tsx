@@ -93,10 +93,10 @@ export function BarreNavMobile() {
     <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 md:hidden">
       <motion.nav 
         ref={containerRef}
-        initial={{ y: 100, opacity: 0, scale: 0.98 }}
+        initial={{ y: 100, opacity: 0, scale: 0.99 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ type: 'spring', damping: 25, stiffness: 120 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/20 backdrop-blur-[5px] shadow-[0_15px_35px_rgba(14,165,233,0.2)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
+        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/40 backdrop-blur-[5px] shadow-[0_15px_35px_rgba(14,165,233,0.2)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
       >
         {/* Effets Glassmorphism additionnels */}
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
