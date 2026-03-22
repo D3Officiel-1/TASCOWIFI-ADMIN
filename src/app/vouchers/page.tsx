@@ -42,6 +42,35 @@ const VOUCHERS_DATA = [
   { id: '8293', plan: '1 Heure', type: 'STANDARD', status: 'EXPIRÉ', user: 'Chambre 105' },
   { id: '8294', plan: '7 Jours', type: 'EXECUTIVE', status: 'ACTIF', user: 'Direction' },
   { id: '8295', plan: '3 Heures', type: 'PREMIUM', status: 'EN ATTENTE', user: 'Restaurant' },
+  { id: '8296', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8297', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8298', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8299', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8300', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8301', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8302', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8303', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8304', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8305', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8306', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8307', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8308', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8309', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8310', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8311', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8312', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8313', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8314', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8315', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8316', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8317', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8318', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8319', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8320', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8321', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8322', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8323', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: '8324', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
 ];
 
 export default function VouchersPage() {
@@ -169,45 +198,35 @@ export default function VouchersPage() {
         </motion.div>
       </motion.div>
 
-      {/* Zone d'impression dédiée (Masquée à l'écran, Visible uniquement sur papier) */}
-      <div className="hidden print:block">
-        <div className="text-center mb-10">
-          <h1 className="text-3xl font-black text-slate-900 tracking-tighter">TASCOWIFI - ACCÈS RÉSEAU</h1>
-          <p className="text-xs font-bold text-slate-500 mt-2 uppercase tracking-[0.3em]">
-            Émis le : {mounted ? new Date().toLocaleDateString() : ''}
+      {/* Zone d'impression ultra-optimisée (5 colonnes pour > 30 vouchers/page) */}
+      <div className="hidden print:block p-4">
+        <div className="text-center mb-6">
+          <h1 className="text-xl font-black text-slate-900 tracking-tighter">TASCOWIFI - TICKETS RÉSEAU</h1>
+          <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">
+            Généré le : {mounted ? new Date().toLocaleDateString() : ''}
           </p>
         </div>
         
-        <div className="grid grid-cols-2 gap-10">
+        <div className="grid grid-cols-5 gap-2">
           {unusedVouchers.map((v, i) => (
-            <div key={i} className="border-[3px] border-slate-300 rounded-[30px] p-8 flex flex-col items-center gap-6 break-inside-avoid bg-white mb-6">
-              <div className="flex justify-between items-center w-full border-b border-dashed border-slate-200 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-sky-50 rounded-xl">
-                    <Zap className="h-6 w-6 text-sky-500" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{v.plan}</p>
-                    <p className="text-lg font-black text-slate-900">{v.type}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Utilisateur</p>
-                  <p className="text-xs font-black text-slate-900">{v.user}</p>
-                </div>
+            <div key={i} className="border border-slate-300 rounded-lg p-2 flex flex-col items-center gap-1 break-inside-avoid bg-white mb-1 shadow-sm h-32 justify-center relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-0.5 bg-sky-500/20" />
+              
+              <div className="w-full flex justify-between items-start">
+                <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
+                <p className="text-[6px] font-bold text-sky-500 uppercase leading-none">{v.user}</p>
               </div>
 
-              <div className="text-center py-4 w-full">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-4">CODE D'ACCÈS WIFI</p>
-                <div className="text-4xl font-mono font-black text-sky-500 tracking-[0.1em] bg-slate-50 px-6 py-8 rounded-[24px] border border-slate-100">
-                  TASCO-{v.id}
+              <div className="text-center w-full py-1">
+                <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
+                <div className="text-xs font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1 rounded-sm border border-slate-100">
+                  T-{v.id}
                 </div>
               </div>
 
               <div className="text-center">
-                <p className="text-[10px] font-medium text-slate-500 leading-relaxed italic">
-                  1. Connectez-vous au réseau <strong className="text-sky-500">TASCOWIFI</strong><br/>
-                  2. Saisissez ce code unique sur la page de connexion.
+                <p className="text-[5px] font-medium text-slate-400 leading-tight italic">
+                  Saisissez ce code sur <br/> la page de connexion.
                 </p>
               </div>
             </div>
@@ -216,7 +235,7 @@ export default function VouchersPage() {
 
         {unusedVouchers.length === 0 && (
           <div className="text-center py-20">
-            <p className="text-xl font-black text-slate-300 uppercase tracking-widest">Aucun voucher actif à imprimer.</p>
+            <p className="text-xl font-black text-slate-300 uppercase tracking-widest">Aucun voucher actif.</p>
           </div>
         )}
       </div>
