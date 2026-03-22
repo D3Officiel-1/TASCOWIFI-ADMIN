@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useRef } from 'react';
@@ -95,10 +96,12 @@ export function BarreNavMobile() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/80 backdrop-blur-[12px] shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
+        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-400/20 backdrop-blur-xl shadow-[0_15px_35px_rgba(14,165,233,0.3)] rounded-[40px] border border-white/30 overflow-hidden select-none touch-none"
       >
-        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-transparent pointer-events-none" />
+        {/* Effets Glassmorphism additionnels */}
+        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-br from-sky-300/10 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-white/5 pointer-events-none" />
 
         {/* Sélecteur Liquide Déformable */}
         <motion.div 
