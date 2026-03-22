@@ -81,7 +81,6 @@ export function BarreNavMobile() {
     const x = info.point.x - rect.left;
     const containerWidth = rect.width;
     
-    // Calcul de l'index cible basé sur la position finale du glissement
     const targetIndex = Math.max(0, Math.min(navItems.length - 1, Math.floor((x / containerWidth) * navItems.length)));
     
     if (targetIndex !== activeIndex) {
@@ -98,11 +97,9 @@ export function BarreNavMobile() {
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
         className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/80 backdrop-blur-md shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
       >
-        {/* Effets visuels de fond */}
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-transparent pointer-events-none" />
 
-        {/* Le Sélecteur Draggable (La pillule morphique) */}
         <motion.div 
           drag="x"
           dragConstraints={containerRef}
@@ -119,13 +116,11 @@ export function BarreNavMobile() {
             bounce: 0.2, 
             duration: 0.5 
           }}
-          className="absolute top-1 bottom-1 z-30 bg-white/20 backdrop-blur-sm rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing"
+          className="absolute top-1 bottom-1 z-30 bg-white/15 backdrop-blur-[1px] rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing"
         >
-          {/* Lueur de focus inférieure */}
           <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1.5 bg-white/40 blur-sm rounded-full" />
         </motion.div>
 
-        {/* Les Items de Navigation */}
         {navItems.map((item, index) => {
           const isActive = activeIndex === index;
           const Icon = item.icon;
@@ -140,7 +135,6 @@ export function BarreNavMobile() {
                 "relative flex items-center justify-center transition-all duration-500",
                 isActive ? "text-white scale-110" : "text-sky-100/60"
               )}>
-                {/* Animation Pulse Lottie pour l'onglet actif */}
                 <AnimatePresence>
                   {isActive && (
                     <motion.div 
