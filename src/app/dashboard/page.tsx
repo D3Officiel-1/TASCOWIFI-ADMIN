@@ -1,21 +1,24 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { 
   Users, 
   Wifi, 
   Ticket, 
   Activity, 
   Plus, 
-  ArrowUpRight, 
   Zap,
-  TrendingUp,
   ShieldCheck,
   Globe,
-  Monitor
+  CheckCircle2,
+  AlertCircle,
+  RefreshCcw,
+  Clock,
+  ArrowRight,
+  Signal
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { 
   AreaChart, 
@@ -29,7 +32,8 @@ import {
 import { BarreNavMobile } from '@/components/barre-nav-mobile';
 import { BarreNavTablette } from '@/components/barre-nav-tablette';
 import { BarreNavOrdinateur } from '@/components/barre-nav-ordinateur';
-import Lottie from 'lottie-react';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const data = [
   { name: '00:00', value: 400 },
@@ -39,6 +43,19 @@ const data = [
   { name: '16:00', value: 1500 },
   { name: '20:00', value: 1100 },
   { name: '23:59', value: 800 },
+];
+
+const recentVouchers = [
+  { id: 'TW-8291', user: 'Jean Dupont', plan: '1 Heure', status: 'Actif', time: 'Il y a 2 min' },
+  { id: 'TW-4432', user: 'Marie Curie', plan: 'Libre', status: 'Expiré', time: 'Il y a 15 min' },
+  { id: 'TW-9021', user: 'Paul Valéry', plan: '24 Heures', status: 'Actif', time: 'Il y a 45 min' },
+  { id: 'TW-1102', user: 'Sarah B.', plan: 'Hebdomadaire', status: 'En attente', time: 'Il y a 1h' },
+];
+
+const accessPoints = [
+  { name: 'Hall Principal', status: 'online', clients: 45, load: '24%' },
+  { name: 'Cafétéria', status: 'online', clients: 12, load: '8%' },
+  { name: 'Zone B - Bureau', status: 'warning', clients: 0, load: '0%' },
 ];
 
 const containerVariants = {
@@ -67,7 +84,6 @@ export default function DashboardPage() {
 
   useEffect(() => {
     setIsLoaded(true);
-    
     const hours = new Date().getHours();
     if (hours >= 5 && hours < 19) {
       setGreeting({ text: 'Bonjour', emoji: '☀️' });
@@ -125,6 +141,7 @@ export default function DashboardPage() {
             animate={isLoaded ? "visible" : "hidden"}
             className="max-w-7xl mx-auto space-y-6 md:space-y-8"
           >
+            {/* Header Section */}
             <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
@@ -141,6 +158,7 @@ export default function DashboardPage() {
               </div>
             </motion.div>
 
+            {/* Stats Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               {stats.map((stat, idx) => (
                 <motion.div key={idx} variants={itemVariants} whileHover={{ y: -5 }}>
@@ -164,6 +182,7 @@ export default function DashboardPage() {
               ))}
             </div>
 
+            {/* Charts & Status Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
               <motion.div variants={itemVariants} className="lg:col-span-2">
                 <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden">
@@ -223,11 +242,103 @@ export default function DashboardPage() {
               </motion.div>
 
               <motion.div variants={itemVariants}>
-                <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden">
-                  {/* Contenu et Header supprimés */}
+                <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden flex flex-col">
+                  <CardHeader className="p-6">
+                    <CardTitle className="text-lg font-black flex items-center gap-2">
+                      <Signal className="h-5 w-5 text-sky-500" />
+                      Bornes Actives
+                    </CardTitle>
+                    <CardDescription className="text-xs font-medium">Statut des points d'accès</CardDescription>
+                  </CardHeader>
+                  <CardContent className="p-6 pt-0 flex-1 space-y-4">
+                    {accessPoints.map((ap, i) => (
+                      <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 border border-slate-100/50 group hover:bg-white hover:shadow-md transition-all">
+                        <div className="flex items-center gap-3">
+                          <div className={`h-2.5 w-2.5 rounded-full ${ap.status === 'online' ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`} />
+                          <div>
+                            <p className="text-sm font-bold text-slate-900">{ap.name}</p>
+                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{ap.clients} clients</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[10px] font-black text-sky-500">{ap.load}</p>
+                          <div className="w-12 h-1 bg-slate-100 rounded-full mt-1 overflow-hidden">
+                            <div className="h-full bg-sky-500" style={{ width: ap.load }} />
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                    <Button variant="ghost" className="w-full mt-2 rounded-xl text-xs font-bold text-slate-400 hover:text-sky-500 hover:bg-sky-50 group">
+                      Voir toutes les bornes <ArrowRight className="ml-2 h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                  </CardContent>
                 </Card>
               </motion.div>
             </div>
+
+            {/* Recent Vouchers Table */}
+            <motion.div variants={itemVariants}>
+              <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl overflow-hidden">
+                <CardHeader className="p-6 md:p-8 flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-lg md:text-xl font-black flex items-center gap-2">
+                      <Ticket className="h-5 w-5 text-sky-500" />
+                      Vouchers Récents
+                    </CardTitle>
+                    <CardDescription className="text-xs font-medium mt-1">Dernières émissions de tickets réseau</CardDescription>
+                  </div>
+                  <Button variant="outline" className="rounded-xl border-slate-100 text-xs font-bold hover:bg-sky-50 hover:text-sky-500 hover:border-sky-100">
+                    <RefreshCcw className="mr-2 h-3 w-3" /> Actualiser
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-0">
+                  <div className="overflow-x-auto">
+                    <Table>
+                      <TableHeader className="bg-slate-50/50 border-none">
+                        <TableRow className="hover:bg-transparent border-none">
+                          <TableHead className="px-8 h-12 text-[10px] font-black uppercase tracking-widest text-slate-400">ID Voucher</TableHead>
+                          <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-400">Utilisateur</TableHead>
+                          <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-400">Forfait</TableHead>
+                          <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-400">Statut</TableHead>
+                          <TableHead className="h-12 text-[10px] font-black uppercase tracking-widest text-slate-400">Date/Heure</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {recentVouchers.map((v, i) => (
+                          <TableRow key={i} className="group hover:bg-slate-50/50 border-none transition-colors">
+                            <TableCell className="px-8 py-4 font-black text-slate-900 font-mono text-sm">{v.id}</TableCell>
+                            <TableCell className="py-4">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-sky-50 flex items-center justify-center text-sky-500 text-[10px] font-black">
+                                  {v.user.split(' ').map(n => n[0]).join('')}
+                                </div>
+                                <span className="text-sm font-bold text-slate-700">{v.user}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="py-4 text-sm font-medium text-slate-500">{v.plan}</TableCell>
+                            <TableCell className="py-4">
+                              <Badge className={`rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
+                                v.status === 'Actif' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                v.status === 'Expiré' ? 'bg-slate-100 text-slate-500 border-slate-200' :
+                                'bg-sky-50 text-sky-600 border-sky-100'
+                              } border shadow-none`}>
+                                {v.status}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="py-4">
+                              <div className="flex items-center gap-2 text-slate-400">
+                                <Clock className="h-3 w-3" />
+                                <span className="text-xs font-bold">{v.time}</span>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           </motion.div>
         </div>
       </main>
