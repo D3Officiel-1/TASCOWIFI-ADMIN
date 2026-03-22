@@ -125,17 +125,17 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="flex min-h-screen bg-white">
+    <div className="flex h-screen overflow-hidden bg-white">
       <BarreNavTablette />
 
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+      <main className="flex-1 flex flex-col min-w-0 relative h-full">
         {/* Header fixe (non scrollable) pour ordinateur */}
-        <div className="hidden lg:block bg-slate-50/30 px-8 pt-8">
+        <div className="hidden lg:block bg-slate-50/30 px-8 pt-8 shrink-0 z-50">
           <BarreNavOrdinateur />
         </div>
 
         {/* Zone de contenu scrollable */}
-        <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8 scroll-smooth">
+        <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8 scroll-smooth h-full">
           <motion.div
             variants={containerVariants}
             initial="hidden"
