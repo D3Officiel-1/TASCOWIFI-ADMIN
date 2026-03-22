@@ -1,4 +1,3 @@
-
 {
   "placeholderImages": [
     {
@@ -6,6 +5,12 @@
       "description": "Abstract gradient background with soft shapes",
       "imageUrl": "https://picsum.photos/seed/splash/1920/1080",
       "imageHint": "abstract gradient"
+    },
+    {
+      "id": "app-logo",
+      "description": "TASCOWIFI Official Logo",
+      "imageUrl": "https://i.postimg.cc/MH10bCsH/tascowifi.png",
+      "imageHint": "logo brand"
     }
   ]
 }
