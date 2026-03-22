@@ -31,39 +31,6 @@ import { BarreNavTablette } from '@/components/barre-nav-tablette';
 import { BarreNavOrdinateur } from '@/components/barre-nav-ordinateur';
 import Lottie from 'lottie-react';
 
-// Animation de pulsation réseau
-const pulseAnimation = {
-  v: "5.5.7",
-  fr: 60,
-  ip: 0,
-  op: 60,
-  w: 100,
-  h: 100,
-  nm: "Pulse",
-  ddd: 0,
-  layers: [
-    {
-      ddd: 0,
-      ind: 1,
-      ty: 4,
-      nm: "Ring",
-      ks: {
-        o: { a: 1, k: [{ t: 0, s: [100] }, { t: 60, s: [0] }] },
-        s: { a: 1, k: [{ t: 0, s: [0, 0] }, { t: 60, s: [200, 200] }] }
-      },
-      shapes: [
-        {
-          ty: "gr",
-          it: [
-            { ty: "el", p: { a: 0, k: [0, 0] }, s: { a: 0, k: [50, 50] } },
-            { ty: "st", c: { a: 0, k: [0.47, 0.76, 0.94, 1] }, w: { a: 0, k: 2 } }
-          ]
-        }
-      ]
-    }
-  ]
-};
-
 const data = [
   { name: '00:00', value: 400 },
   { name: '04:00', value: 300 },
@@ -101,7 +68,6 @@ export default function DashboardPage() {
   useEffect(() => {
     setIsLoaded(true);
     
-    // Déterminer le message d'accueil côté client pour éviter les erreurs d'hydratation
     const hours = new Date().getHours();
     if (hours >= 5 && hours < 19) {
       setGreeting({ text: 'Bonjour', emoji: '☀️' });
@@ -147,11 +113,9 @@ export default function DashboardPage() {
 
   return (
     <div className="flex min-h-screen bg-white">
-      {/* Navigation Latérale (Tablette & Desktop) */}
       <BarreNavTablette />
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Barre Supérieure (Desktop) */}
         <BarreNavOrdinateur />
 
         <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8">
@@ -161,7 +125,6 @@ export default function DashboardPage() {
             animate={isLoaded ? "visible" : "hidden"}
             className="max-w-7xl mx-auto space-y-6 md:space-y-8"
           >
-            {/* Header Cinématique */}
             <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
@@ -178,7 +141,6 @@ export default function DashboardPage() {
               </div>
             </motion.div>
 
-            {/* Grille de Statistiques Réinventée */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
               {stats.map((stat, idx) => (
                 <motion.div key={idx} variants={itemVariants} whileHover={{ y: -5 }}>
@@ -202,9 +164,7 @@ export default function DashboardPage() {
               ))}
             </div>
 
-            {/* Graphique et Activité */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
-              {/* Graphique d'activité Réseau */}
               <motion.div variants={itemVariants} className="lg:col-span-2">
                 <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden">
                   <CardHeader className="p-6 md:p-8 pb-0">
@@ -262,12 +222,9 @@ export default function DashboardPage() {
                 </Card>
               </motion.div>
 
-              {/* Actions Rapides / Statut */}
               <motion.div variants={itemVariants}>
                 <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden">
-                  <CardHeader className="p-6 md:p-8 bg-sky-50/50 border-b border-sky-100">
-                    <CardTitle className="text-lg md:text-xl font-black">État Système</CardTitle>
-                  </CardHeader>
+                  {/* Contenu et Header supprimés */}
                 </Card>
               </motion.div>
             </div>
@@ -275,7 +232,6 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      {/* Navigation Mobile (Uniquement sur petits écrans) */}
       <BarreNavMobile />
     </div>
   );
