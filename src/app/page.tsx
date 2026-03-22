@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
@@ -57,11 +57,17 @@ const networkAnimation = {
 
 export default function SplashPage() {
   const [mounted, setMounted] = useState(false);
+  const router = useRouter();
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    // Redirection automatique après 3.5 secondes pour laisser le temps aux animations
+    const timer = setTimeout(() => {
+      router.push('/dashboard');
+    }, 3500);
+    return () => clearTimeout(timer);
+  }, [router]);
 
   if (!mounted) return null;
 
@@ -150,25 +156,6 @@ export default function SplashPage() {
             </div>
           ))}
         </div>
-
-        {/* Action Button */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 2 }}
-          className="mt-12"
-        >
-          <Link href="/dashboard">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="px-10 py-4 rounded-full bg-primary text-white shadow-lg shadow-primary/30 hover:bg-primary/90 transition-all text-sm font-bold tracking-widest uppercase flex items-center gap-3"
-            >
-              <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
-              Lancer le système
-            </motion.button>
-          </Link>
-        </motion.div>
       </div>
 
       {/* Footer Decoration */}
