@@ -3,13 +3,13 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Ticket, 
   Plus, 
   Zap, 
-  Clock, 
   Users, 
-  CheckCircle2, 
-  Sparkles
+  Sparkles,
+  ShieldCheck,
+  Cpu,
+  ArrowRight
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -25,120 +25,165 @@ import {
 
 export function CreateVoucherForm() {
   const [isGenerating, setIsGenerating] = useState(false);
+  const [step, setStep] = useState(1);
 
   const handleGenerate = () => {
     setIsGenerating(true);
     setTimeout(() => {
       setIsGenerating(false);
-    }, 2000);
+    }, 2500);
   };
 
   return (
-    <Card className="border-none shadow-[0_20px_60px_rgba(14,165,233,0.08)] bg-white/60 backdrop-blur-xl rounded-[40px] overflow-hidden border border-white/40 relative">
-      {/* Effet d'épaisseur cristalline */}
-      <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/80 to-transparent z-10" />
+    <Card className="border-none shadow-[0_30px_90px_rgba(14,165,233,0.15)] bg-white/40 backdrop-blur-[40px] rounded-[48px] overflow-hidden border border-white/60 relative group">
+      {/* Effets de lumière cristalline en arrière-plan */}
+      <div className="absolute -top-24 -left-24 w-64 h-64 bg-sky-400/20 rounded-full blur-[80px] pointer-events-none group-hover:bg-sky-400/30 transition-colors duration-700" />
+      <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-indigo-400/10 rounded-full blur-[80px] pointer-events-none" />
       
-      <CardHeader className="p-8 pb-4">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-sky-500/10 rounded-2xl relative overflow-hidden group">
-            <Plus className="h-6 w-6 text-sky-500 relative z-10" />
+      {/* Bordure de surbrillance supérieure ultra-fine */}
+      <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/90 to-transparent z-20" />
+      
+      <CardHeader className="p-10 pb-6 relative z-10">
+        <div className="flex items-center gap-6">
+          <motion.div 
+            whileHover={{ scale: 1.1, rotate: 5 }}
+            className="p-4 bg-gradient-to-br from-sky-500 to-sky-600 rounded-[24px] shadow-lg shadow-sky-500/30 relative overflow-hidden"
+          >
+            <Plus className="h-7 w-7 text-white relative z-10" />
             <motion.div 
-              animate={{ rotate: 360 }}
-              transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
-              className="absolute inset-0 bg-gradient-to-tr from-sky-200/20 to-transparent"
+              animate={{ opacity: [0.3, 0.6, 0.3] }}
+              transition={{ duration: 3, repeat: Infinity }}
+              className="absolute inset-0 bg-white/20"
             />
-          </div>
+          </motion.div>
           <div>
-            <CardTitle className="text-xl md:text-2xl font-black text-slate-900">Nouveau Voucher</CardTitle>
-            <CardDescription className="font-bold text-[10px] uppercase tracking-[0.2em] text-sky-400">Configuration du ticket d'accès</CardDescription>
+            <CardTitle className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Nouveau Voucher</CardTitle>
+            <div className="flex items-center gap-2 mt-1">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <CardDescription className="font-black text-[10px] uppercase tracking-[0.3em] text-sky-500/80">Système de génération sécurisé</CardDescription>
+            </div>
           </div>
         </div>
       </CardHeader>
 
-      <CardContent className="p-8 space-y-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-2.5">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Forfait / Durée</Label>
+      <CardContent className="p-10 pt-4 space-y-8 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="space-y-3"
+          >
+            <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
+              <Cpu className="h-3 w-3" /> Type de Forfait
+            </Label>
             <Select defaultValue="1h">
-              <SelectTrigger className="h-14 rounded-2xl bg-white/40 border-white/60 backdrop-blur-sm font-bold focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/60">
+              <SelectTrigger className="h-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]">
                 <SelectValue placeholder="Sélectionner un plan" />
               </SelectTrigger>
-              <SelectContent className="rounded-2xl border-slate-100 shadow-2xl backdrop-blur-xl bg-white/95">
-                <SelectItem value="1h" className="rounded-xl font-bold py-3">1 Heure (Standard)</SelectItem>
-                <SelectItem value="3h" className="rounded-xl font-bold py-3">3 Heures (Premium)</SelectItem>
-                <SelectItem value="24h" className="rounded-xl font-bold py-3">24 Heures (Full Access)</SelectItem>
-                <SelectItem value="7d" className="rounded-xl font-bold py-3">Hebdomadaire</SelectItem>
-                <SelectItem value="free" className="rounded-xl font-bold py-3">Libre / Public</SelectItem>
+              <SelectContent className="rounded-[28px] border-white/60 shadow-2xl backdrop-blur-3xl bg-white/90 p-2 border-[1.5px]">
+                <SelectItem value="1h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">1 Heure <span className="text-[10px] text-sky-400 ml-2">STANDARD</span></SelectItem>
+                <SelectItem value="3h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">3 Heures <span className="text-[10px] text-sky-400 ml-2">PREMIUM</span></SelectItem>
+                <SelectItem value="24h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">24 Heures <span className="text-[10px] text-sky-400 ml-2">FULL ACCESS</span></SelectItem>
+                <SelectItem value="7d" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">7 Jours <span className="text-[10px] text-sky-400 ml-2">EXECUTIVE</span></SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div className="space-y-2.5">
-            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Nombre de Tickets</Label>
+          </motion.div>
+
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="space-y-3"
+          >
+            <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
+              <Zap className="h-3 w-3" /> Quantité
+            </Label>
             <Input 
               type="number" 
               placeholder="Ex: 5" 
               defaultValue="1"
-              className="h-14 rounded-2xl bg-white/40 border-white/60 backdrop-blur-sm font-bold focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/60"
+              className="h-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]"
             />
-          </div>
+          </motion.div>
         </div>
 
-        <div className="space-y-2.5">
-          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Nom du Client / Note (Optionnel)</Label>
-          <div className="relative group">
-            <Users className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-300 group-focus-within:text-sky-500 transition-colors" />
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-3"
+        >
+          <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
+            <Users className="h-3 w-3" /> Attribution
+          </Label>
+          <div className="relative group/input">
+            <div className="absolute left-5 top-1/2 -translate-y-1/2 p-2 bg-sky-50 rounded-xl group-focus-within/input:bg-sky-100 transition-colors">
+              <Users className="h-4 w-4 text-sky-500" />
+            </div>
             <Input 
-              placeholder="Ex: Jean Dupont - Bureau 402" 
-              className="h-14 pl-12 rounded-2xl bg-white/40 border-white/60 backdrop-blur-sm font-bold focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/60"
+              placeholder="Nom du client ou numéro de chambre..." 
+              className="h-16 pl-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]"
             />
           </div>
-        </div>
+        </motion.div>
 
-        <div className="pt-4">
+        <div className="pt-6">
           <Button 
             onClick={handleGenerate}
             disabled={isGenerating}
-            className="w-full h-16 rounded-[28px] text-lg font-black shadow-[0_15px_40px_rgba(14,165,233,0.3)] bg-sky-500/80 backdrop-blur-md hover:bg-sky-600 border border-white/30 transition-all active:scale-[0.98] group relative overflow-hidden"
+            className="w-full h-20 rounded-[32px] text-xl font-black shadow-[0_20px_50px_rgba(14,165,233,0.4)] bg-sky-500/90 backdrop-blur-xl hover:bg-sky-600 border border-white/40 transition-all active:scale-[0.97] group relative overflow-hidden"
           >
             <AnimatePresence mode="wait">
               {isGenerating ? (
                 <motion.div 
                   key="loading"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="flex items-center gap-3"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 1.1 }}
+                  className="flex items-center gap-4"
                 >
-                  <Zap className="h-6 w-6 animate-pulse text-white" />
-                  <span>Génération en cours...</span>
+                  <div className="relative">
+                    <Zap className="h-7 w-7 animate-pulse text-white" />
+                    <motion.div 
+                      animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
+                      transition={{ duration: 1.5, repeat: Infinity }}
+                      className="absolute inset-0 bg-white rounded-full blur-md"
+                    />
+                  </div>
+                  <span>PROTOCOL GÉNÉRATION...</span>
                 </motion.div>
               ) : (
                 <motion.div 
                   key="idle"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="flex items-center gap-3"
+                  className="flex items-center gap-4"
                 >
-                  <Sparkles className="h-6 w-6 group-hover:rotate-12 transition-transform text-white/90" />
-                  <span>Générer les Vouchers</span>
+                  <Sparkles className="h-7 w-7 group-hover:rotate-[30deg] transition-transform duration-500 text-white" />
+                  <span>DÉPLOYER LE VOUCHER</span>
+                  <ArrowRight className="h-6 w-6 ml-2 group-hover:translate-x-2 transition-transform duration-500" />
                 </motion.div>
               )}
             </AnimatePresence>
             
-            {/* Effet de brillance liquide sur le bouton */}
+            {/* Effet de balayage lumineux cristallin */}
             <motion.div
               animate={{
                 left: ['-100%', '200%']
               }}
               transition={{
-                duration: 3,
+                duration: 4,
                 repeat: Infinity,
-                ease: "easeInOut"
+                ease: "easeInOut",
+                delay: 1
               }}
-              className="absolute top-0 bottom-0 w-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12"
+              className="absolute top-0 bottom-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-[30deg] pointer-events-none"
             />
           </Button>
+        </div>
+
+        {/* Footer info badge */}
+        <div className="flex items-center justify-center gap-2 pt-2">
+          <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Encrypté & Sécurisé par TASCOWIFI CORE</span>
         </div>
       </CardContent>
     </Card>
