@@ -45,7 +45,7 @@ export function BarreNavMobile() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="flex items-center justify-around w-full max-w-md h-16 bg-white/80 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(186,230,253,0.3)] rounded-2xl px-2"
+        className="flex items-center justify-around w-full max-w-md h-16 bg-sky-500/95 backdrop-blur-xl border border-sky-400/50 shadow-[0_8px_32px_rgba(14,165,233,0.4)] rounded-2xl px-2"
       >
         {navItems.map((item) => {
           const isActive = pathname === item.href;
@@ -59,7 +59,7 @@ export function BarreNavMobile() {
             >
               <div className={cn(
                 "relative z-10 flex flex-col items-center justify-center transition-all duration-300",
-                isActive ? "text-primary -translate-y-1" : "text-slate-400 hover:text-sky-400"
+                isActive ? "text-white -translate-y-1" : "text-sky-100/70 hover:text-white"
               )}>
                 <Icon className={cn(
                   "h-6 w-6 transition-transform duration-300",
@@ -77,7 +77,7 @@ export function BarreNavMobile() {
                 <>
                   <motion.div 
                     layoutId="active-pill"
-                    className="absolute inset-x-2 inset-y-2 bg-sky-50 rounded-xl -z-0"
+                    className="absolute inset-x-2 inset-y-2 bg-white/20 rounded-xl -z-0"
                     transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
                   />
                   <motion.div 
@@ -85,7 +85,7 @@ export function BarreNavMobile() {
                     animate={{ scale: 1 }}
                     className="absolute -top-1"
                   >
-                    <Circle className="h-1.5 w-1.5 fill-primary text-primary" />
+                    <Circle className="h-1.5 w-1.5 fill-white text-white" />
                   </motion.div>
                 </>
               )}
