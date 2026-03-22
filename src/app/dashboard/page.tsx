@@ -9,10 +9,7 @@ import {
   Activity, 
   Plus, 
   Zap,
-  ShieldCheck,
-  Globe,
   CheckCircle2,
-  AlertCircle,
   RefreshCcw,
   Clock,
   ArrowRight,
@@ -131,10 +128,11 @@ export default function DashboardPage() {
     <div className="flex min-h-screen bg-white">
       <BarreNavTablette />
 
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <BarreNavOrdinateur />
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+        <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8 scroll-smooth">
+          {/* La navigation ordinateur est maintenant sticky à l'intérieur de la zone défilante */}
+          <BarreNavOrdinateur />
 
-        <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8">
           <motion.div
             variants={containerVariants}
             initial="hidden"
@@ -152,7 +150,7 @@ export default function DashboardPage() {
                 </p>
               </div>
               <div className="flex items-center gap-3">
-                <Button className="w-full md:w-auto rounded-2xl h-12 px-6 shadow-lg shadow-sky-200/50 hover:scale-[1.02] active:scale-95 transition-all bg-sky-500/80 backdrop-blur-md hover:bg-sky-600 border border-white/20 font-bold text-white">
+                <Button className="w-full md:w-auto rounded-2xl h-12 px-6 shadow-lg shadow-sky-500/20 hover:scale-[1.02] active:scale-95 transition-all bg-sky-500/80 backdrop-blur-md hover:bg-sky-600 border border-white/20 font-bold text-white">
                   <Plus className="mr-2 h-5 w-5" /> Nouveau Voucher
                 </Button>
               </div>
