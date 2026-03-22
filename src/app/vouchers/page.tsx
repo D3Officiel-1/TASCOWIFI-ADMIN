@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -35,42 +34,43 @@ const itemVariants = {
   }
 };
 
+// Mock data updated with 6-character alphanumeric codes (0-9, A-Z)
 const VOUCHERS_DATA = [
-  { id: '8290', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Chambre 204' },
-  { id: '8291', plan: '3 Heures', type: 'PREMIUM', status: 'ACTIF', user: 'Jean Marc' },
-  { id: '8292', plan: '24 Heures', type: 'FULL ACCESS', status: 'ACTIF', user: 'Sophie L.' },
-  { id: '8293', plan: '1 Heure', type: 'STANDARD', status: 'EXPIRÉ', user: 'Chambre 105' },
-  { id: '8294', plan: '7 Jours', type: 'EXECUTIVE', status: 'ACTIF', user: 'Direction' },
-  { id: '8295', plan: '3 Heures', type: 'PREMIUM', status: 'EN ATTENTE', user: 'Restaurant' },
-  { id: '8296', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8297', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8298', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8299', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8300', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8301', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8302', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8303', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8304', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8305', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8306', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8307', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8308', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8309', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8310', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8311', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8312', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8313', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8314', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8315', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8316', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8317', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8318', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8319', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8320', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8321', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8322', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8323', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: '8324', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'XJ792P', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Chambre 204' },
+  { id: 'LK81MW', plan: '3 Heures', type: 'PREMIUM', status: 'ACTIF', user: 'Jean Marc' },
+  { id: 'PQ29ZM', plan: '24 Heures', type: 'FULL ACCESS', status: 'ACTIF', user: 'Sophie L.' },
+  { id: 'TR55QX', plan: '1 Heure', type: 'STANDARD', status: 'EXPIRÉ', user: 'Chambre 105' },
+  { id: 'BK12YY', plan: '7 Jours', type: 'EXECUTIVE', status: 'ACTIF', user: 'Direction' },
+  { id: 'NS90KK', plan: '3 Heures', type: 'PREMIUM', status: 'EN ATTENTE', user: 'Restaurant' },
+  { id: 'AZ09WP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'MK82LP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'PL93HJ', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'BV11XC', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'ER44RT', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'YU77IO', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'OP99KL', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'QW22AS', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'DF55GH', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'CV88BN', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'ZX33SD', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'WE11XC', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'TY99BN', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'UI44OP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'JK55LM', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'NB12VX', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'QZ00PA', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'WS88ED', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'RF33TG', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'YH77UJ', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'IK99OL', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'PL11KM', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'MN33BV', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'CX55ZA', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'QW11AS', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'DE99FR', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'GT55HY', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'JU33KI', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
+  { id: 'LO11PP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
 ];
 
 export default function VouchersPage() {
@@ -165,7 +165,7 @@ export default function VouchersPage() {
                     <div className="text-center">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-2">Code d'accès</p>
                       <div className="text-2xl font-mono font-black text-sky-500 tracking-[0.2em] bg-sky-50/50 px-6 py-3 rounded-2xl border border-sky-100/50 shadow-inner">
-                        TASCO-{v.id}
+                        {v.id}
                       </div>
                     </div>
 
@@ -220,7 +220,7 @@ export default function VouchersPage() {
               <div className="text-center w-full py-1">
                 <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
                 <div className="text-xs font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1 rounded-sm border border-slate-100">
-                  T-{v.id}
+                  {v.id}
                 </div>
               </div>
 
