@@ -33,13 +33,13 @@ import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const data = [
-  { name: '00:00', value: 400 },
-  { name: '04:00', value: 300 },
-  { name: '08:00', value: 900 },
-  { name: '12:00', value: 1200 },
-  { name: '16:00', value: 1500 },
-  { name: '20:00', value: 1100 },
-  { name: '23:59', value: 800 },
+  { name: '00:00', value: 400, baseline: 300 },
+  { name: '04:00', value: 300, baseline: 250 },
+  { name: '08:00', value: 900, baseline: 600 },
+  { name: '12:00', value: 1200, baseline: 800 },
+  { name: '16:00', value: 1500, baseline: 1100 },
+  { name: '20:00', value: 1100, baseline: 900 },
+  { name: '23:59', value: 800, baseline: 500 },
 ];
 
 const recentVouchers = [
@@ -73,6 +73,21 @@ const itemVariants = {
     opacity: 1,
     transition: { type: 'spring', stiffness: 100, damping: 12 }
   }
+};
+
+const CustomTooltip = ({ active, payload, label }: any) => {
+  if (active && payload && payload.length) {
+    return (
+      <div className="bg-white/90 backdrop-blur-xl p-4 rounded-2xl shadow-2xl border border-sky-100/50">
+        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{label}</p>
+        <div className="flex items-center gap-2">
+          <div className="h-2 w-2 rounded-full bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.5)]" />
+          <p className="text-sm font-black text-slate-900">{payload[0].value} <span className="text-[10px] text-slate-400 font-bold uppercase">Utilisateurs</span></p>
+        </div>
+      </div>
+    );
+  }
+  return null;
 };
 
 export default function DashboardPage() {
@@ -129,12 +144,10 @@ export default function DashboardPage() {
       <BarreNavTablette />
 
       <main className="flex-1 flex flex-col min-w-0 relative h-full">
-        {/* Header fixe (non scrollable) pour ordinateur */}
         <div className="hidden lg:block bg-slate-50/30 px-8 pt-8 shrink-0 z-50">
           <BarreNavOrdinateur />
         </div>
 
-        {/* Zone de contenu scrollable */}
         <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8 scroll-smooth h-full">
           <motion.div
             variants={containerVariants}
@@ -186,54 +199,64 @@ export default function DashboardPage() {
             {/* Charts & Status Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
               <motion.div variants={itemVariants} className="lg:col-span-2">
-                <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden">
-                  <CardHeader className="p-6 md:p-8 pb-0">
+                <Card className="border-none shadow-[0_20px_60px_rgba(14,165,233,0.05)] bg-white rounded-[40px] h-full overflow-hidden">
+                  <CardHeader className="p-8 pb-0">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg md:text-xl font-black flex items-center gap-2">
-                        <Activity className="h-5 w-5 text-sky-500" />
-                        Activité Directe
-                      </CardTitle>
-                      <div className="flex items-center gap-2">
-                        <div className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
-                        <span className="text-[9px] md:text-[10px] font-bold text-sky-500 uppercase tracking-widest">Live</span>
+                      <div>
+                        <CardTitle className="text-xl md:text-2xl font-black flex items-center gap-3">
+                          <div className="p-2 bg-sky-50 rounded-xl">
+                            <Activity className="h-6 w-6 text-sky-500" />
+                          </div>
+                          Fréquentation Réseau
+                        </CardTitle>
+                        <CardDescription className="mt-2 text-slate-400 font-bold text-xs uppercase tracking-widest">Activité utilisateur sur 24h</CardDescription>
+                      </div>
+                      <div className="flex items-center gap-3 px-4 py-2 bg-emerald-50 rounded-2xl border border-emerald-100">
+                        <div className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
+                        <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Synchronisé</span>
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent className="p-6 md:p-8">
-                    <div className="h-[200px] md:h-[300px] w-full">
+                  <CardContent className="p-8">
+                    <div className="h-[250px] md:h-[350px] w-full mt-4">
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={data}>
                           <defs>
                             <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.1}/>
-                              <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                              <stop offset="0%" stopColor="#0ea5e9" stopOpacity={0.4}/>
+                              <stop offset="100%" stopColor="#0ea5e9" stopOpacity={0}/>
+                            </linearGradient>
+                            <linearGradient id="colorBaseline" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor="#cbd5e1" stopOpacity={0.1}/>
+                              <stop offset="100%" stopColor="#cbd5e1" stopOpacity={0}/>
                             </linearGradient>
                           </defs>
-                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                          <CartesianGrid strokeDasharray="10 10" vertical={false} stroke="#f8fafc" />
                           <XAxis 
                             dataKey="name" 
                             axisLine={false} 
                             tickLine={false} 
-                            tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
-                            dy={10}
+                            tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 800 }}
+                            dy={20}
                           />
-                          <YAxis hide />
-                          <Tooltip 
-                            contentStyle={{ 
-                              backgroundColor: '#fff', 
-                              borderRadius: '16px', 
-                              border: 'none', 
-                              boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
-                              fontWeight: 'bold'
-                            }}
+                          <YAxis hide domain={[0, 1800]} />
+                          <Tooltip content={<CustomTooltip />} />
+                          <Area 
+                            type="monotone" 
+                            dataKey="baseline" 
+                            stroke="none" 
+                            fill="url(#colorBaseline)" 
+                            activeDot={false}
                           />
                           <Area 
                             type="monotone" 
                             dataKey="value" 
                             stroke="#0ea5e9" 
-                            strokeWidth={3}
+                            strokeWidth={4}
                             fillOpacity={1} 
                             fill="url(#colorValue)" 
+                            dot={{ fill: '#0ea5e9', strokeWidth: 2, r: 4, stroke: '#fff' }}
+                            activeDot={{ r: 8, strokeWidth: 0, fill: '#0ea5e9', shadow: '0 0 10px rgba(14,165,233,0.5)' }}
                           />
                         </AreaChart>
                       </ResponsiveContainer>
