@@ -95,7 +95,7 @@ export function BarreNavMobile() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/80 backdrop-blur-md shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
+        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/80 backdrop-blur-xl shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
       >
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-transparent pointer-events-none" />
@@ -103,22 +103,22 @@ export function BarreNavMobile() {
         <motion.div 
           drag="x"
           dragConstraints={containerRef}
-          dragElastic={0.05}
+          dragElastic={0}
           dragMomentum={false}
           onDragEnd={handleDragEnd}
-          whileDrag={{ scale: 1.05, cursor: 'grabbing' }}
+          whileDrag={{ scale: 1.02, cursor: 'grabbing' }}
           animate={{ 
             left: `${activeIndex * itemWidthPercent}%`,
             width: `${itemWidthPercent}%`
           }}
           transition={{ 
             type: 'spring', 
-            bounce: 0.2, 
+            bounce: 0.1, 
             duration: 0.5 
           }}
-          className="absolute top-1 bottom-1 z-30 bg-white/15 backdrop-blur-[1px] rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing"
+          className="absolute top-1 bottom-1 z-30 bg-white/10 backdrop-blur-[1px] rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing"
         >
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1.5 bg-white/40 blur-sm rounded-full" />
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1.5 bg-white/30 blur-sm rounded-full" />
         </motion.div>
 
         {navItems.map((item, index) => {
