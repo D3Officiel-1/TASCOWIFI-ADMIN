@@ -1,0 +1,11 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "network-bg",
+      "description": "Abstract network connection lines",
+      "imageUrl": "https://picsum.photos/seed/network1/1200/800",
+      "imageHint": "network technology"
+    }
+  ]
+}
