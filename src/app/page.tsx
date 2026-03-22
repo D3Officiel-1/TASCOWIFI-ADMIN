@@ -1,13 +1,13 @@
 'use client';
 
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
 
-// Animation Lottie simplifiée (représentant des ondes/réseau)
+// Animation Lottie simplifiée (représentant des ondes/réseau) en bleu ciel
 const networkAnimation = {
   v: "5.5.7",
   fr: 60,
@@ -43,7 +43,7 @@ const networkAnimation = {
             },
             {
               ty: "st",
-              c: { a: 0, k: [0.27, 0.65, 0.9, 1] },
+              c: { a: 0, k: [0.47, 0.76, 0.94, 1] }, // Bleu ciel
               o: { a: 0, k: 100 },
               w: { a: 0, k: 2 },
               nm: "Contour"
@@ -66,9 +66,9 @@ export default function SplashPage() {
   if (!mounted) return null;
 
   return (
-    <div className="relative flex flex-col items-center justify-center min-h-screen bg-neutral-950 overflow-hidden">
+    <div className="relative flex flex-col items-center justify-center min-h-screen bg-white overflow-hidden">
       {/* Background Animated Elements */}
-      <div className="absolute inset-0 z-0 flex items-center justify-center opacity-40">
+      <div className="absolute inset-0 z-0 flex items-center justify-center opacity-20">
         <Lottie
           animationData={networkAnimation}
           loop={true}
@@ -78,16 +78,16 @@ export default function SplashPage() {
 
       {/* Decorative Gradients */}
       <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-accent/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[120px]" />
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px]" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-primary/10 rounded-full blur-[120px]" />
       </div>
 
       {/* Main Content */}
       <div className="relative z-10 flex flex-col items-center">
         {/* Animated Logo Container */}
         <motion.div
-          initial={{ scale: 0.5, opacity: 0, rotateY: 180 }}
-          animate={{ scale: 1, opacity: 1, rotateY: 0 }}
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
           transition={{
             type: "spring",
             stiffness: 100,
@@ -99,41 +99,41 @@ export default function SplashPage() {
           {/* Logo Glow Effect */}
           <motion.div
             animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.5, 0.8, 0.5],
+              scale: [1, 1.1, 1],
+              opacity: [0.3, 0.5, 0.3],
             }}
             transition={{
               duration: 4,
               repeat: Infinity,
               ease: "easeInOut"
             }}
-            className="absolute inset-[-20px] bg-accent/30 rounded-full blur-2xl"
+            className="absolute inset-[-10px] bg-primary/20 rounded-full blur-2xl"
           />
           
-          <div className="relative w-48 h-48 md:w-56 md:h-56 p-8 rounded-[2.5rem] bg-white/5 border border-white/10 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] flex items-center justify-center">
+          <div className="relative w-40 h-40 md:w-48 md:h-48 p-4 rounded-full bg-white shadow-xl flex items-center justify-center border border-primary/10">
             {logoImage ? (
               <Image
                 src={logoImage.imageUrl}
                 alt="Logo TASCOWIFI"
-                width={180}
-                height={180}
-                className="object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]"
+                width={150}
+                height={150}
+                className="object-contain"
                 priority
               />
             ) : (
-              <div className="w-24 h-24 bg-primary rounded-3xl" />
+              <div className="w-24 h-24 bg-primary rounded-full" />
             )}
           </div>
         </motion.div>
 
         {/* Animated Title */}
-        <div className="mt-12 overflow-hidden flex space-x-2">
+        <div className="mt-8 flex space-x-2">
           {"TASCOWIFI ADMIN".split(" ").map((word, wordIdx) => (
             <div key={wordIdx} className="flex">
               {word.split("").map((char, charIdx) => (
                 <motion.span
                   key={charIdx}
-                  initial={{ y: 100, opacity: 0 }}
+                  initial={{ y: 20, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   transition={{
                     delay: 0.5 + (wordIdx * 0.2) + (charIdx * 0.05),
@@ -141,31 +141,31 @@ export default function SplashPage() {
                     stiffness: 150,
                     damping: 15
                   }}
-                  className="text-4xl md:text-6xl font-black tracking-tighter text-white"
+                  className="text-4xl md:text-5xl font-black tracking-tighter text-primary"
                 >
                   {char}
                 </motion.span>
               ))}
-              <span className="w-4" />
+              <span className="w-3" />
             </div>
           ))}
         </div>
 
-        {/* Subtle Enter Hint */}
+        {/* Action Button */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 3 }}
-          className="mt-16"
+          transition={{ delay: 2 }}
+          className="mt-12"
         >
           <Link href="/dashboard">
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              className="px-8 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white transition-all text-sm font-semibold tracking-widest uppercase flex items-center gap-3 backdrop-blur-md"
+              className="px-10 py-4 rounded-full bg-primary text-white shadow-lg shadow-primary/30 hover:bg-primary/90 transition-all text-sm font-bold tracking-widest uppercase flex items-center gap-3"
             >
-              <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-              Initialisation du système
+              <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+              Lancer le système
             </motion.button>
           </Link>
         </motion.div>
@@ -175,8 +175,8 @@ export default function SplashPage() {
       <motion.div
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
-        transition={{ delay: 1, duration: 2, ease: "circOut" }}
-        className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-accent/50 to-transparent"
+        transition={{ delay: 1, duration: 1.5, ease: "circOut" }}
+        className="absolute bottom-0 left-0 w-full h-1.5 bg-gradient-to-r from-transparent via-primary/40 to-transparent"
       />
     </div>
   );
