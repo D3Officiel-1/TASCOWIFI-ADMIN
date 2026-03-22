@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useRef } from 'react';
@@ -93,17 +92,19 @@ export function BarreNavMobile() {
     <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 md:hidden">
       <motion.nav 
         ref={containerRef}
-        initial={{ y: 100, opacity: 0, scale: 0.99 }}
+        initial={{ y: 100, opacity: 0, scale: 0.98 }}
         animate={{ y: 0, opacity: 1, scale: 1 }}
         transition={{ type: 'spring', damping: 25, stiffness: 120 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/40 backdrop-blur-[5px] shadow-[0_15px_35px_rgba(14,165,233,0.2)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
+        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/40 backdrop-blur-[5px] shadow-[0_20px_50px_rgba(14,165,233,0.3),_inset_0_1px_2px_rgba(255,255,255,0.4),_inset_0_-1px_2px_rgba(0,0,0,0.1)] rounded-[40px] border border-white/30 overflow-hidden select-none touch-none"
       >
-        {/* Effets Glassmorphism additionnels */}
-        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-br from-sky-300/10 to-transparent pointer-events-none" />
-        <div className="absolute inset-0 bg-white/5 pointer-events-none" />
+        {/* Effet d'épaisseur cristalline (Highlight supérieur) */}
+        <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/60 to-transparent z-10" />
+        
+        {/* Bordures cristallines (Lueur interne) */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-sky-400/5 pointer-events-none" />
 
-        {/* Sélecteur Liquide Déformable (Code du sélecteur non modifié) */}
+        {/* Sélecteur Liquide Déformable */}
         <motion.div 
           drag="x"
           dragConstraints={containerRef}
