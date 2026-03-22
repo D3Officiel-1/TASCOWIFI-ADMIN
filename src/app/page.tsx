@@ -16,7 +16,7 @@ const networkAnimation = {
   op: 120,
   w: 200,
   h: 200,
-  nm: "Network Waves",
+  nm: "Ondes Réseau",
   ddd: 0,
   assets: [],
   layers: [
@@ -24,7 +24,7 @@ const networkAnimation = {
       ddd: 0,
       ind: 1,
       ty: 4,
-      nm: "Wave 1",
+      nm: "Onde 1",
       sr: 1,
       ks: {
         o: { a: 1, k: [{ t: 0, s: [0] }, { t: 40, s: [100] }, { t: 80, s: [0] }] },
@@ -41,14 +41,14 @@ const networkAnimation = {
               ty: "el",
               p: { a: 0, k: [0, 0] },
               s: { a: 0, k: [100, 100] },
-              nm: "Circle"
+              nm: "Cercle"
             },
             {
               ty: "st",
               c: { a: 0, k: [0.27, 0.65, 0.9, 1] },
               o: { a: 0, k: 100 },
               w: { a: 0, k: 2 },
-              nm: "Stroke"
+              nm: "Contour"
             }
           ]
         }
@@ -116,7 +116,7 @@ export default function SplashPage() {
             {logoImage ? (
               <Image
                 src={logoImage.imageUrl}
-                alt="TASCOWIFI Logo"
+                alt="Logo TASCOWIFI"
                 width={180}
                 height={180}
                 className="object-contain drop-shadow-[0_0_15px_rgba(255,255,255,0.3)]"
@@ -148,7 +148,7 @@ export default function SplashPage() {
                   {char}
                 </motion.span>
               ))}
-              <span className="w-4" /> {/* Space between words */}
+              <span className="w-4" /> {/* Espace entre les mots */}
             </div>
           ))}
         </div>
@@ -160,7 +160,7 @@ export default function SplashPage() {
           transition={{ delay: 2, duration: 1 }}
           className="mt-6 text-neutral-400 font-medium tracking-widest uppercase text-xs md:text-sm"
         >
-          Enterprise Network Management Solution
+          Solution de gestion de réseau d'entreprise
         </motion.p>
 
         {/* Subtle Enter Hint */}
@@ -177,7 +177,7 @@ export default function SplashPage() {
               className="px-8 py-3 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white/60 hover:text-white transition-all text-sm font-semibold tracking-widest uppercase flex items-center gap-3 backdrop-blur-md"
             >
               <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
-              Initializing System
+              Initialisation du système
             </motion.button>
           </Link>
         </motion.div>
