@@ -95,12 +95,12 @@ export function BarreNavMobile() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/80 backdrop-blur-xl shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
+        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/80 backdrop-blur-[12px] shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
       >
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-transparent pointer-events-none" />
 
-        {/* Sélecteur Liquide */}
+        {/* Sélecteur Liquide Déformable */}
         <motion.div 
           drag="x"
           dragConstraints={containerRef}
@@ -108,27 +108,40 @@ export function BarreNavMobile() {
           dragMomentum={false}
           onDragEnd={handleDragEnd}
           whileDrag={{ 
-            scale: 1.05, 
-            scaleX: 1.1,
+            scaleX: 1.25,
+            scaleY: 0.85,
             cursor: 'grabbing',
-            transition: { type: 'spring', stiffness: 300, damping: 15 }
+            transition: { type: 'spring', stiffness: 400, damping: 15 }
           }}
           animate={{ 
             left: `${activeIndex * itemWidthPercent}%`,
             width: `${itemWidthPercent}%`,
-            scaleX: [1, 1.15, 1], // Effet d'étirement liquide lors du changement d'index
+            scaleX: 1,
+            scaleY: 1,
           }}
           transition={{ 
             type: 'spring', 
-            bounce: 0.35, 
-            duration: 0.8,
-            left: { type: 'spring', stiffness: 150, damping: 12 },
-            scaleX: { duration: 0.4 }
+            bounce: 0.4, 
+            duration: 0.6,
+            left: { type: 'spring', stiffness: 200, damping: 18 },
+            scaleX: { type: 'spring', stiffness: 300, damping: 12 },
+            scaleY: { type: 'spring', stiffness: 300, damping: 12 }
           }}
           className="absolute top-1 bottom-1 z-30 bg-white/10 backdrop-blur-[1px] rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing origin-center"
         >
-          {/* Brillance interne liquide */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-[32px] pointer-events-none" />
+          {/* Brillance interne liquide mouvante */}
+          <motion.div 
+            animate={{
+              x: [-5, 5, -5],
+              opacity: [0.2, 0.4, 0.2]
+            }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+            className="absolute inset-0 bg-gradient-to-br from-white/30 to-transparent rounded-[32px] pointer-events-none" 
+          />
           <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-white/40 blur-[2px] rounded-full" />
         </motion.div>
 
