@@ -45,7 +45,7 @@ const VOUCHERS_DATA = [
 ];
 
 export default function VouchersPage() {
-  const handlePrintAllUnused = () => {
+  const handlePrint = () => {
     window.print();
   };
 
@@ -53,6 +53,7 @@ export default function VouchersPage() {
 
   return (
     <div className="max-w-7xl mx-auto">
+      {/* Contenu visible à l'écran */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
@@ -79,7 +80,7 @@ export default function VouchersPage() {
               />
             </div>
             <Button 
-              onClick={handlePrintAllUnused}
+              onClick={handlePrint}
               className="rounded-2xl h-11 bg-sky-500 hover:bg-sky-600 text-white font-bold shadow-lg shadow-sky-500/20 active:scale-95 transition-all"
             >
               <Printer className="mr-2 h-4 w-4" /> Imprimer ({unusedVouchers.length})
@@ -140,7 +141,7 @@ export default function VouchersPage() {
                       </div>
                       
                       <div className="flex items-center gap-3 pt-2">
-                        <Button variant="ghost" size="sm" onClick={() => window.print()} className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-sky-500 hover:bg-sky-50 border border-transparent hover:border-sky-100 transition-all">
+                        <Button variant="ghost" size="sm" onClick={handlePrint} className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-sky-500 hover:bg-sky-50 border border-transparent hover:border-sky-100 transition-all">
                           <Download className="mr-2 h-3.5 w-3.5" /> Imprimer
                         </Button>
                         <Button variant="ghost" size="sm" className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-destructive hover:bg-destructive/5 border border-transparent hover:border-destructive/10 transition-all">
@@ -162,8 +163,8 @@ export default function VouchersPage() {
         </motion.div>
       </motion.div>
 
-      {/* Zone d'impression (Masquée à l'écran, Visible sur papier) */}
-      <div className="hidden print:block p-0">
+      {/* Zone d'impression dédiée (Masquée à l'écran, Visible uniquement sur papier) */}
+      <div className="hidden print:block">
         <div className="text-center mb-10">
           <h1 className="text-3xl font-black text-slate-900 tracking-tighter">TASCOWIFI - ACCÈS RÉSEAU</h1>
           <p className="text-xs font-bold text-slate-500 mt-2 uppercase tracking-[0.3em]">Émis le : {new Date().toLocaleDateString()}</p>
@@ -171,35 +172,34 @@ export default function VouchersPage() {
         
         <div className="grid grid-cols-2 gap-10">
           {unusedVouchers.map((v, i) => (
-            <div key={i} className="border-4 border-double border-slate-300 rounded-[40px] p-10 flex flex-col items-center gap-8 break-inside-avoid bg-white shadow-none">
-              <div className="flex justify-between items-center w-full border-b-2 border-dotted border-slate-200 pb-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-sky-50 rounded-2xl">
-                    <Zap className="h-8 w-8 text-sky-500" />
+            <div key={i} className="border-[3px] border-slate-300 rounded-[30px] p-8 flex flex-col items-center gap-6 break-inside-avoid bg-white mb-6">
+              <div className="flex justify-between items-center w-full border-b border-dashed border-slate-200 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-sky-50 rounded-xl">
+                    <Zap className="h-6 w-6 text-sky-500" />
                   </div>
                   <div>
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{v.plan}</p>
-                    <p className="text-xl font-black text-slate-900">{v.type}</p>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{v.plan}</p>
+                    <p className="text-lg font-black text-slate-900">{v.type}</p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Utilisateur</p>
-                  <p className="text-sm font-black text-slate-900">{v.user}</p>
+                  <p className="text-[8px] font-black text-slate-400 uppercase tracking-widest">Utilisateur</p>
+                  <p className="text-xs font-black text-slate-900">{v.user}</p>
                 </div>
               </div>
 
-              <div className="text-center py-6 w-full">
-                <p className="text-xs font-black text-slate-400 uppercase tracking-[0.4em] mb-6">CODE D'ACCÈS WIFI</p>
-                <div className="text-5xl font-mono font-black text-sky-500 tracking-[0.2em] bg-slate-50 px-8 py-10 rounded-[32px] border-2 border-slate-100">
+              <div className="text-center py-4 w-full">
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] mb-4">CODE D'ACCÈS WIFI</p>
+                <div className="text-4xl font-mono font-black text-sky-500 tracking-[0.1em] bg-slate-50 px-6 py-8 rounded-[24px] border border-slate-100">
                   TASCO-{v.id}
                 </div>
               </div>
 
-              <div className="text-center mt-4">
-                <p className="text-xs font-bold text-slate-500 leading-relaxed italic">
+              <div className="text-center">
+                <p className="text-[10px] font-medium text-slate-500 leading-relaxed italic">
                   1. Connectez-vous au réseau <strong className="text-sky-500">TASCOWIFI</strong><br/>
-                  2. Saisissez ce code unique sur la page de connexion.<br/>
-                  3. Profitez d'une connexion sécurisée haute performance.
+                  2. Saisissez ce code unique sur la page de connexion.
                 </p>
               </div>
             </div>
@@ -207,8 +207,8 @@ export default function VouchersPage() {
         </div>
 
         {unusedVouchers.length === 0 && (
-          <div className="text-center py-40">
-            <p className="text-2xl font-black text-slate-300 uppercase tracking-widest">Aucun voucher actif à imprimer.</p>
+          <div className="text-center py-20">
+            <p className="text-xl font-black text-slate-300 uppercase tracking-widest">Aucun voucher actif à imprimer.</p>
           </div>
         )}
       </div>
