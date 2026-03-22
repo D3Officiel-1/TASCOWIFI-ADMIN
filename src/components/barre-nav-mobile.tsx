@@ -78,7 +78,7 @@ export function BarreNavMobile() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="relative flex items-center justify-around w-full max-w-sm h-16 bg-sky-500 shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] px-2 py-3 border border-white/20 overflow-hidden"
+        className="relative flex items-center justify-around w-full max-w-[340px] h-16 bg-sky-500 shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] px-2 py-2 border border-white/20 overflow-hidden"
       >
         {/* Reflet de brillance supérieur */}
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
@@ -99,7 +99,7 @@ export function BarreNavMobile() {
               {/* Conteneur de l'icône */}
               <div className={cn(
                 "relative z-10 flex items-center justify-center transition-all duration-500 ease-out",
-                isActive ? "text-white -translate-y-0.5 scale-110" : "text-sky-100/50 hover:text-white/80"
+                isActive ? "text-white scale-110" : "text-sky-100/60 hover:text-white/80"
               )}>
                 {/* Lottie Pulse Effect */}
                 <AnimatePresence>
@@ -125,19 +125,19 @@ export function BarreNavMobile() {
                 )} />
               </div>
 
-              {/* Indicateur Pillule Morphique */}
+              {/* Indicateur Pillule Morphique Adapté au Bouton */}
               {isActive && (
                 <motion.div 
                   layoutId="active-nav-glow"
-                  className="absolute inset-x-1 inset-y-1 bg-white/10 backdrop-blur-sm rounded-[30px] -z-0 border border-white/10"
+                  className="absolute inset-1 bg-white/15 backdrop-blur-md rounded-[32px] -z-0 border border-white/10"
                   transition={{ 
                     type: 'spring', 
-                    bounce: 0.2, 
-                    duration: 0.6 
+                    bounce: 0.25, 
+                    duration: 0.5 
                   }}
                 >
-                  {/* Point de lueur inférieur */}
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-white/40 blur-sm rounded-full" />
+                  {/* Point de lueur inférieur discret */}
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-6 h-1 bg-white/30 blur-sm rounded-full" />
                 </motion.div>
               )}
             </Link>
