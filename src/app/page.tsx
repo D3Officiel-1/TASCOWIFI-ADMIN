@@ -208,16 +208,6 @@ export default function SplashPage() {
           </div>
         </motion.div>
       </div>
-
-      {/* Décoration de bas de page */}
-      <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 1.5, duration: 1 }}
-        className="absolute bottom-12 text-sky-300 text-[10px] font-medium tracking-widest uppercase"
-      >
-        Propulsé par la technologie TASCOWIFI © 2026
-      </motion.div>
     </div>
   );
 }
