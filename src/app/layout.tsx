@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Nouvelle Application',
-  description: 'Généré par Firebase Studio',
+  title: 'TASCOWIFI ADMIN',
+  description: 'Système de gestion administrative pour TASCOWIFI',
 };
 
 export default function RootLayout({
