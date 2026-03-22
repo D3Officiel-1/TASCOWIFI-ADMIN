@@ -146,27 +146,16 @@ export function BarreNavMobile() {
                   dragConstraints={constraintsRef}
                   dragElastic={0.1}
                   onDragEnd={handleDragEnd}
-                  whileDrag={{ scale: 1.02, cursor: 'grabbing' }}
-                  className="absolute inset-1 bg-white/15 backdrop-blur-md rounded-[32px] -z-0 border border-white/10 shadow-lg flex items-center justify-between px-2 cursor-grab active:cursor-grabbing group"
+                  whileDrag={{ scale: 1.05, cursor: 'grabbing' }}
+                  className="absolute inset-1 bg-white/15 backdrop-blur-md rounded-[32px] -z-0 border border-white/10 shadow-lg cursor-grab active:cursor-grabbing"
                   transition={{ 
                     type: 'spring', 
                     bounce: 0.25, 
                     duration: 0.5 
                   }}
                 >
-                  {/* Micro-poignées de drag visuelles */}
-                  <div className="w-1 h-3 flex flex-col gap-0.5 opacity-20 group-hover:opacity-40 transition-opacity">
-                    <div className="w-full h-full bg-white rounded-full" />
-                    <div className="w-full h-full bg-white rounded-full" />
-                  </div>
-                  
                   {/* Point de lueur inférieur discret */}
-                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-6 h-1 bg-white/30 blur-sm rounded-full" />
-
-                  <div className="w-1 h-3 flex flex-col gap-0.5 opacity-20 group-hover:opacity-40 transition-opacity text-right">
-                    <div className="w-full h-full bg-white rounded-full" />
-                    <div className="w-full h-full bg-white rounded-full" />
-                  </div>
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1.5 bg-white/30 blur-sm rounded-full" />
                 </motion.div>
               )}
             </div>
