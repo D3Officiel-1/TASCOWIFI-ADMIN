@@ -93,17 +93,17 @@ export function BarreNavMobile() {
     <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 md:hidden">
       <motion.nav 
         ref={containerRef}
-        initial={{ y: 100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-400/20 backdrop-blur-xl shadow-[0_15px_35px_rgba(14,165,233,0.3)] rounded-[40px] border border-white/30 overflow-hidden select-none touch-none"
+        initial={{ y: 100, opacity: 0, scale: 0.98 }}
+        animate={{ y: 0, opacity: 1, scale: 1 }}
+        transition={{ type: 'spring', damping: 25, stiffness: 120 }}
+        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/20 backdrop-blur-[5px] shadow-[0_15px_35px_rgba(14,165,233,0.2)] rounded-[40px] border border-white/20 overflow-hidden select-none touch-none"
       >
         {/* Effets Glassmorphism additionnels */}
-        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-br from-sky-300/10 to-transparent pointer-events-none" />
         <div className="absolute inset-0 bg-white/5 pointer-events-none" />
 
-        {/* Sélecteur Liquide Déformable */}
+        {/* Sélecteur Liquide Déformable (Code du sélecteur non modifié) */}
         <motion.div 
           drag="x"
           dragConstraints={containerRef}
