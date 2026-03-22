@@ -78,9 +78,9 @@ export function BarreNavMobile() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="relative flex items-center justify-around w-full max-w-sm h-22 bg-sky-500 shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] px-2 py-3 border border-white/20 overflow-hidden"
+        className="relative flex items-center justify-around w-full max-w-sm h-16 bg-sky-500 shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] px-2 py-3 border border-white/20 overflow-hidden"
       >
-        {/* Reflet de brillance supérieur (Effet Verre Saphir) */}
+        {/* Reflet de brillance supérieur */}
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         
         {/* Fond avec gradient léger interne */}
@@ -94,12 +94,12 @@ export function BarreNavMobile() {
             <Link 
               key={item.href} 
               href={item.href}
-              className="relative flex flex-col items-center justify-center flex-1 h-full"
+              className="relative flex items-center justify-center flex-1 h-full"
             >
               {/* Conteneur de l'icône */}
               <div className={cn(
-                "relative z-10 flex flex-col items-center justify-center transition-all duration-500 ease-out",
-                isActive ? "text-white -translate-y-1 scale-110" : "text-sky-100/50 hover:text-white/80"
+                "relative z-10 flex items-center justify-center transition-all duration-500 ease-out",
+                isActive ? "text-white -translate-y-0.5 scale-110" : "text-sky-100/50 hover:text-white/80"
               )}>
                 {/* Lottie Pulse Effect */}
                 <AnimatePresence>
@@ -112,7 +112,7 @@ export function BarreNavMobile() {
                     >
                       <Lottie 
                         animationData={activeTabPulse} 
-                        className="w-20 h-20 opacity-30" 
+                        className="w-16 h-16 opacity-30" 
                         loop={true}
                       />
                     </motion.div>
@@ -123,18 +123,6 @@ export function BarreNavMobile() {
                   "h-6 w-6 transition-all duration-500",
                   isActive ? "drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]" : ""
                 )} />
-                
-                <motion.span 
-                  initial={false}
-                  animate={{ 
-                    opacity: isActive ? 1 : 0,
-                    y: isActive ? 4 : 8,
-                    scale: isActive ? 1 : 0.8
-                  }}
-                  className="text-[8px] font-black uppercase tracking-[0.2em] mt-1 whitespace-nowrap"
-                >
-                  {item.label}
-                </motion.span>
               </div>
 
               {/* Indicateur Pillule Morphique */}
