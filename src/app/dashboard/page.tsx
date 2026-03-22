@@ -1,7 +1,7 @@
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Users, 
   Wifi, 
@@ -9,122 +9,297 @@ import {
   Activity, 
   Plus, 
   ArrowUpRight, 
-  Settings,
-  ShieldCheck
+  Zap,
+  TrendingUp,
+  ShieldCheck,
+  Globe,
+  Monitor
 } from 'lucide-react';
-import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { 
+  AreaChart, 
+  Area, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer 
+} from 'recharts';
+import { BarreNavMobile } from '@/components/barre-nav-mobile';
+import { BarreNavTablette } from '@/components/barre-nav-tablette';
+import { BarreNavOrdinateur } from '@/components/barre-nav-ordinateur';
+import Lottie from 'lottie-react';
+
+// Animation de pulsation réseau
+const pulseAnimation = {
+  v: "5.5.7",
+  fr: 60,
+  ip: 0,
+  op: 60,
+  w: 100,
+  h: 100,
+  nm: "Pulse",
+  ddd: 0,
+  layers: [
+    {
+      ddd: 0,
+      ind: 1,
+      ty: 4,
+      nm: "Ring",
+      ks: {
+        o: { a: 1, k: [{ t: 0, s: [100] }, { t: 60, s: [0] }] },
+        s: { a: 1, k: [{ t: 0, s: [0, 0] }, { t: 60, s: [200, 200] }] }
+      },
+      shapes: [
+        {
+          ty: "gr",
+          it: [
+            { ty: "el", p: { a: 0, k: [0, 0] }, s: { a: 0, k: [50, 50] } },
+            { ty: "st", c: { a: 0, k: [0.47, 0.76, 0.94, 1] }, w: { a: 0, k: 2 } }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+const data = [
+  { name: '00:00', value: 400 },
+  { name: '04:00', value: 300 },
+  { name: '08:00', value: 900 },
+  { name: '12:00', value: 1200 },
+  { name: '16:00', value: 1500 },
+  { name: '20:00', value: 1100 },
+  { name: '23:59', value: 800 },
+];
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.1,
+      delayChildren: 0.2
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { type: 'spring', stiffness: 100, damping: 12 }
+  }
+};
 
 export default function DashboardPage() {
+  const [isLoaded, setIsLoaded] = useState(false);
+
+  useEffect(() => {
+    setIsLoaded(true);
+  }, []);
+
   const stats = [
     {
-      title: 'Utilisateurs Actifs',
+      title: 'Clients Connectés',
       value: '1,284',
-      description: '+12% depuis hier',
+      change: '+12%',
       icon: Users,
-      color: 'text-sky-500',
+      color: 'bg-sky-500',
+      lightColor: 'bg-sky-50'
     },
     {
-      title: 'Vouchers Générés',
+      title: 'Vouchers Actifs',
       value: '452',
-      description: 'Dernières 24 heures',
+      change: '+5.4%',
       icon: Ticket,
-      color: 'text-primary',
+      color: 'bg-primary',
+      lightColor: 'bg-sky-50'
     },
     {
       title: 'Points d\'Accès',
       value: '24/25',
-      description: '1 point hors ligne',
+      change: 'Stable',
       icon: Wifi,
-      color: 'text-sky-400',
+      color: 'bg-sky-400',
+      lightColor: 'bg-sky-50'
     },
     {
-      title: 'Consommation',
+      title: 'Bande Passante',
       value: '1.2 TB',
-      description: 'Mois en cours',
-      icon: Activity,
-      color: 'text-sky-600',
+      change: '+22%',
+      icon: Zap,
+      color: 'bg-sky-600',
+      lightColor: 'bg-sky-50'
     },
   ];
 
   return (
-    <div className="flex-1 space-y-8 p-8 pt-6 bg-slate-50/50 min-h-screen">
-      <div className="flex flex-col md:flex-row md:items-center justify-between space-y-4 md:space-y-0">
-        <div>
-          <h2 className="text-3xl font-black tracking-tight text-slate-900">Tableau de Bord</h2>
-          <p className="text-slate-500">
-            Bienvenue sur votre interface de gestion <span className="text-primary font-bold">TASCOWIFI</span>.
-          </p>
-        </div>
-        <div className="flex items-center space-x-2">
-          <Button asChild className="rounded-full shadow-lg shadow-primary/20">
-            <Link href="/vouchers">
-              <Plus className="mr-2 h-4 w-4" /> Nouveau Voucher
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <div className="flex min-h-screen bg-white">
+      {/* Navigation Latérale (Tablette & Desktop) */}
+      <BarreNavTablette />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.title} className="border-none shadow-sm hover:shadow-md transition-shadow">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-bold text-slate-600 uppercase tracking-wider">
-                {stat.title}
-              </CardTitle>
-              <stat.icon className={`h-5 w-5 ${stat.color}`} />
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-black text-slate-900">{stat.value}</div>
-              <p className="text-xs text-slate-400 mt-1 font-medium">
-                {stat.description}
-              </p>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Barre Supérieure (Desktop) */}
+        <BarreNavOrdinateur />
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4 border-none shadow-sm overflow-hidden">
-          <CardHeader className="bg-white border-b border-slate-100">
-            <CardTitle className="text-lg font-bold">Activité Réseau</CardTitle>
-          </CardHeader>
-          <CardContent className="h-[300px] flex items-center justify-center text-slate-400 italic">
-            <div className="flex flex-col items-center gap-2">
-              <Activity className="h-10 w-10 text-primary/20 animate-pulse" />
-              <span>Chargement des données en temps réel...</span>
+        <div className="flex-1 overflow-y-auto bg-slate-50/30 p-4 md:p-8 pb-24 md:pb-8">
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate={isLoaded ? "visible" : "hidden"}
+            className="max-w-7xl mx-auto space-y-8"
+          >
+            {/* Header Cinématique */}
+            <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
+                  Bonjour, <span className="text-sky-500">Admin</span>
+                </h1>
+                <p className="text-slate-500 font-medium mt-1">
+                  Voici l'état actuel de votre infrastructure <span className="text-sky-500 font-bold">TASCOWIFI</span>.
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <Button className="rounded-2xl h-12 px-6 shadow-lg shadow-sky-200 hover:scale-105 transition-transform bg-sky-500 hover:bg-sky-600 border-none font-bold">
+                  <Plus className="mr-2 h-5 w-5" /> Nouveau Voucher
+                </Button>
+              </div>
+            </motion.div>
+
+            {/* Grille de Statistiques */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {stats.map((stat, idx) => (
+                <motion.div key={idx} variants={itemVariants} whileHover={{ y: -5 }}>
+                  <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl overflow-hidden group">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className={`p-3 rounded-2xl ${stat.lightColor} group-hover:scale-110 transition-transform duration-300`}>
+                          <stat.icon className={`h-6 w-6 text-sky-500`} />
+                        </div>
+                        <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase tracking-wider">
+                          <TrendingUp className="h-3 w-3" />
+                          {stat.change}
+                        </div>
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="text-sm font-bold text-slate-400 uppercase tracking-widest">{stat.title}</h3>
+                        <div className="text-3xl font-black text-slate-900 tracking-tighter">{stat.value}</div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
             </div>
-          </CardContent>
-        </Card>
-        
-        <Card className="col-span-3 border-none shadow-sm overflow-hidden">
-          <CardHeader className="bg-white border-b border-slate-100">
-            <CardTitle className="text-lg font-bold">Actions Rapides</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4 mt-6">
-            <Button variant="outline" className="w-full justify-start text-left font-bold border-slate-200 hover:border-primary hover:bg-primary/5 group" asChild>
-              <Link href="/vouchers">
-                <Ticket className="mr-3 h-5 w-5 text-primary" />
-                Gérer les Vouchers
-                <ArrowUpRight className="ml-auto h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Link>
-            </Button>
-            <Button variant="outline" className="w-full justify-start text-left font-bold border-slate-200 hover:border-sky-500 hover:bg-sky-50 group" asChild>
-              <Link href="/policies">
-                <ShieldCheck className="mr-3 h-5 w-5 text-sky-500" />
-                Politiques d'Accès
-                <ArrowUpRight className="ml-auto h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Link>
-            </Button>
-            <Button variant="outline" className="w-full justify-start text-left font-bold border-slate-200 hover:border-slate-900 hover:bg-slate-50 group" asChild>
-              <Link href="/config-assistant">
-                <Settings className="mr-3 h-5 w-5 text-slate-700" />
-                Paramètres Système
-                <ArrowUpRight className="ml-auto h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
+
+            {/* Graphique et Activité */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              {/* Graphique d'activité Réseau */}
+              <motion.div variants={itemVariants} className="lg:col-span-2">
+                <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden">
+                  <CardHeader className="p-8 pb-0">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-xl font-black flex items-center gap-2">
+                        <Activity className="h-5 w-5 text-sky-500" />
+                        Activité Réseau Direct
+                      </CardTitle>
+                      <div className="flex items-center gap-2">
+                        <div className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
+                        <span className="text-[10px] font-bold text-sky-500 uppercase tracking-widest">En temps réel</span>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-8">
+                    <div className="h-[300px] w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <AreaChart data={data}>
+                          <defs>
+                            <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.1}/>
+                              <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                          <XAxis 
+                            dataKey="name" 
+                            axisLine={false} 
+                            tickLine={false} 
+                            tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 700 }}
+                            dy={10}
+                          />
+                          <YAxis hide />
+                          <Tooltip 
+                            contentStyle={{ 
+                              backgroundColor: '#fff', 
+                              borderRadius: '16px', 
+                              border: 'none', 
+                              boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
+                              fontWeight: 'bold'
+                            }}
+                          />
+                          <Area 
+                            type="monotone" 
+                            dataKey="value" 
+                            stroke="#0ea5e9" 
+                            strokeWidth={3}
+                            fillOpacity={1} 
+                            fill="url(#colorValue)" 
+                          />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Actions Rapides / Statut */}
+              <motion.div variants={itemVariants}>
+                <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl h-full overflow-hidden">
+                  <CardHeader className="p-8 bg-sky-50/50 border-b border-sky-100">
+                    <CardTitle className="text-xl font-black">État Système</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-8 space-y-6">
+                    <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 group hover:border-sky-200 transition-colors">
+                      <div className="relative h-12 w-12 flex items-center justify-center">
+                        <Lottie animationData={pulseAnimation} className="absolute inset-0" />
+                        <Globe className="h-6 w-6 text-sky-500 relative z-10" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-black">Passerelle Principale</span>
+                        <span className="text-xs text-emerald-500 font-bold uppercase tracking-widest">Connecté</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 group hover:border-sky-200 transition-colors">
+                      <div className="h-12 w-12 bg-sky-50 rounded-2xl flex items-center justify-center">
+                        <ShieldCheck className="h-6 w-6 text-sky-500" />
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-sm font-black">Firewall & Sécurité</span>
+                        <span className="text-xs text-emerald-500 font-bold uppercase tracking-widest">Actif - 0 Menaces</span>
+                      </div>
+                    </div>
+
+                    <div className="pt-4">
+                      <Button variant="outline" className="w-full rounded-2xl h-14 border-slate-100 font-bold text-slate-600 hover:bg-sky-50 hover:text-sky-500 hover:border-sky-200 group" asChild>
+                        <a href="/policies" className="flex items-center justify-center">
+                          Optimiser le réseau
+                          <ArrowUpRight className="ml-2 h-4 w-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                        </a>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </main>
+
+      {/* Navigation Mobile (Uniquement sur petits écrans) */}
+      <BarreNavMobile />
     </div>
   );
 }
