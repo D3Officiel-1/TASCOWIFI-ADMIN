@@ -268,37 +268,6 @@ export default function DashboardPage() {
                   <CardHeader className="p-6 md:p-8 bg-sky-50/50 border-b border-sky-100">
                     <CardTitle className="text-lg md:text-xl font-black">État Système</CardTitle>
                   </CardHeader>
-                  <CardContent className="p-6 md:p-8 space-y-4 md:space-y-6">
-                    <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 group hover:border-sky-200 transition-colors">
-                      <div className="relative h-10 w-10 md:h-12 md:w-12 flex items-center justify-center">
-                        <Lottie animationData={pulseAnimation} className="absolute inset-0 scale-125" />
-                        <Globe className="h-5 w-5 md:h-6 md:w-6 text-sky-500 relative z-10" />
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs md:text-sm font-black">Passerelle</span>
-                        <span className="text-[9px] md:text-xs text-emerald-500 font-bold uppercase tracking-widest">Connecté</span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-slate-100 group hover:border-sky-200 transition-colors">
-                      <div className="h-10 w-10 md:h-12 md:w-12 bg-sky-50 rounded-2xl flex items-center justify-center">
-                        <ShieldCheck className="h-5 w-5 md:h-6 md:w-6 text-sky-500" />
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-xs md:text-sm font-black">Sécurité</span>
-                        <span className="text-[9px] md:text-xs text-emerald-500 font-bold uppercase tracking-widest">Actif</span>
-                      </div>
-                    </div>
-
-                    <div className="pt-2">
-                      <Button variant="outline" className="w-full rounded-2xl h-12 md:h-14 border-slate-100 font-bold text-slate-600 hover:bg-sky-50 hover:text-sky-500 hover:border-sky-200 group" asChild>
-                        <a href="/policies" className="flex items-center justify-center text-xs md:text-sm">
-                          Optimisation
-                          <ArrowUpRight className="ml-2 h-4 w-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                        </a>
-                      </Button>
-                    </div>
-                  </CardContent>
                 </Card>
               </motion.div>
             </div>
