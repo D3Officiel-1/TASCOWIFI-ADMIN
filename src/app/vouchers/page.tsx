@@ -10,7 +10,8 @@ import {
   Trash2,
   Clock,
   Search,
-  Filter
+  Filter,
+  Printer
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -44,6 +45,12 @@ const VOUCHERS_DATA = [
 ];
 
 export default function VouchersPage() {
+  const handlePrintAllUnused = () => {
+    window.print();
+  };
+
+  const unusedVouchers = VOUCHERS_DATA.filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE');
+
   return (
     <motion.div
       variants={containerVariants}
@@ -52,7 +59,7 @@ export default function VouchersPage() {
       className="max-w-7xl mx-auto space-y-8"
     >
       {/* Header Section */}
-      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-6 print:hidden">
         <div>
           <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
             Liste des <span className="text-sky-500">Vouchers</span>
@@ -62,14 +69,20 @@ export default function VouchersPage() {
           </p>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="relative group">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 group-focus-within:text-sky-500 transition-colors" />
             <Input 
               placeholder="Rechercher..." 
-              className="pl-10 h-11 w-[200px] md:w-[300px] bg-white border-slate-100 rounded-2xl focus-visible:ring-sky-500/20"
+              className="pl-10 h-11 w-[200px] md:w-[250px] bg-white border-slate-100 rounded-2xl focus-visible:ring-sky-500/20"
             />
           </div>
+          <Button 
+            onClick={handlePrintAllUnused}
+            className="rounded-2xl h-11 bg-sky-500 hover:bg-sky-600 text-white font-bold shadow-lg shadow-sky-500/20"
+          >
+            <Printer className="mr-2 h-4 w-4" /> Imprimer ({unusedVouchers.length})
+          </Button>
           <Button variant="outline" className="rounded-2xl h-11 border-slate-100 font-bold hover:bg-sky-50 hover:text-sky-500">
             <Filter className="mr-2 h-4 w-4" /> Filtres
           </Button>
@@ -77,7 +90,7 @@ export default function VouchersPage() {
       </motion.div>
 
       {/* Liste de Vouchers */}
-      <motion.div variants={itemVariants} className="space-y-6">
+      <motion.div variants={itemVariants} className="space-y-6 print:hidden">
         <div className="flex items-center justify-between px-2">
           <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
             <QrCode className="h-5 w-5 text-sky-500" />
@@ -149,6 +162,51 @@ export default function VouchersPage() {
           ))}
         </div>
       </motion.div>
+
+      {/* Zone d'impression (Masquée à l'écran) */}
+      <div className="hidden print:block space-y-8 p-4">
+        <div className="text-center mb-10">
+          <h1 className="text-3xl font-black text-slate-900 tracking-tighter">TASCOWIFI - Vouchers Réseau</h1>
+          <p className="text-sm font-bold text-slate-500 mt-2 uppercase tracking-[0.3em]">Session d'impression : {new Date().toLocaleDateString()}</p>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-8">
+          {unusedVouchers.map((v, i) => (
+            <div key={i} className="border-2 border-dashed border-slate-300 rounded-3xl p-8 flex flex-col items-center gap-6 break-inside-avoid">
+              <div className="flex justify-between w-full border-b-2 border-dotted border-slate-200 pb-4">
+                <div className="flex items-center gap-3">
+                  <Zap className="h-6 w-6 text-sky-500" />
+                  <div>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{v.plan}</p>
+                    <p className="text-lg font-black text-slate-900">{v.type}</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Client</p>
+                  <p className="text-sm font-black text-slate-900">{v.user}</p>
+                </div>
+              </div>
+
+              <div className="text-center py-4">
+                <p className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Code d'accès Wifi</p>
+                <div className="text-4xl font-mono font-black text-sky-500 tracking-[0.2em] bg-slate-50 px-10 py-6 rounded-3xl border-2 border-slate-100 shadow-sm">
+                  TASCO-{v.id}
+                </div>
+              </div>
+
+              <div className="text-center">
+                <p className="text-[10px] font-bold text-slate-400 italic">Connectez-vous au réseau "TASCOWIFI" et saisissez ce code pour naviguer.</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {unusedVouchers.length === 0 && (
+          <div className="text-center py-20">
+            <p className="text-xl font-black text-slate-400">Aucun voucher actif à imprimer.</p>
+          </div>
+        )}
+      </div>
     </motion.div>
   );
 }
