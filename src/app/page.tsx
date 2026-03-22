@@ -1,4 +1,3 @@
-
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -18,7 +17,6 @@ const networkAnimation = {
   h: 200,
   nm: "Ondes Réseau",
   ddd: 0,
-  assets: [],
   layers: [
     {
       ddd: 0,
@@ -148,20 +146,10 @@ export default function SplashPage() {
                   {char}
                 </motion.span>
               ))}
-              <span className="w-4" /> {/* Espace entre les mots */}
+              <span className="w-4" />
             </div>
           ))}
         </div>
-
-        {/* Tagline / Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 2, duration: 1 }}
-          className="mt-6 text-neutral-400 font-medium tracking-widest uppercase text-xs md:text-sm"
-        >
-          Solution de gestion de réseau d'entreprise
-        </motion.p>
 
         {/* Subtle Enter Hint */}
         <motion.div
