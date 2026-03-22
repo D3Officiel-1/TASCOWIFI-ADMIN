@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -92,10 +93,18 @@ export default function VouchersPage() {
     window.print();
   };
 
-  // Filtrage et tri des vouchers pour l'impression
-  const unusedVouchers = VOUCHERS_DATA
-    .filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE')
-    .sort((a, b) => (PLAN_ORDER[a.plan] || 99) - (PLAN_ORDER[b.plan] || 99));
+  // Filtrage des vouchers non utilisés
+  const unusedVouchers = VOUCHERS_DATA.filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE');
+
+  // Groupement par forfait pour gérer les sauts de page
+  const vouchersByPlan = unusedVouchers.reduce((acc, v) => {
+    if (!acc[v.plan]) acc[v.plan] = [];
+    acc[v.plan].push(v);
+    return acc;
+  }, {} as Record<string, typeof unusedVouchers>);
+
+  // Tri des types de forfaits
+  const sortedPlanTypes = Object.keys(vouchersByPlan).sort((a, b) => (PLAN_ORDER[a] || 99) - (PLAN_ORDER[b] || 99));
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -209,40 +218,44 @@ export default function VouchersPage() {
         </motion.div>
       </motion.div>
 
-      {/* Zone d'impression ultra-optimisée (5 colonnes pour > 30 vouchers/page) */}
-      <div className="hidden print:block p-4">
-        <div className="text-center mb-6">
-          <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase">TASCOWIFI - TICKETS RÉSEAU</h1>
-          <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">
-            Généré le : {mounted ? new Date().toLocaleDateString() : ''} • Triés par durée
-          </p>
-        </div>
-        
-        <div className="grid grid-cols-5 gap-2">
-          {unusedVouchers.map((v, i) => (
-            <div key={i} className="border border-slate-300 rounded-lg p-2 flex flex-col items-center gap-1 break-inside-avoid bg-white mb-1 shadow-sm h-32 justify-center relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-0.5 bg-sky-500/20" />
-              
-              <div className="w-full flex justify-between items-start">
-                <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
-                <p className="text-[6px] font-bold text-sky-500 uppercase leading-none">{v.user}</p>
-              </div>
-
-              <div className="text-center w-full py-1">
-                <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
-                <div className="text-xs font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1 rounded-sm border border-slate-100">
-                  {v.id}
-                </div>
-              </div>
-
-              <div className="text-center">
-                <p className="text-[5px] font-medium text-slate-400 leading-tight italic">
-                  Saisissez ce code sur <br/> la page de connexion.
-                </p>
-              </div>
+      {/* Zone d'impression multi-pages ultra-optimisée */}
+      <div className="hidden print:block p-4 bg-white">
+        {sortedPlanTypes.map((plan, pIdx) => (
+          <div key={plan} className={cn("w-full mb-10", pIdx < sortedPlanTypes.length - 1 ? "break-after-page" : "")}>
+            <div className="text-center mb-6">
+              <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase">TASCOWIFI - TICKETS {plan.toUpperCase()}</h1>
+              <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">
+                Généré le : {mounted ? new Date().toLocaleDateString() : ''} • Page {pIdx + 1}
+              </p>
             </div>
-          ))}
-        </div>
+            
+            <div className="grid grid-cols-5 gap-2">
+              {vouchersByPlan[plan].map((v, i) => (
+                <div key={i} className="border border-slate-300 rounded-lg p-2 flex flex-col items-center gap-1 break-inside-avoid bg-white mb-1 shadow-sm h-32 justify-center relative overflow-hidden">
+                  <div className="absolute top-0 left-0 w-full h-0.5 bg-sky-500/20" />
+                  
+                  <div className="w-full flex justify-between items-start">
+                    <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
+                    <p className="text-[6px] font-bold text-sky-500 uppercase leading-none">{v.user}</p>
+                  </div>
+
+                  <div className="text-center w-full py-1">
+                    <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
+                    <div className="text-xs font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1 rounded-sm border border-slate-100">
+                      {v.id}
+                    </div>
+                  </div>
+
+                  <div className="text-center">
+                    <p className="text-[5px] font-medium text-slate-400 leading-tight italic">
+                      Saisissez ce code sur <br/> la page de connexion.
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
 
         {unusedVouchers.length === 0 && (
           <div className="text-center py-20">
