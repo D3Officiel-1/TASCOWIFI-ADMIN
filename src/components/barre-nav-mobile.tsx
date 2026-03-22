@@ -1,8 +1,7 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import React, { useRef } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, 
@@ -71,14 +70,28 @@ const navItems = [
 
 export function BarreNavMobile() {
   const pathname = usePathname();
+  const router = useRouter();
+  const constraintsRef = useRef<HTMLDivElement>(null);
+  const activeIndex = navItems.findIndex(item => item.href === pathname);
+
+  // Gère la navigation lors du glissement du sélecteur
+  const handleDragEnd = (event: any, info: any) => {
+    const threshold = 50; // Distance nécessaire pour déclencher le changement d'onglet
+    if (info.offset.x > threshold && activeIndex < navItems.length - 1) {
+      router.push(navItems[activeIndex + 1].href);
+    } else if (info.offset.x < -threshold && activeIndex > 0) {
+      router.push(navItems[activeIndex - 1].href);
+    }
+  };
 
   return (
     <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 md:hidden">
       <motion.nav 
+        ref={constraintsRef}
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 20, stiffness: 100 }}
-        className="relative flex items-center justify-around w-full max-w-[340px] h-16 bg-sky-500 shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] px-2 py-2 border border-white/20 overflow-hidden"
+        className="relative flex items-center justify-around w-full max-w-[340px] h-16 bg-sky-500 shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] px-2 py-2 border border-white/20 overflow-hidden select-none touch-none"
       >
         {/* Reflet de brillance supérieur */}
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
@@ -86,15 +99,15 @@ export function BarreNavMobile() {
         {/* Fond avec gradient léger interne */}
         <div className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-transparent pointer-events-none" />
 
-        {navItems.map((item) => {
+        {navItems.map((item, index) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
 
           return (
-            <Link 
+            <div 
               key={item.href} 
-              href={item.href}
-              className="relative flex items-center justify-center flex-1 h-full"
+              className="relative flex items-center justify-center flex-1 h-full cursor-pointer"
+              onClick={() => router.push(item.href)}
             >
               {/* Conteneur de l'icône */}
               <div className={cn(
@@ -125,22 +138,38 @@ export function BarreNavMobile() {
                 )} />
               </div>
 
-              {/* Indicateur Pillule Morphique Adapté au Bouton */}
+              {/* Indicateur Pillule Morphique Draggable */}
               {isActive && (
                 <motion.div 
                   layoutId="active-nav-glow"
-                  className="absolute inset-1 bg-white/15 backdrop-blur-md rounded-[32px] -z-0 border border-white/10"
+                  drag="x"
+                  dragConstraints={constraintsRef}
+                  dragElastic={0.1}
+                  onDragEnd={handleDragEnd}
+                  whileDrag={{ scale: 1.02, cursor: 'grabbing' }}
+                  className="absolute inset-1 bg-white/15 backdrop-blur-md rounded-[32px] -z-0 border border-white/10 shadow-lg flex items-center justify-between px-2 cursor-grab active:cursor-grabbing group"
                   transition={{ 
                     type: 'spring', 
                     bounce: 0.25, 
                     duration: 0.5 
                   }}
                 >
+                  {/* Micro-poignées de drag visuelles */}
+                  <div className="w-1 h-3 flex flex-col gap-0.5 opacity-20 group-hover:opacity-40 transition-opacity">
+                    <div className="w-full h-full bg-white rounded-full" />
+                    <div className="w-full h-full bg-white rounded-full" />
+                  </div>
+                  
                   {/* Point de lueur inférieur discret */}
                   <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-6 h-1 bg-white/30 blur-sm rounded-full" />
+
+                  <div className="w-1 h-3 flex flex-col gap-0.5 opacity-20 group-hover:opacity-40 transition-opacity text-right">
+                    <div className="w-full h-full bg-white rounded-full" />
+                    <div className="w-full h-full bg-white rounded-full" />
+                  </div>
                 </motion.div>
               )}
-            </Link>
+            </div>
           );
         })}
       </motion.nav>
