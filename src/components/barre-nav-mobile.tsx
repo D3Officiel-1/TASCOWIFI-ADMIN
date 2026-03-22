@@ -8,13 +8,12 @@ import {
   LayoutDashboard, 
   Ticket, 
   ShieldCheck, 
-  Settings,
-  Zap
+  Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Lottie from 'lottie-react';
 
-// Animation de micro-pulsation pour l'onglet actif
+// Animation de micro-pulsation pour l'onglet actif (Cercle de lumière)
 const activeTabPulse = {
   v: "5.5.7",
   fr: 60,
@@ -31,8 +30,8 @@ const activeTabPulse = {
       ty: 4,
       nm: "Pulse",
       ks: {
-        o: { a: 1, k: [{ t: 0, s: [80] }, { t: 30, s: [0] }, { t: 60, s: [0] }] },
-        s: { a: 1, k: [{ t: 0, s: [0, 0] }, { t: 40, s: [150, 150] }] }
+        o: { a: 1, k: [{ t: 0, s: [100] }, { t: 40, s: [0] }, { t: 60, s: [0] }] },
+        s: { a: 1, k: [{ t: 0, s: [0, 0] }, { t: 45, s: [250, 250] }] }
       },
       shapes: [
         {
@@ -74,15 +73,18 @@ export function BarreNavMobile() {
   const pathname = usePathname();
 
   return (
-    <div className="fixed bottom-8 left-0 right-0 z-50 flex justify-center px-6 md:hidden">
+    <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 md:hidden">
       <motion.nav 
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', damping: 25, stiffness: 120 }}
-        className="relative flex items-center justify-around w-full max-w-sm h-20 bg-gradient-to-br from-sky-500 to-sky-600 backdrop-blur-2xl border border-white/20 shadow-[0_20px_50px_rgba(14,165,233,0.5)] rounded-[32px] px-3"
+        transition={{ type: 'spring', damping: 20, stiffness: 100 }}
+        className="relative flex items-center justify-around w-full max-w-sm h-22 bg-sky-500 shadow-[0_20px_50px_rgba(14,165,233,0.4)] rounded-[40px] px-2 py-3 border border-white/20 overflow-hidden"
       >
-        {/* Effet de brillance interne */}
-        <div className="absolute inset-0 rounded-[32px] bg-gradient-to-t from-transparent to-white/10 pointer-events-none" />
+        {/* Reflet de brillance supérieur (Effet Verre Saphir) */}
+        <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+        
+        {/* Fond avec gradient léger interne */}
+        <div className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-transparent pointer-events-none" />
 
         {navItems.map((item) => {
           const isActive = pathname === item.href;
@@ -92,24 +94,25 @@ export function BarreNavMobile() {
             <Link 
               key={item.href} 
               href={item.href}
-              className="relative flex flex-col items-center justify-center flex-1 h-full outline-none"
+              className="relative flex flex-col items-center justify-center flex-1 h-full"
             >
+              {/* Conteneur de l'icône */}
               <div className={cn(
-                "relative z-10 flex flex-col items-center justify-center transition-all duration-500",
-                isActive ? "text-white scale-110 -translate-y-2" : "text-sky-100/60 hover:text-white"
+                "relative z-10 flex flex-col items-center justify-center transition-all duration-500 ease-out",
+                isActive ? "text-white -translate-y-1 scale-110" : "text-sky-100/50 hover:text-white/80"
               )}>
-                {/* Animation Lottie en arrière-plan de l'icône active */}
+                {/* Lottie Pulse Effect */}
                 <AnimatePresence>
                   {isActive && (
                     <motion.div 
                       initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1, opacity: 1 }}
+                      animate={{ scale: 1.2, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
-                      className="absolute inset-0 -z-10 flex items-center justify-center"
+                      className="absolute inset-0 flex items-center justify-center -z-10"
                     >
                       <Lottie 
                         animationData={activeTabPulse} 
-                        className="w-16 h-16 opacity-40" 
+                        className="w-20 h-20 opacity-30" 
                         loop={true}
                       />
                     </motion.div>
@@ -118,35 +121,35 @@ export function BarreNavMobile() {
 
                 <Icon className={cn(
                   "h-6 w-6 transition-all duration-500",
-                  isActive ? "drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]" : ""
+                  isActive ? "drop-shadow-[0_0_10px_rgba(255,255,255,0.6)]" : ""
                 )} />
                 
                 <motion.span 
                   initial={false}
                   animate={{ 
                     opacity: isActive ? 1 : 0,
-                    y: isActive ? 4 : 10,
+                    y: isActive ? 4 : 8,
                     scale: isActive ? 1 : 0.8
                   }}
-                  className="text-[9px] font-black uppercase tracking-[0.15em] mt-1 whitespace-nowrap"
+                  className="text-[8px] font-black uppercase tracking-[0.2em] mt-1 whitespace-nowrap"
                 >
                   {item.label}
                 </motion.span>
               </div>
 
-              {/* Indicateur de fond (Pillule) */}
+              {/* Indicateur Pillule Morphique */}
               {isActive && (
                 <motion.div 
-                  layoutId="active-pill-glow"
-                  className="absolute inset-x-2 inset-y-3 bg-white/15 rounded-2xl -z-0"
+                  layoutId="active-nav-glow"
+                  className="absolute inset-x-1 inset-y-1 bg-white/10 backdrop-blur-sm rounded-[30px] -z-0 border border-white/10"
                   transition={{ 
                     type: 'spring', 
-                    bounce: 0.35, 
-                    duration: 0.8 
+                    bounce: 0.2, 
+                    duration: 0.6 
                   }}
                 >
-                  {/* Point indicateur sous la pillule */}
-                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 bg-white rounded-full shadow-[0_0_10px_white]" />
+                  {/* Point de lueur inférieur */}
+                  <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-white/40 blur-sm rounded-full" />
                 </motion.div>
               )}
             </Link>
