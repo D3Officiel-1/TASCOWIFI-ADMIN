@@ -100,25 +100,36 @@ export function BarreNavMobile() {
         <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/40 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-b from-sky-400/20 to-transparent pointer-events-none" />
 
+        {/* Sélecteur Liquide */}
         <motion.div 
           drag="x"
           dragConstraints={containerRef}
           dragElastic={0}
           dragMomentum={false}
           onDragEnd={handleDragEnd}
-          whileDrag={{ scale: 1.02, cursor: 'grabbing' }}
+          whileDrag={{ 
+            scale: 1.05, 
+            scaleX: 1.1,
+            cursor: 'grabbing',
+            transition: { type: 'spring', stiffness: 300, damping: 15 }
+          }}
           animate={{ 
             left: `${activeIndex * itemWidthPercent}%`,
-            width: `${itemWidthPercent}%`
+            width: `${itemWidthPercent}%`,
+            scaleX: [1, 1.15, 1], // Effet d'étirement liquide lors du changement d'index
           }}
           transition={{ 
             type: 'spring', 
-            bounce: 0.1, 
-            duration: 0.5 
+            bounce: 0.35, 
+            duration: 0.8,
+            left: { type: 'spring', stiffness: 150, damping: 12 },
+            scaleX: { duration: 0.4 }
           }}
-          className="absolute top-1 bottom-1 z-30 bg-white/10 backdrop-blur-[1px] rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing"
+          className="absolute top-1 bottom-1 z-30 bg-white/10 backdrop-blur-[1px] rounded-[32px] border border-white/20 shadow-lg cursor-grab active:cursor-grabbing origin-center"
         >
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1.5 bg-white/30 blur-sm rounded-full" />
+          {/* Brillance interne liquide */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-[32px] pointer-events-none" />
+          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-white/40 blur-[2px] rounded-full" />
         </motion.div>
 
         {navItems.map((item, index) => {
@@ -131,21 +142,27 @@ export function BarreNavMobile() {
               className="relative z-20 flex items-center justify-center flex-1 h-full cursor-pointer"
               onClick={() => router.push(item.href)}
             >
-              <div className={cn(
-                "relative flex items-center justify-center transition-all duration-500",
-                isActive ? "text-white scale-110" : "text-sky-100/60"
-              )}>
+              <motion.div 
+                animate={{
+                  scale: isActive ? 1.2 : 1,
+                  y: isActive ? -2 : 0,
+                }}
+                className={cn(
+                  "relative flex items-center justify-center transition-all duration-500",
+                  isActive ? "text-white" : "text-sky-100/60"
+                )}
+              >
                 <AnimatePresence>
                   {isActive && (
                     <motion.div 
                       initial={{ scale: 0, opacity: 0 }}
-                      animate={{ scale: 1.2, opacity: 1 }}
+                      animate={{ scale: 1.5, opacity: 1 }}
                       exit={{ scale: 0, opacity: 0 }}
                       className="absolute inset-0 flex items-center justify-center -z-10"
                     >
                       <Lottie 
                         animationData={activeTabPulse} 
-                        className="w-16 h-16 opacity-30" 
+                        className="w-20 h-20 opacity-40" 
                         loop={true}
                       />
                     </motion.div>
@@ -154,9 +171,9 @@ export function BarreNavMobile() {
 
                 <Icon className={cn(
                   "h-6 w-6 transition-all duration-500",
-                  isActive ? "drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]" : ""
+                  isActive ? "drop-shadow-[0_0_12px_rgba(255,255,255,0.7)]" : ""
                 )} />
-              </div>
+              </motion.div>
             </div>
           );
         })}
