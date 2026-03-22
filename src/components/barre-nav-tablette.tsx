@@ -117,8 +117,8 @@ export function BarreNavTablette() {
         })}
       </nav>
 
-      {/* Footer / User Profile Area */}
-      <div className="p-6 border-t border-slate-50 bg-slate-50/30">
+      {/* Footer / User Profile Area - Masqué sur Ordinateur (lg) */}
+      <div className="p-6 border-t border-slate-50 bg-slate-50/30 lg:hidden">
         <div className="flex items-center gap-3 p-3 rounded-2xl bg-white shadow-sm border border-slate-100 hover:border-sky-200 transition-colors cursor-pointer group">
           <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-primary font-bold text-xs border border-sky-200 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
             AD
