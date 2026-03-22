@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useMemo } from 'react';
@@ -45,26 +46,10 @@ const activeTabPulse = {
 };
 
 const navItems = [
-  {
-    label: 'Accueil',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'Vouchers',
-    href: '/vouchers',
-    icon: Ticket,
-  },
-  {
-    label: 'Sécurité',
-    href: '/policies',
-    icon: ShieldCheck,
-  },
-  {
-    label: 'Réglages',
-    href: '/config-assistant',
-    icon: Settings,
-  },
+  { label: 'Accueil', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Vouchers', href: '/vouchers', icon: Ticket },
+  { label: 'Sécurité', href: '/policies', icon: ShieldCheck },
+  { label: 'Réglages', href: '/config-assistant', icon: Settings },
 ];
 
 export function BarreNavMobile() {
@@ -79,37 +64,28 @@ export function BarreNavMobile() {
   const itemWidthPercent = 100 / navItems.length;
 
   return (
-    <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center px-4 md:hidden">
+    <div className="fixed bottom-6 left-0 right-0 z-[100] flex justify-center px-4 md:hidden pointer-events-none">
       <motion.nav 
-        initial={{ y: 100, opacity: 0, scale: 0.98 }}
-        animate={{ y: 0, opacity: 1, scale: 1 }}
+        initial={{ y: 100, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 25, stiffness: 120 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/40 backdrop-blur-[12px] shadow-[0_20px_50px_rgba(14,165,233,0.3),_inset_0_1px_2px_rgba(255,255,255,0.4),_inset_0_-1px_2px_rgba(0,0,0,0.1)] rounded-[40px] border border-white/30 overflow-hidden select-none"
+        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/40 backdrop-blur-[12px] shadow-[0_20px_50px_rgba(14,165,233,0.3)] rounded-[40px] border border-white/30 overflow-hidden pointer-events-auto"
       >
-        {/* Effet d'épaisseur cristalline */}
-        <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/60 to-transparent z-10" />
-        
-        {/* Bordures cristallines */}
-        <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent pointer-events-none" />
-
         {/* Sélecteur Liquide Magnétique */}
         <motion.div 
-          initial={false}
           animate={{ 
             left: `${(activeIndex * itemWidthPercent) + (itemWidthPercent * 0.1)}%`,
-            width: `${itemWidthPercent * 0.8}%`,
           }}
           transition={{ 
             type: 'spring', 
-            stiffness: 450, 
-            damping: 35,
+            stiffness: 400, 
+            damping: 30,
             mass: 0.8
           }}
           className="absolute top-2 bottom-2 z-30 bg-white/25 backdrop-blur-[6px] rounded-[32px] border border-white/40 shadow-lg pointer-events-none"
+          style={{ width: `${itemWidthPercent * 0.8}%` }}
         >
-          {/* Brillance interne liquide */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent rounded-[32px] pointer-events-none" />
-          <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-8 h-1 bg-white/50 blur-[1px] rounded-full" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/40 to-transparent rounded-[32px]" />
         </motion.div>
 
         {navItems.map((item, index) => {
@@ -119,18 +95,16 @@ export function BarreNavMobile() {
           return (
             <div 
               key={item.href} 
-              className="relative z-40 flex items-center justify-center flex-1 h-full cursor-pointer touch-manipulation"
+              className="relative z-40 flex items-center justify-center flex-1 h-full cursor-pointer"
               onClick={() => router.push(item.href)}
             >
               <motion.div 
                 animate={{
                   scale: isActive ? 1.15 : 1,
-                  y: isActive ? -1 : 0,
                   opacity: isActive ? 1 : 0.65
                 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                 className={cn(
-                  "relative flex items-center justify-center transition-colors duration-300",
+                  "relative flex items-center justify-center transition-colors",
                   isActive ? "text-white" : "text-sky-100"
                 )}
               >
@@ -150,11 +124,7 @@ export function BarreNavMobile() {
                     </motion.div>
                   )}
                 </AnimatePresence>
-
-                <Icon className={cn(
-                  "h-6 w-6 transition-all duration-500",
-                  isActive ? "drop-shadow-[0_0_15px_rgba(255,255,255,0.6)]" : ""
-                )} />
+                <Icon className="h-6 w-6" />
               </motion.div>
             </div>
           );
