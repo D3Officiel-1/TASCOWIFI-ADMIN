@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import Image from 'next/image';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -92,6 +94,8 @@ export default function VouchersPage() {
   const handlePrint = () => {
     window.print();
   };
+
+  const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
   // Filtrage des vouchers non utilisés
   const unusedVouchers = VOUCHERS_DATA.filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE');
@@ -232,6 +236,19 @@ export default function VouchersPage() {
             <div className="grid grid-cols-5 gap-0 border-l border-t border-dashed border-slate-400">
               {vouchersByPlan[plan].map((v, i) => (
                 <div key={i} className="border-r border-b border-dashed border-slate-400 p-3 flex flex-col items-center gap-1 break-inside-avoid bg-white h-32 justify-center relative overflow-hidden">
+                  {/* Logo PNG au centre supérieur */}
+                  {logoImage && (
+                    <div className="mb-1 shrink-0">
+                      <Image
+                        src={logoImage.imageUrl}
+                        alt="Logo"
+                        width={24}
+                        height={24}
+                        className="object-contain"
+                      />
+                    </div>
+                  )}
+
                   <div className="w-full flex justify-between items-start mb-1">
                     <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
                     <p className="text-[6px] font-bold text-sky-500 uppercase leading-none">{v.user}</p>
