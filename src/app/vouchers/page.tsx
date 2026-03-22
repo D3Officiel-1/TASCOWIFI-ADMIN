@@ -34,9 +34,17 @@ const itemVariants = {
   }
 };
 
+// Ordre de tri pour les forfaits
+const PLAN_ORDER: Record<string, number> = {
+  '1 Heure': 1,
+  '3 Heures': 2,
+  '24 Heures': 3,
+  '7 Jours': 4,
+};
+
 // Mock data updated with 6-character alphanumeric codes (0-9, A-Z)
 const VOUCHERS_DATA = [
-  { id: 'XJ792P', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Chambre 204' },
+  { id: 'XJ792P', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
   { id: 'LK81MW', plan: '3 Heures', type: 'PREMIUM', status: 'ACTIF', user: 'Jean Marc' },
   { id: 'PQ29ZM', plan: '24 Heures', type: 'FULL ACCESS', status: 'ACTIF', user: 'Sophie L.' },
   { id: 'TR55QX', plan: '1 Heure', type: 'STANDARD', status: 'EXPIRÉ', user: 'Chambre 105' },
@@ -84,7 +92,10 @@ export default function VouchersPage() {
     window.print();
   };
 
-  const unusedVouchers = VOUCHERS_DATA.filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE');
+  // Filtrage et tri des vouchers pour l'impression
+  const unusedVouchers = VOUCHERS_DATA
+    .filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE')
+    .sort((a, b) => (PLAN_ORDER[a.plan] || 99) - (PLAN_ORDER[b.plan] || 99));
 
   return (
     <div className="max-w-7xl mx-auto">
@@ -201,9 +212,9 @@ export default function VouchersPage() {
       {/* Zone d'impression ultra-optimisée (5 colonnes pour > 30 vouchers/page) */}
       <div className="hidden print:block p-4">
         <div className="text-center mb-6">
-          <h1 className="text-xl font-black text-slate-900 tracking-tighter">TASCOWIFI - TICKETS RÉSEAU</h1>
+          <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase">TASCOWIFI - TICKETS RÉSEAU</h1>
           <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">
-            Généré le : {mounted ? new Date().toLocaleDateString() : ''}
+            Généré le : {mounted ? new Date().toLocaleDateString() : ''} • Triés par durée
           </p>
         </div>
         
