@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -11,7 +10,8 @@ import {
   ShieldCheck,
   Cpu,
   ArrowRight,
-  MapPin
+  MapPin,
+  RefreshCw
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -24,20 +24,12 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
-import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { useFirestore, useDoc } from '@/firebase';
+import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirestore, useDoc, useCollection } from '@/firebase';
 import { generateVoucherCode, PLAN_MAPPING, TYPE_MAPPING } from '@/lib/voucher-utils';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
-
-const ZONES = [
-  { id: 'anani', name: 'Anani' },
-  { id: 'riviera', name: 'Riviera' },
-  { id: 'plateau', name: 'Plateau' },
-  { id: 'cocody', name: 'Cocody' },
-  { id: 'port-bouet', name: 'Port-Bouët' },
-];
 
 export function CreateVoucherForm() {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -48,16 +40,19 @@ export function CreateVoucherForm() {
   const db = useFirestore();
   const { toast } = useToast();
 
+  // Récupération dynamique des zones depuis Firestore
+  const { data: zones, loading: loadingZones } = useCollection(collection(db, 'zones'));
+
   // Récupération de la configuration pour la structure des codes
   const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
   const { data: config } = useDoc(configRef);
 
   useEffect(() => {
-    if (selectedZone) {
-      const zoneName = ZONES.find(z => z.id === selectedZone)?.name || '';
+    if (selectedZone && zones) {
+      const zoneName = zones.find((z: any) => z.id === selectedZone)?.name || '';
       setAttribution(zoneName);
     }
-  }, [selectedZone]);
+  }, [selectedZone, zones]);
 
   const handleGenerate = async () => {
     if (!selectedZone || !attribution) return;
@@ -67,7 +62,6 @@ export function CreateVoucherForm() {
     try {
       const qty = Math.max(1, Math.min(quantity, 50)); 
       
-      // Paramètres de génération issus de Firestore ou par défaut
       const length = config?.codeLength || 6;
       const prefix = config?.codePrefix || '';
       const chars = config?.allowedChars || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -145,16 +139,21 @@ export function CreateVoucherForm() {
             <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
               <MapPin className="h-3 w-3" /> Zone de Déploiement
             </Label>
-            <Select onValueChange={setSelectedZone} value={selectedZone}>
+            <Select onValueChange={setSelectedZone} value={selectedZone} disabled={loadingZones}>
               <SelectTrigger className="h-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]">
-                <SelectValue placeholder="Choisir une zone" />
+                <SelectValue placeholder={loadingZones ? "Chargement..." : "Choisir une zone"} />
               </SelectTrigger>
               <SelectContent className="rounded-[28px] border-white/60 shadow-2xl backdrop-blur-3xl bg-white/90 p-2 border-[1.5px]">
-                {ZONES.map((zone) => (
+                {zones?.map((zone: any) => (
                   <SelectItem key={zone.id} value={zone.id} className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">
                     {zone.name}
                   </SelectItem>
                 ))}
+                {zones?.length === 0 && !loadingZones && (
+                  <div className="px-4 py-6 text-center text-xs text-slate-400 font-bold uppercase tracking-widest">
+                    Aucune zone trouvée
+                  </div>
+                )}
               </SelectContent>
             </Select>
           </div>
@@ -226,7 +225,7 @@ export function CreateVoucherForm() {
                   exit={{ opacity: 0, scale: 1.1 }}
                   className="flex items-center gap-4"
                 >
-                  <Zap className="h-7 w-7 animate-pulse text-white" />
+                  <RefreshCw className="h-7 w-7 animate-spin text-white" />
                   <span>DÉPLOIEMENT...</span>
                 </motion.div>
               ) : (
