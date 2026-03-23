@@ -43,7 +43,7 @@ export default function ApiDocsPage() {
     <script>
         async function verifyVoucher() {
             const code = document.getElementById('voucherCode').value;
-            const response = await fetch('/api/vouchers/verify', {
+            const response = await fetch('https://tascowifi.app/api/vouchers/verify', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: code })
@@ -88,9 +88,9 @@ export default function ApiDocsPage() {
             <div className="flex items-center justify-between p-4 bg-slate-900 rounded-2xl text-white font-mono text-sm overflow-x-auto">
               <span className="flex items-center gap-3">
                 <Badge className="bg-sky-500 hover:bg-sky-500 text-white border-none font-black px-2 py-0.5">POST</Badge>
-                <code className="text-sky-300">/api/vouchers/verify</code>
+                <code className="text-sky-300">https://tascowifi.app/api/vouchers/verify</code>
               </span>
-              <Button variant="ghost" size="icon" onClick={() => copyToClipboard('/api/vouchers/verify')} className="text-slate-400 hover:text-white">
+              <Button variant="ghost" size="icon" onClick={() => copyToClipboard('https://tascowifi.app/api/vouchers/verify')} className="text-slate-400 hover:text-white">
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
