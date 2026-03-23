@@ -74,7 +74,7 @@ export default function PortalEditorPage() {
   
   // Nouveaux états pour le champ Voucher
   const [voucherPlaceholder, setVoucherPlaceholder] = useState('Entrez votre code');
-  const [voucherBgColor, setVoucherBgColor] = useState('rgba(255, 255, 255, 0.1)');
+  const [voucherBgColor, setVoucherBgColor] = useState('#ffffff');
   const [voucherBorderRadius, setVoucherBorderRadius] = useState('12');
   const [voucherTextColor, setVoucherTextColor] = useState('#0f172a');
 
@@ -98,7 +98,7 @@ export default function PortalEditorPage() {
     setButtonText('Se Connecter');
     setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
     setVoucherPlaceholder('Entrez votre code');
-    setVoucherBgColor('rgba(255, 255, 255, 0.1)');
+    setVoucherBgColor('#ffffff');
     setVoucherBorderRadius('12');
     setVoucherTextColor('#0f172a');
     setDisplayPlans([
@@ -178,7 +178,6 @@ export default function PortalEditorPage() {
     }
 
     let cardCss = '';
-    let finalVoucherTextColor = voucherTextColor;
 
     if (cardDesign === 'glass') {
       cardCss = `
@@ -204,7 +203,6 @@ export default function PortalEditorPage() {
             border: 1px solid #1e293b;
             box-shadow: 0 20px 40px rgba(0,0,0,0.4);
             color: #ffffff;
-            finalVoucherTextColor = '#ffffff';
       `;
     } else if (cardDesign === 'cyberpunk') {
       cardCss = `
@@ -214,7 +212,6 @@ export default function PortalEditorPage() {
             box-shadow: 0 0 20px ${primaryColor};
             color: #ffffff;
             clip-path: polygon(0 0, 95% 0, 100% 5%, 100% 100%, 5% 100%, 0 95%);
-            finalVoucherTextColor = '#ffffff';
       `;
     }
 
@@ -773,12 +770,19 @@ export default function PortalEditorPage() {
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Fond Champ</Label>
-                      <Input 
-                        value={voucherBgColor}
-                        onChange={(e) => setVoucherBgColor(e.target.value)}
-                        placeholder="rgba(255,255,255,0.1)"
-                        className="rounded-xl border-slate-200 bg-white font-bold h-11"
-                      />
+                      <div className="flex gap-2">
+                        <Input 
+                          type="color"
+                          value={voucherBgColor.startsWith('#') ? voucherBgColor : '#ffffff'}
+                          onChange={(e) => setVoucherBgColor(e.target.value)}
+                          className="w-12 h-11 p-1 rounded-xl border-slate-200 cursor-pointer bg-white"
+                        />
+                        <Input 
+                          value={voucherBgColor}
+                          onChange={(e) => setVoucherBgColor(e.target.value)}
+                          className="flex-1 h-11 rounded-xl border-slate-200 font-mono text-xs font-bold"
+                        />
+                      </div>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Couleur Texte</Label>
