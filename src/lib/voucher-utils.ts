@@ -1,19 +1,25 @@
+
 /**
  * Utilitaires pour la gestion des vouchers TASCOWIFI.
  */
 
 /**
- * Génère un code alphanumérique aléatoire.
- * @param length Longueur du code (défaut 6).
- * @returns Un code en majuscules (0-9, A-Z).
+ * Génère un code alphanumérique aléatoire avec un préfixe optionnel.
+ * @param length Longueur de la partie aléatoire.
+ * @param prefix Préfixe à ajouter au début du code.
+ * @param chars Jeu de caractères à utiliser (défaut alphanumérique).
+ * @returns Un code généré.
  */
-export function generateVoucherCode(length: number = 6): string {
-  const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  let result = '';
+export function generateVoucherCode(
+  length: number = 6, 
+  prefix: string = '', 
+  chars: string = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+): string {
+  let randomPart = '';
   for (let i = 0; i < length; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+    randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return result;
+  return `${prefix}${randomPart}`;
 }
 
 /**

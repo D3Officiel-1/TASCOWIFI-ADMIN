@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, 
@@ -24,7 +25,7 @@ import {
   SelectValue 
 } from '@/components/ui/select';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
+import { useFirestore, useDoc } from '@/firebase';
 import { generateVoucherCode, PLAN_MAPPING, TYPE_MAPPING } from '@/lib/voucher-utils';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -47,6 +48,10 @@ export function CreateVoucherForm() {
   const db = useFirestore();
   const { toast } = useToast();
 
+  // Récupération de la configuration pour la structure des codes
+  const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
+  const { data: config } = useDoc(configRef);
+
   useEffect(() => {
     if (selectedZone) {
       const zoneName = ZONES.find(z => z.id === selectedZone)?.name || '';
@@ -60,10 +65,15 @@ export function CreateVoucherForm() {
     setIsGenerating(true);
     
     try {
-      const qty = Math.max(1, Math.min(quantity, 50)); // Limite par lot
+      const qty = Math.max(1, Math.min(quantity, 50)); 
       
+      // Paramètres de génération issus de Firestore ou par défaut
+      const length = config?.codeLength || 6;
+      const prefix = config?.codePrefix || '';
+      const chars = config?.allowedChars || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
       for (let i = 0; i < qty; i++) {
-        const code = generateVoucherCode(6);
+        const code = generateVoucherCode(length, prefix, chars);
         const voucherRef = doc(db, 'vouchers', code);
         
         const voucherData = {
@@ -77,7 +87,6 @@ export function CreateVoucherForm() {
           timestamp: serverTimestamp(),
         };
 
-        // Création sans await pour la réactivité, avec catch pour l'erreur de permission
         setDoc(voucherRef, voucherData).catch(async (error) => {
           const permissionError = new FirestorePermissionError({
             path: voucherRef.path,
@@ -96,7 +105,6 @@ export function CreateVoucherForm() {
     } catch (err) {
       console.error(err);
     } finally {
-      // Simulation visuelle du délai de déploiement
       setTimeout(() => {
         setIsGenerating(false);
       }, 1000);
@@ -107,7 +115,6 @@ export function CreateVoucherForm() {
     <Card className="border-none shadow-[0_30px_90px_rgba(14,165,233,0.15)] bg-white/40 backdrop-blur-[40px] rounded-[48px] overflow-hidden border border-white/60 relative group">
       <div className="absolute -top-24 -left-24 w-64 h-64 bg-sky-400/20 rounded-full blur-[80px] pointer-events-none group-hover:bg-sky-400/30 transition-colors duration-700" />
       <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-indigo-400/10 rounded-full blur-[80px] pointer-events-none" />
-      <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/90 to-transparent z-20" />
       
       <CardHeader className="p-10 pb-6 relative z-10">
         <div className="flex items-center gap-6">
@@ -219,15 +226,8 @@ export function CreateVoucherForm() {
                   exit={{ opacity: 0, scale: 1.1 }}
                   className="flex items-center gap-4"
                 >
-                  <div className="relative">
-                    <Zap className="h-7 w-7 animate-pulse text-white" />
-                    <motion.div 
-                      animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
-                      transition={{ duration: 1.5, repeat: Infinity }}
-                      className="absolute inset-0 bg-white rounded-full blur-md"
-                    />
-                  </div>
-                  <span>PROTOCOL GÉNÉRATION...</span>
+                  <Zap className="h-7 w-7 animate-pulse text-white" />
+                  <span>DÉPLOIEMENT...</span>
                 </motion.div>
               ) : (
                 <motion.div 
@@ -242,19 +242,6 @@ export function CreateVoucherForm() {
                 </motion.div>
               )}
             </AnimatePresence>
-            
-            <motion.div
-              animate={{
-                left: ['-100%', '200%']
-              }}
-              transition={{
-                duration: 4,
-                repeat: Infinity,
-                ease: "easeInOut",
-                delay: 1
-              }}
-              className="absolute top-0 bottom-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent skew-x-[30deg] pointer-events-none"
-            />
           </Button>
         </div>
 

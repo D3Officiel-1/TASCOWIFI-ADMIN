@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Ticket, 
@@ -49,16 +50,32 @@ export default function ConfigAssistantPage() {
   const { toast } = useToast();
   
   const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
-  const { data: config } = useDoc(configRef);
+  const { data: config, loading } = useDoc(configRef);
   
+  // States pour les champs de configuration
   const [adminPassword, setAdminPassword] = useState('');
+  const [codePrefix, setCodePrefix] = useState('');
+  const [codeLength, setCodeLength] = useState('6');
+  const [allowedChars, setAllowedChars] = useState('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+
+  // Mise à jour des states locaux quand les données Firestore arrivent
+  useEffect(() => {
+    if (config) {
+      setAdminPassword(config.adminPassword || '');
+      setCodePrefix(config.codePrefix || '');
+      setCodeLength(config.codeLength?.toString() || '6');
+      setAllowedChars(config.allowedChars || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    }
+  }, [config]);
 
   const handleSave = () => {
     setIsSaving(true);
     
-    // Modification: If the input is empty, we save an empty string to disable the lock
     const updateData = {
       adminPassword: adminPassword,
+      codePrefix: codePrefix,
+      codeLength: parseInt(codeLength) || 6,
+      allowedChars: allowedChars,
       lastUpdated: serverTimestamp(),
     };
 
@@ -68,7 +85,6 @@ export default function ConfigAssistantPage() {
           title: "Configuration enregistrée",
           description: "Les paramètres système ont été mis à jour avec succès.",
         });
-        setAdminPassword('');
       })
       .catch(async (error) => {
         const permissionError = new FirestorePermissionError({
@@ -82,6 +98,14 @@ export default function ConfigAssistantPage() {
         setIsSaving(false);
       });
   };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <RefreshCw className="h-10 w-10 text-sky-500 animate-spin" />
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -134,7 +158,7 @@ export default function ConfigAssistantPage() {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Nouveau Mot de passe Admin</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe Admin Actuel / Nouveau</Label>
                   <Input 
                     type="password"
                     placeholder="Laisser vide pour désactiver le verrouillage" 
@@ -157,13 +181,19 @@ export default function ConfigAssistantPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Préfixe par défaut</Label>
-                  <Input placeholder="Ex: TW-" className="rounded-xl h-12 border-slate-100 font-bold" />
+                  <Input 
+                    placeholder="Ex: TW-" 
+                    value={codePrefix}
+                    onChange={(e) => setCodePrefix(e.target.value)}
+                    className="rounded-xl h-12 border-slate-100 font-bold" 
+                  />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Longueur du code</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Longueur du code (partie aléatoire)</Label>
                   <Input 
                     type="number" 
-                    defaultValue="6" 
+                    value={codeLength}
+                    onChange={(e) => setCodeLength(e.target.value)}
                     min="4" 
                     max="12"
                     placeholder="Nombre de caractères" 
@@ -177,11 +207,12 @@ export default function ConfigAssistantPage() {
                   Jeu de caractères autorisés
                 </Label>
                 <Input 
-                  defaultValue="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" 
+                  value={allowedChars}
+                  onChange={(e) => setAllowedChars(e.target.value)}
                   placeholder="Ex: 0123456789ABCDEF" 
                   className="rounded-xl h-12 border-slate-100 font-bold" 
                 />
-                <p className="text-[10px] text-slate-400 font-medium italic">Saisissez manuellement les caractères à utiliser pour la génération des codes.</p>
+                <p className="text-[10px] text-slate-400 font-medium italic">Saisissez les caractères à utiliser pour la génération des codes.</p>
               </div>
             </div>
 
@@ -202,11 +233,6 @@ export default function ConfigAssistantPage() {
                   </div>
                   <Switch defaultChecked />
                 </div>
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Limite de changement d'appareil</Label>
-                  <Input type="number" defaultValue="3" className="rounded-xl h-12 border-slate-100 font-bold" />
-                  <p className="text-[10px] text-slate-400 font-medium">Nombre de fois qu'un utilisateur peut changer d'appareil avec le même code.</p>
-                </div>
               </div>
             </div>
 
@@ -222,36 +248,6 @@ export default function ConfigAssistantPage() {
                   <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Appareils simultanés autorisés</Label>
                   <Input type="number" defaultValue="1" min="1" className="rounded-xl h-12 border-slate-100 font-bold" />
                   <p className="text-[10px] text-slate-400 font-medium">Nombre maximal de périphériques connectés avec le même code.</p>
-                </div>
-              </div>
-            </div>
-
-            <Separator className="bg-slate-50" />
-
-            {/* Maintenance automatique */}
-            <div className="space-y-4">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                <Trash2 className="h-4 w-4 text-sky-500" /> Maintenance et Sécurité
-              </h3>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-slate-400" /> Auto-suppression des expirés
-                    </p>
-                    <p className="text-xs text-slate-500 font-medium">Nettoie les tickets de la base de données 24h après leur expiration.</p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Shield className="h-4 w-4 text-slate-400" /> Isolement des Clients
-                    </p>
-                    <p className="text-xs text-slate-500 font-medium">Empêche les clients de communiquer entre eux sur le même réseau Wi-Fi.</p>
-                  </div>
-                  <Switch defaultChecked />
                 </div>
               </div>
             </div>

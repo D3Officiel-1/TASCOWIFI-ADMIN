@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Voucher": {
@@ -5,7 +6,7 @@
       "description": "Un ticket d'accès WiFi généré pour un utilisateur.",
       "type": "object",
       "properties": {
-        "id": { "type": "string", "description": "Code d'accès alphanumérique de 6 caractères." },
+        "id": { "type": "string", "description": "Code d'accès alphanumérique généré." },
         "plan": { "type": "string", "description": "Durée du forfait (ex: 1 Heure)." },
         "type": { "type": "string", "description": "Catégorie de service (ex: STANDARD, PREMIUM)." },
         "status": { 
@@ -41,6 +42,9 @@
       "type": "object",
       "properties": {
         "adminPassword": { "type": "string", "description": "Mot de passe d'accès à la console." },
+        "codePrefix": { "type": "string", "description": "Préfixe des codes vouchers (ex: TW-)." },
+        "codeLength": { "type": "number", "description": "Longueur de la partie aléatoire du code." },
+        "allowedChars": { "type": "string", "description": "Caractères autorisés pour la génération." },
         "lastUpdated": { "type": "string", "format": "date-time" }
       }
     }
