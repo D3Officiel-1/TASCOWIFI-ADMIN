@@ -10,7 +10,8 @@ import {
   Settings,
   Globe,
   Monitor,
-  ChevronDown
+  ChevronDown,
+  FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -97,11 +98,13 @@ export function BarreNavOrdinateur() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2 border-slate-100 shadow-xl bg-white">
-            <DropdownMenuLabel className="font-bold text-slate-400 px-3 py-2 text-[10px] uppercase tracking-widest">Gestion Compte</DropdownMenuLabel>
+            <DropdownMenuLabel className="font-bold text-slate-400 px-3 py-2 text-[10px] uppercase tracking-widest">Aide & Intégration</DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-slate-50" />
-            <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
-              <Monitor className="mr-2 h-4 w-4" /> Profil Système
-            </DropdownMenuItem>
+            <Link href="/api-docs">
+              <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
+                <FileText className="mr-2 h-4 w-4" /> Documentation API
+              </DropdownMenuItem>
+            </Link>
             <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
               <Globe className="mr-2 h-4 w-4" /> Statut Global
             </DropdownMenuItem>
