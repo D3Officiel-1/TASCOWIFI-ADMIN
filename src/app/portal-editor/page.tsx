@@ -73,9 +73,8 @@ interface ExtraLink {
 type CardDesign = 'glass' | 'minimalist' | 'dark' | 'cyberpunk';
 type ViewMode = 'desktop' | 'tablet' | 'mobile';
 
-/**
- * Simple syntax highlighter for HTML with Sky Blue theme
- */
+const STORAGE_KEY = 'tascowifi_portal_config';
+
 const HighlightedCode = ({ code }: { code: string }) => {
   const highlighted = useMemo(() => {
     return code
@@ -104,7 +103,7 @@ export default function PortalEditorPage() {
   const [isEditingManually, setIsEditingManually] = useState(false);
   const [manualCode, setManualCode] = useState('');
 
-  // État de personnalisation de base
+  // États de personnalisation
   const [brandName, setBrandName] = useState('TASCOWIFI');
   const [primaryColor, setPrimaryColor] = useState('#0ea5e9');
   const [secondaryColor, setSecondaryColor] = useState('#6366f1');
@@ -115,26 +114,67 @@ export default function PortalEditorPage() {
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
   const [cardWidth, setCardWidth] = useState(400);
-  
-  // Nouveaux états pour le champ Voucher
   const [voucherPlaceholder, setVoucherPlaceholder] = useState('Entrez votre code');
   const [voucherBgColor, setVoucherBgColor] = useState('#ffffff');
   const [voucherBorderRadius, setVoucherBorderRadius] = useState('12');
   const [voucherTextColor, setVoucherTextColor] = useState('#0f172a');
-
-  // État pour la vidéo promotionnelle en bas de carte
   const [promoVideoUrl, setPromoVideoUrl] = useState('');
-
   const [displayPlans, setDisplayPlans] = useState<PlanDisplay[]>([
     { id: '1', label: '1 Heure', price: '100 FCFA' },
     { id: '2', label: '3 Heures', price: '200 FCFA' }
   ]);
-
   const [paymentButtons, setPaymentButtons] = useState<PaymentButton[]>([
     { id: 'pay1', label: 'Payer par Mobile Money', url: '#' }
   ]);
-
   const [extraLinks, setExtraLinks] = useState<ExtraLink[]>([]);
+
+  // Chargement initial depuis le localStorage
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const config = JSON.parse(saved);
+        if (config.brandName) setBrandName(config.brandName);
+        if (config.primaryColor) setPrimaryColor(config.primaryColor);
+        if (config.secondaryColor) setSecondaryColor(config.secondaryColor);
+        if (config.bgType) setBgType(config.bgType);
+        if (config.cardDesign) setCardDesign(config.cardDesign);
+        if (config.videoUrl) setVideoUrl(config.videoUrl);
+        if (config.welcomeMessage) setWelcomeMessage(config.welcomeMessage);
+        if (config.buttonText) setButtonText(config.buttonText);
+        if (config.logoUrl) setLogoUrl(config.logoUrl);
+        if (config.cardWidth) setCardWidth(config.cardWidth);
+        if (config.voucherPlaceholder) setVoucherPlaceholder(config.voucherPlaceholder);
+        if (config.voucherBgColor) setVoucherBgColor(config.voucherBgColor);
+        if (config.voucherBorderRadius) setVoucherBorderRadius(config.voucherBorderRadius);
+        if (config.voucherTextColor) setVoucherTextColor(config.voucherTextColor);
+        if (config.promoVideoUrl) setPromoVideoUrl(config.promoVideoUrl);
+        if (config.displayPlans) setDisplayPlans(config.displayPlans);
+        if (config.paymentButtons) setPaymentButtons(config.paymentButtons);
+        if (config.extraLinks) setExtraLinks(config.extraLinks);
+        if (config.manualCode) setManualCode(config.manualCode);
+        if (config.isEditingManually !== undefined) setIsEditingManually(config.isEditingManually);
+      } catch (e) {
+        console.error("Erreur lors du chargement de la config locale", e);
+      }
+    }
+  }, []);
+
+  // Sauvegarde automatique dans le localStorage
+  useEffect(() => {
+    const config = {
+      brandName, primaryColor, secondaryColor, bgType, cardDesign, videoUrl,
+      welcomeMessage, buttonText, logoUrl, cardWidth, voucherPlaceholder,
+      voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl,
+      displayPlans, paymentButtons, extraLinks, manualCode, isEditingManually
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+  }, [
+    brandName, primaryColor, secondaryColor, bgType, cardDesign, videoUrl,
+    welcomeMessage, buttonText, logoUrl, cardWidth, voucherPlaceholder,
+    voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl,
+    displayPlans, paymentButtons, extraLinks, manualCode, isEditingManually
+  ]);
 
   const generatedHtml = useMemo(() => {
     const isWide = cardWidth > 450;
@@ -385,10 +425,10 @@ export default function PortalEditorPage() {
 </html>`;
   }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl, cardWidth, extraLinks]);
 
-  // Use the manual code if editing, otherwise the generated one
   const currentHtml = isEditingManually ? manualCode : generatedHtml;
 
   const resetDesign = () => {
+    localStorage.removeItem(STORAGE_KEY);
     setBrandName('TASCOWIFI');
     setPrimaryColor('#0ea5e9');
     setSecondaryColor('#6366f1');
@@ -413,7 +453,7 @@ export default function PortalEditorPage() {
     setIsEditingManually(false);
     toast({
       title: "Réinitialisé",
-      description: "Les paramètres par défaut ont été restaurés.",
+      description: "Toutes les modifications ont été supprimées et les réglages par défaut restaurés.",
     });
   };
 
