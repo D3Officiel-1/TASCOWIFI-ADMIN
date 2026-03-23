@@ -37,6 +37,7 @@ import { collection, query, orderBy, limit } from 'firebase/firestore';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { EmojiOracle } from '@/components/emoji-oracle';
 
 const data = [
   { name: '00:00', value: 400, baseline: 300 },
@@ -152,8 +153,9 @@ export default function DashboardPage() {
     >
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
-            {greeting.text} {greeting.emoji}, <span className="text-sky-500">Admin</span>
+          <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+            <EmojiOracle text={`${greeting.text} ${greeting.emoji}`} />
+            <span>, <span className="text-sky-500">Admin</span></span>
           </h1>
           <p className="text-sm md:text-base text-slate-500 font-medium mt-1">
             Infrastructure <span className="text-sky-500 font-bold">TASCOWIFI</span> opérationnelle.

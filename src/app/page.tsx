@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import Lottie from 'lottie-react';
 import { useEffect, useState } from 'react';
+import { EmojiOracle } from '@/components/emoji-oracle';
 
 // Animation Lottie : Ondes de connexion élégantes
 const networkAnimation = {
@@ -56,12 +57,12 @@ const networkAnimation = {
 };
 
 const LOADING_STEPS = [
-  "Initialisation du noyau...",
-  "Analyse des protocoles...",
-  "Sécurisation des accès...",
-  "Synchronisation réseau...",
-  "Optimisation de l'interface...",
-  "Prêt pour le déploiement."
+  "Initialisation du noyau... 🚀",
+  "Analyse des protocoles... 🧬",
+  "Sécurisation des accès... 🔐",
+  "Synchronisation réseau... 📡",
+  "Optimisation de l'interface... ✨",
+  "Prêt pour le déploiement. ✅"
 ];
 
 export default function SplashPage() {
@@ -90,7 +91,6 @@ export default function SplashPage() {
     }, intervalTime);
 
     const timer = setTimeout(() => {
-      // On redirige vers le dashboard, le layout gérera l'écran de verrouillage
       router.push('/dashboard');
     }, duration + 500);
 
@@ -122,33 +122,8 @@ export default function SplashPage() {
         />
       </div>
 
-      {/* Particules Flottantes */}
-      {[...Array(8)].map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, y: 100 }}
-          animate={{ 
-            opacity: [0, 0.4, 0],
-            y: -200,
-            x: Math.sin(i) * 150
-          }}
-          transition={{
-            duration: 10 + i,
-            repeat: Infinity,
-            delay: i * 1.2,
-            ease: "linear"
-          }}
-          className="absolute w-2 h-2 rounded-full bg-sky-300 blur-sm"
-          style={{
-            left: `${10 + i * 12}%`,
-            bottom: '10%'
-          }}
-        />
-      ))}
-
       {/* Contenu Principal */}
       <div className="relative z-10 flex flex-col items-center">
-        {/* Logo avec effet de lueur */}
         <motion.div
           initial={{ scale: 0.8, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
@@ -160,7 +135,6 @@ export default function SplashPage() {
           }}
           className="relative"
         >
-          {/* Halo pulsant complexe */}
           <motion.div
             animate={{
               scale: [1, 1.3, 1],
@@ -175,7 +149,6 @@ export default function SplashPage() {
           />
           
           <div className="relative w-48 h-48 md:w-64 md:h-64 p-8 rounded-full bg-white/40 backdrop-blur-md shadow-[0_25px_60px_rgba(186,230,253,0.4)] flex items-center justify-center border border-white/60 group overflow-hidden">
-            {/* Effet de balayage lumineux sur le logo */}
             <motion.div
               animate={{
                 left: ['-100%', '200%']
@@ -202,7 +175,6 @@ export default function SplashPage() {
           </div>
         </motion.div>
 
-        {/* Titre avec animation de lettres */}
         <div className="mt-14 overflow-hidden flex">
           {"TASCOWIFI ADMIN".split("").map((char, i) => (
             <motion.span
@@ -216,26 +188,22 @@ export default function SplashPage() {
                 damping: 20
               }}
               className={`text-5xl md:text-7xl font-black tracking-tighter ${char === " " ? "w-6" : "text-sky-500 drop-shadow-md"}`}
-              style={{
-                fontFamily: 'Inter, sans-serif'
-              }}
+              style={{ fontFamily: 'Inter, sans-serif' }}
             >
               {char}
             </motion.span>
           ))}
         </div>
 
-        {/* Section de Chargement Réinventée */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.5, duration: 0.8 }}
           className="mt-12 w-80 md:w-96 flex flex-col items-center"
         >
-          {/* Messages de chargement dynamiques */}
           <div className="h-6 mb-4 overflow-hidden relative w-full text-center">
             <AnimatePresence mode="wait">
-              <motion.span
+              <motion.div
                 key={currentStep}
                 initial={{ y: 20, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -243,39 +211,21 @@ export default function SplashPage() {
                 transition={{ duration: 0.4, ease: "easeInOut" }}
                 className="absolute inset-0 text-sky-400 font-bold tracking-[0.15em] text-[10px] md:text-xs uppercase"
               >
-                {LOADING_STEPS[currentStep]}
-              </motion.span>
+                <EmojiOracle text={LOADING_STEPS[currentStep]} />
+              </motion.div>
             </AnimatePresence>
           </div>
           
-          {/* Barre de progression ultra-moderne */}
           <div className="relative w-full h-1.5 bg-sky-100/50 rounded-full overflow-hidden shadow-inner border border-sky-200/20 backdrop-blur-sm">
-            {/* Remplissage principal */}
             <motion.div
               initial={{ width: 0 }}
               animate={{ width: `${loadingProgress}%` }}
               transition={{ ease: "linear" }}
               className="absolute left-0 top-0 h-full bg-gradient-to-r from-sky-400 via-sky-500 to-sky-600 shadow-[0_0_15px_rgba(14,165,233,0.6)]"
             />
-            
-            {/* Effet de brillance qui voyage */}
-            <motion.div
-              animate={{
-                left: ['-50%', '150%']
-              }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                ease: "linear"
-              }}
-              className="absolute top-0 bottom-0 w-24 bg-gradient-to-r from-transparent via-white/80 to-transparent"
-            />
           </div>
 
-          {/* Pourcentage discret */}
-          <motion.span
-            className="mt-3 text-sky-300 font-mono text-[10px] tabular-nums"
-          >
+          <motion.span className="mt-3 text-sky-300 font-mono text-[10px] tabular-nums">
             {Math.round(loadingProgress)}%
           </motion.span>
         </motion.div>
