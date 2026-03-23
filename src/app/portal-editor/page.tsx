@@ -499,21 +499,21 @@ export default function PortalEditorPage() {
                   </div>
                 </div>
               </TabsContent>
-            </div>
 
-            <TabsContent value="code" className="mt-0 flex-1 min-h-0">
-              <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-slate-900 h-full flex flex-col">
-                <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-                  <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">index.html (pfsense-ready)</span>
-                  <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white" onClick={copyCode}>
-                    <Copy className="h-4 w-4 mr-2" /> Copier
-                  </Button>
-                </div>
-                <pre className="flex-1 p-8 text-xs font-mono text-emerald-400 overflow-y-auto leading-relaxed scrollbar-hide">
-                  {captivePortalHtml}
-                </pre>
-              </Card>
-            </TabsContent>
+              <TabsContent value="code" className="mt-0 flex-1 min-h-0 w-full h-full">
+                <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-slate-900 h-full flex flex-col">
+                  <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">index.html (pfsense-ready)</span>
+                    <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white" onClick={copyCode}>
+                      <Copy className="h-4 w-4 mr-2" /> Copier
+                    </Button>
+                  </div>
+                  <pre className="flex-1 p-8 text-xs font-mono text-emerald-400 overflow-y-auto leading-relaxed scrollbar-hide">
+                    {captivePortalHtml}
+                  </pre>
+                </Card>
+              </TabsContent>
+            </div>
           </Tabs>
         </div>
 
