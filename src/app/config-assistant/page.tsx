@@ -4,23 +4,17 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Ticket, 
-  User, 
   Shield, 
   Database, 
-  Bell, 
   Globe,
   Save,
   RefreshCw,
-  Lock,
   Cpu,
   Type,
   Zap,
   Monitor,
   Clock,
-  Trash2,
-  CalendarDays,
-  MessageSquare,
-  Signal
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -30,14 +24,6 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -101,9 +87,6 @@ export default function ConfigAssistantPage() {
           <TabsList className="bg-white p-1 rounded-2xl border border-slate-100 shadow-sm h-14 mb-8">
             <TabsTrigger value="vouchers" className="rounded-xl font-bold px-6 data-[state=active]:bg-sky-50 data-[state=active]:text-sky-500">
               <Ticket className="h-4 w-4 mr-2" /> Vouchers
-            </TabsTrigger>
-            <TabsTrigger value="profile" className="rounded-xl font-bold px-6 data-[state=active]:bg-sky-50 data-[state=active]:text-sky-500">
-              <User className="h-4 w-4 mr-2" /> Profil
             </TabsTrigger>
             <TabsTrigger value="system" className="rounded-xl font-bold px-6 data-[state=active]:bg-sky-50 data-[state=active]:text-sky-500">
               <Cpu className="h-4 w-4 mr-2" /> Système
@@ -227,52 +210,6 @@ export default function ConfigAssistantPage() {
                       <Switch defaultChecked />
                     </div>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </TabsContent>
-
-        <TabsContent value="profile" className="space-y-6">
-          <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
-              <CardHeader className="p-8 border-b border-slate-50">
-                <CardTitle className="text-xl font-black flex items-center gap-2">
-                  <User className="h-5 w-5 text-sky-500" />
-                  Profil Administrateur
-                </CardTitle>
-                <CardDescription>Gérez vos informations personnelles et d'accès.</CardDescription>
-              </CardHeader>
-              <CardContent className="p-8 space-y-6">
-                <div className="flex items-center gap-6 mb-4">
-                  <div className="h-20 w-20 rounded-3xl bg-sky-500 flex items-center justify-center text-white text-2xl font-black shadow-lg">
-                    AD
-                  </div>
-                  <div className="space-y-1">
-                    <p className="font-black text-lg">Administrateur Principal</p>
-                    <Badge className="bg-emerald-50 text-emerald-600 border-emerald-100 uppercase text-[9px] font-black tracking-widest">Compte vérifié</Badge>
-                  </div>
-                  <Button variant="outline" className="ml-auto rounded-xl font-bold border-slate-100 hover:bg-slate-50">Changer la photo</Button>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Nom complet</Label>
-                    <Input defaultValue="Administrateur TASCO" className="rounded-xl h-12 border-slate-100 font-bold" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Adresse Email</Label>
-                    <Input defaultValue="admin@tascowifi.com" className="rounded-xl h-12 border-slate-100 font-bold" />
-                  </div>
-                </div>
-
-                <div className="pt-4 flex gap-3">
-                  <Button variant="outline" className="rounded-xl h-11 border-slate-100 font-bold hover:bg-slate-50">
-                    <Lock className="h-4 w-4 mr-2" /> Modifier le mot de passe
-                  </Button>
-                  <Button variant="outline" className="rounded-xl h-11 border-slate-100 font-bold hover:bg-slate-50">
-                    <Bell className="h-4 w-4 mr-2" /> Notifications
-                  </Button>
                 </div>
               </CardContent>
             </Card>
