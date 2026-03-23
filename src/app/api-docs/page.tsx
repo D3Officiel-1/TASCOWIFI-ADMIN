@@ -112,11 +112,16 @@ export default function ApiDocsPage() {
         });
       }
     } catch (error: any) {
-      setTestResult({ valid: false, error: "Erreur de connexion", details: error.message });
+      setTestResult({ 
+        valid: false, 
+        error: "Erreur de connexion", 
+        details: "Impossible de contacter l'API. Cela peut être dû au fait que l'environnement de développement est privé ou à une erreur CORS.",
+        message: error.message 
+      });
       toast({
         variant: "destructive",
         title: "Erreur réseau",
-        description: "Impossible de contacter l'API. Vérifiez que le serveur est actif.",
+        description: "Vérifiez la console du navigateur pour plus de détails.",
       });
     } finally {
       setIsTesting(false);
@@ -124,14 +129,14 @@ export default function ApiDocsPage() {
   };
 
   const examples = {
-    html: `<!-- Formulaire de vérification simple -->
-<div style="font-family: sans-serif; max-width: 400px; margin: 20px auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-  <h3 style="margin-top:0">Vérifier mon Voucher</h3>
+    html: `<!-- Formulaire de vérification TASCOWIFI -->
+<div style="font-family: sans-serif; max-width: 400px; margin: 20px auto; padding: 20px; border: 1px solid #eee; border-radius: 10px; background: white; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);">
+  <h3 style="margin-top:0; color: #0ea5e9;">Vérifier mon Voucher</h3>
   <form id="voucherVerifyForm">
-    <input type="text" id="vCode" placeholder="Code Voucher (ex: TW-ABCD12)" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:5px;">
-    <button type="submit" style="width:100%; padding:10px; background:#0ea5e9; color:white; border:none; border-radius:5px; cursor:pointer;">Vérifier</button>
+    <input type="text" id="vCode" placeholder="Code Voucher (ex: TW-ABCD12)" required style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #ddd; border-radius:8px; box-sizing: border-box; font-weight: bold;">
+    <button type="submit" style="width:100%; padding:12px; background:#0ea5e9; color:white; border:none; border-radius:8px; cursor:pointer; font-weight: bold;">Vérifier le Code</button>
   </form>
-  <div id="result" style="margin-top:15px; font-size:14px; padding:10px; border-radius:5px; display:none;"></div>
+  <div id="result" style="margin-top:15px; font-size:13px; padding:12px; border-radius:8px; display:none; line-height: 1.5;"></div>
 </div>
 
 <script>
@@ -142,62 +147,79 @@ export default function ApiDocsPage() {
     
     resultDiv.style.display = 'block';
     resultDiv.style.background = '#f8fafc';
-    resultDiv.innerText = 'Vérification en cours...';
+    resultDiv.style.color = '#64748b';
+    resultDiv.innerHTML = '<i>⏳ Vérification en cours...</i>';
     
     try {
+      // Note: L'URL doit être accessible publiquement pour fonctionner depuis un fichier local
       const response = await fetch('${apiEndpoint}', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        mode: 'cors',
         body: JSON.stringify({ code: code })
       });
+      
       const data = await response.json();
       
       if (data.valid) {
         resultDiv.style.background = '#f0fdf4';
         resultDiv.style.color = '#166534';
-        resultDiv.innerText = '✅ Code Valide ! Forfait : ' + data.plan + ' (' + data.price + ')';
+        resultDiv.innerHTML = '<b>✅ Code Valide !</b><br>Forfait : ' + data.plan + '<br>Prix : ' + data.price;
       } else {
         resultDiv.style.background = '#fef2f2';
         resultDiv.style.color = '#991b1b';
-        resultDiv.innerText = '❌ Erreur : ' + (data.error || data.message || 'Code invalide');
+        resultDiv.innerHTML = '<b>❌ Erreur :</b> ' + (data.error || data.message || 'Code invalide');
       }
     } catch (err) {
-      resultDiv.style.background = '#fef2f2';
-      resultDiv.style.color = '#991b1b';
-      resultDiv.innerText = '⚠️ Erreur de connexion au serveur : ' + err.message;
+      console.error('Erreur de fetch:', err);
+      resultDiv.style.background = '#fff7ed';
+      resultDiv.style.color = '#9a3412';
+      resultDiv.innerHTML = '<b>⚠️ Problème de connexion :</b><br>' + err.message + '<br><small>Assurez-vous que le serveur est accessible publiquement.</small>';
     }
   };
 </script>`,
 
     javascript: `// Utilisation avec Fetch API moderne
 async function verifyVoucher(code) {
+  const url = '${apiEndpoint}';
   try {
-    const response = await fetch('${apiEndpoint}', {
+    const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
+      mode: 'cors',
       body: JSON.stringify({ code: code })
     });
     const data = await response.json();
-    console.log(data);
+    console.log('Résultat:', data);
     return data;
   } catch (error) {
-    console.error('Erreur réseau:', error);
+    console.error('Erreur réseau:', error.message);
   }
 }`,
 
     nodejs: `const fetch = require('node-fetch');
 
 async function verifyVoucher(code) {
+  const url = '${apiEndpoint}';
   try {
-    const response = await fetch('${apiEndpoint}', {
+    const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 
+        'Content-Type': 'application/json',
+        'Accept': 'application/json'
+      },
       body: JSON.stringify({ code: code })
     });
     const data = await response.json();
     console.log(data);
   } catch (error) {
-    console.error('Erreur:', error);
+    console.error('Erreur:', error.message);
   }
 }`,
 
@@ -269,7 +291,7 @@ curl_close($ch);
       <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex gap-3 text-amber-800 text-sm">
         <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
         <p className="font-medium">
-          <strong>Note CORS :</strong> L'API autorise maintenant les requêtes cross-origin (`*`). L'URL actuelle est : <code className="bg-amber-100 px-2 rounded font-mono font-bold text-amber-900">{baseUrl}</code>.
+          <strong>Note de Déploiement :</strong> L'API est configurée avec des en-têtes CORS permissifs. Cependant, votre URL actuelle est privée. Pour une utilisation réelle en production, le domaine doit être public.
         </p>
       </div>
 

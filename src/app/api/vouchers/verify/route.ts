@@ -13,14 +13,13 @@ function getDb() {
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Requested-With, Accept',
   'Access-Control-Max-Age': '86400',
 };
 
 /**
  * Gestionnaire OPTIONS pour les requêtes de pré-vérification (CORS Preflight)
- * Indispensable pour que le navigateur autorise le POST depuis un autre domaine.
  */
 export async function OPTIONS() {
   return new NextResponse(null, {
@@ -45,11 +44,9 @@ export async function GET() {
 
 /**
  * Endpoint de vérification de voucher.
- * Reçoit un code et vérifie s'il existe et s'il est encore actif.
  */
 export async function POST(request: Request) {
   try {
-    // Vérification du type de contenu
     const contentType = request.headers.get('content-type');
     if (!contentType || !contentType.includes('application/json')) {
       return NextResponse.json({ 
@@ -64,7 +61,7 @@ export async function POST(request: Request) {
     if (!code) {
       return NextResponse.json({ 
         valid: false, 
-        error: 'Le champ "code" est requis dans le JSON' 
+        error: 'Le champ "code" est requis' 
       }, { status: 400, headers: corsHeaders });
     }
 
@@ -80,14 +77,11 @@ export async function POST(request: Request) {
     }
 
     const data = voucherSnap.data();
-
-    // Transformation des données pour la sérialisation JSON
     const sanitizedData = {
       ...data,
       timestamp: data.timestamp instanceof Timestamp ? data.timestamp.toDate().toISOString() : data.timestamp,
     };
 
-    // Vérification de l'état
     if (sanitizedData.status !== 'ACTIF') {
       return NextResponse.json({ 
         valid: false, 
@@ -97,7 +91,6 @@ export async function POST(request: Request) {
       }, { status: 200, headers: corsHeaders });
     }
 
-    // Le voucher est valide
     return NextResponse.json({
       valid: true,
       plan: sanitizedData.plan,
