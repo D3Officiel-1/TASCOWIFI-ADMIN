@@ -23,7 +23,8 @@ import {
   CreditCard,
   Link as LinkIcon,
   Video,
-  Paintbrush
+  Paintbrush,
+  Box
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -48,6 +49,7 @@ interface PaymentButton {
 }
 
 type BgType = 'solid' | 'gradient' | 'animated' | 'video';
+type CardDesign = 'glass' | 'minimalist' | 'dark' | 'cyberpunk';
 
 export default function PortalEditorPage() {
   const { toast } = useToast();
@@ -59,6 +61,7 @@ export default function PortalEditorPage() {
   const [primaryColor, setPrimaryColor] = useState('#0ea5e9');
   const [secondaryColor, setSecondaryColor] = useState('#6366f1');
   const [bgType, setBgType] = useState<BgType>('solid');
+  const [cardDesign, setCardDesign] = useState<CardDesign>('glass');
   const [videoUrl, setVideoUrl] = useState('');
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
   const [buttonText, setButtonText] = useState('Se Connecter');
@@ -138,6 +141,43 @@ export default function PortalEditorPage() {
     </video>`;
     }
 
+    let cardCss = '';
+    if (cardDesign === 'glass') {
+      cardCss = `
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: #0f172a;
+      `;
+    } else if (cardDesign === 'minimalist') {
+      cardCss = `
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: none;
+            color: #0f172a;
+      `;
+    } else if (cardDesign === 'dark') {
+      cardCss = `
+            background: #0f172a;
+            border-radius: 24px;
+            border: 1px solid #1e293b;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            color: #ffffff;
+      `;
+    } else if (cardDesign === 'cyberpunk') {
+      cardCss = `
+            background: #000000;
+            border-radius: 0;
+            border: 2px solid ${primaryColor};
+            box-shadow: 0 0 20px ${primaryColor};
+            color: #ffffff;
+            clip-path: polygon(0 0, 95% 0, 100% 5%, 100% 100%, 5% 100%, 0 95%);
+      `;
+    }
+
     const animationCss = bgType === 'animated' ? `
         @keyframes gradient {
             0% { background-position: 0% 50%; }
@@ -178,33 +218,29 @@ export default function PortalEditorPage() {
         ${animationCss}
         ${videoCss}
         .card {
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(15px);
             padding: 40px;
-            border-radius: 32px;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
             width: 100%;
             max-width: 380px;
             text-align: center;
-            border: 1px solid rgba(255,255,255,0.4);
             position: relative;
             z-index: 10;
+            ${cardCss}
         }
         .logo { width: 80px; margin-bottom: 20px; }
-        h1 { font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
-        p { color: #64748b; font-size: 14px; margin-bottom: 25px; }
+        h1 { font-size: 24px; font-weight: 800; margin: 0 0 10px; }
+        p { opacity: 0.8; font-size: 14px; margin-bottom: 25px; }
         .plans-list { margin-bottom: 30px; }
         .plan-box {
-            background: rgba(241, 245, 249, 0.8);
+            background: rgba(128, 128, 128, 0.1);
             padding: 12px 15px;
-            border-radius: 16px;
+            border-radius: 12px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border: 1px solid rgba(226, 232, 240, 0.8);
+            border: 1px solid rgba(128, 128, 128, 0.1);
         }
-        .plan-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .plan-label { font-size: 11px; font-weight: 700; opacity: 0.6; text-transform: uppercase; }
         .plan-value { font-size: 14px; font-weight: 800; color: var(--primary); }
         .btn {
             background: var(--primary);
@@ -222,10 +258,10 @@ export default function PortalEditorPage() {
             margin-bottom: 10px;
         }
         .btn:hover { opacity: 0.9; }
-        .payment-list { margin-top: 20px; border-top: 1px dashed #e2e8f0; padding-top: 20px; }
+        .payment-list { margin-top: 20px; border-top: 1px dashed rgba(128, 128, 128, 0.2); padding-top: 20px; }
         .btn-payment {
             display: block;
-            background: #fff;
+            background: transparent;
             color: var(--primary);
             border: 2px solid var(--primary);
             padding: 12px;
@@ -237,7 +273,7 @@ export default function PortalEditorPage() {
             transition: all 0.2s;
         }
         .btn-payment:hover { background: var(--primary); color: #fff; }
-        .footer { margin-top: 25px; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        .footer { margin-top: 25px; font-size: 10px; opacity: 0.5; text-transform: uppercase; letter-spacing: 1px; }
     </style>
 </head>
 <body>
@@ -266,7 +302,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons]);
+  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -287,6 +323,21 @@ export default function PortalEditorPage() {
     return {};
   }, [bgType, primaryColor, secondaryColor]);
 
+  const currentCardClasses = useMemo(() => {
+    switch (cardDesign) {
+      case 'glass':
+        return "bg-white/95 backdrop-blur-xl border-white/40 shadow-xl rounded-[32px] text-slate-900";
+      case 'minimalist':
+        return "bg-white border-slate-200 shadow-none rounded-lg text-slate-900";
+      case 'dark':
+        return "bg-slate-900 border-slate-800 text-white shadow-2xl rounded-[24px]";
+      case 'cyberpunk':
+        return "bg-black border-2 border-sky-500 shadow-[0_0_20px_rgba(14,165,233,0.5)] rounded-none text-white cyberpunk-clip";
+      default:
+        return "bg-white rounded-[32px]";
+    }
+  }, [cardDesign]);
+
   return (
     <div className="max-w-7xl mx-auto space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -305,6 +356,7 @@ export default function PortalEditorPage() {
             setPrimaryColor('#0ea5e9');
             setSecondaryColor('#6366f1');
             setBgType('solid');
+            setCardDesign('glass');
             setVideoUrl('');
             setWelcomeMessage('Accès Internet Gratuit');
             setButtonText('Se Connecter');
@@ -340,19 +392,38 @@ export default function PortalEditorPage() {
                     <Paintbrush className="h-4 w-4 text-sky-500" /> Apparence & Fond
                   </h3>
                   
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Type d'arrière-plan</Label>
-                    <Select value={bgType} onValueChange={(val: BgType) => setBgType(val)}>
-                      <SelectTrigger className="rounded-xl border-slate-100 font-bold">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        <SelectItem value="solid">Couleur Unie</SelectItem>
-                        <SelectItem value="gradient">Dégradé Linéaire</SelectItem>
-                        <SelectItem value="animated">Dégradé Animé</SelectItem>
-                        <SelectItem value="video">Arrière-plan Vidéo</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Arrière-plan</Label>
+                      <Select value={bgType} onValueChange={(val: BgType) => setBgType(val)}>
+                        <SelectTrigger className="rounded-xl border-slate-100 font-bold">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="solid">Couleur Unie</SelectItem>
+                          <SelectItem value="gradient">Dégradé</SelectItem>
+                          <SelectItem value="animated">Animé</SelectItem>
+                          <SelectItem value="video">Vidéo</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                        <Box className="h-3 w-3" /> Design de la Carte
+                      </Label>
+                      <Select value={cardDesign} onValueChange={(val: CardDesign) => setCardDesign(val)}>
+                        <SelectTrigger className="rounded-xl border-slate-100 font-bold">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="glass">Glassmorphism</SelectItem>
+                          <SelectItem value="minimalist">Minimaliste</SelectItem>
+                          <SelectItem value="dark">Sombre Moderne</SelectItem>
+                          <SelectItem value="cyberpunk">Cyberpunk</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
 
                   {bgType === 'video' ? (
@@ -609,33 +680,36 @@ export default function PortalEditorPage() {
                 )}
                 
                 <div className="w-full h-full flex items-center justify-center p-8 overflow-y-auto relative z-10">
-                  <div className="bg-white/95 backdrop-blur-xl p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-white/40">
+                  <div className={cn(
+                    "p-10 transition-all duration-300 w-full max-w-[320px] text-center border relative",
+                    currentCardClasses
+                  )}>
                     <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
-                    <h2 className="text-xl font-black text-slate-900 mb-2">{brandName}</h2>
-                    <p className="text-slate-400 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
+                    <h2 className="text-xl font-black mb-2">{brandName}</h2>
+                    <p className="opacity-70 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
                     
                     <div className="space-y-2 mb-6">
                       {displayPlans.map((plan) => (
-                        <div key={plan.id} className="bg-slate-50/80 p-3 rounded-xl border border-slate-100/80 flex justify-between items-center">
-                            <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">{plan.label}</span>
-                            <span className="text-xs font-black text-sky-500" style={{ color: primaryColor }}>{plan.price}</span>
+                        <div key={plan.id} className="bg-white/10 p-3 rounded-xl border border-white/10 flex justify-between items-center">
+                            <span className="text-[9px] font-black uppercase opacity-60 tracking-widest">{plan.label}</span>
+                            <span className="text-xs font-black" style={{ color: primaryColor }}>{plan.price}</span>
                         </div>
                       ))}
                     </div>
 
                     <Button 
-                      className="w-full h-12 rounded-xl font-black text-white shadow-lg shadow-sky-500/20 mb-4"
+                      className="w-full h-12 rounded-xl font-black text-white shadow-lg mb-4"
                       style={{ backgroundColor: primaryColor }}
                     >
                       {buttonText}
                     </Button>
 
-                    <div className="space-y-2 border-t border-dashed border-slate-100 pt-6">
+                    <div className="space-y-2 border-t border-dashed border-white/20 pt-6">
                       {paymentButtons.map((btn) => (
                         <Button 
                           key={btn.id}
                           variant="outline"
-                          className="w-full h-10 rounded-xl font-bold border-2 text-xs"
+                          className="w-full h-10 rounded-xl font-bold border-2 text-xs bg-transparent"
                           style={{ borderColor: primaryColor, color: primaryColor }}
                         >
                           {btn.label}
@@ -643,7 +717,7 @@ export default function PortalEditorPage() {
                       ))}
                     </div>
 
-                    <div className="mt-6 text-[9px] font-black text-slate-300 uppercase tracking-widest">
+                    <div className="mt-6 text-[9px] font-black opacity-30 uppercase tracking-widest">
                       Powered by TASCOWIFI
                     </div>
                   </div>
@@ -667,6 +741,11 @@ export default function PortalEditorPage() {
           </Tabs>
         </div>
       </div>
+      <style jsx global>{`
+        .cyberpunk-clip {
+          clip-path: polygon(0 0, 95% 0, 100% 5%, 100% 100%, 5% 100%, 0 95%);
+        }
+      `}</style>
     </div>
   );
 }
