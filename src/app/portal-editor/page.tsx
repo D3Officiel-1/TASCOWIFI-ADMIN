@@ -24,7 +24,9 @@ import {
   Video,
   Paintbrush,
   Box,
-  Settings2
+  Settings2,
+  Sparkles,
+  MousePointer2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,6 +37,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
 
 interface PlanDisplay {
   id: string;
@@ -381,17 +384,17 @@ export default function PortalEditorPage() {
         <div className="lg:col-span-7 flex flex-col gap-6 overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col">
             <div className="flex items-center justify-between mb-4 px-2 shrink-0">
-              <TabsList className="bg-slate-100 rounded-2xl p-1 h-12">
-                <TabsTrigger value="design" className="rounded-xl font-bold px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm">
+              <TabsList className="bg-slate-100/50 rounded-2xl p-1 h-12 backdrop-blur-sm border border-slate-200/50">
+                <TabsTrigger value="design" className="rounded-xl font-black px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-sky-500">
                   <Eye className="mr-2 h-4 w-4" /> Prévisualisation
                 </TabsTrigger>
-                <TabsTrigger value="code" className="rounded-xl font-bold px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm">
+                <TabsTrigger value="code" className="rounded-xl font-black px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-sky-500">
                   <Code className="mr-2 h-4 w-4" /> Code HTML
                 </TabsTrigger>
               </TabsList>
 
               {activeTab === 'design' && (
-                <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-1">
+                <div className="flex items-center gap-1 bg-slate-100/50 rounded-xl p-1 border border-slate-200/50">
                   <Button 
                     variant={viewMode === 'desktop' ? 'secondary' : 'ghost'} 
                     size="icon"
@@ -423,7 +426,7 @@ export default function PortalEditorPage() {
               )}
             </div>
 
-            <div className="flex-1 min-h-0 bg-slate-50/50 rounded-[48px] p-4 flex items-center justify-center overflow-hidden">
+            <div className="flex-1 min-h-0 bg-slate-50/50 rounded-[48px] p-4 flex items-center justify-center overflow-hidden border border-slate-100 shadow-inner">
               <TabsContent 
                 value="design" 
                 className={cn(
@@ -503,17 +506,22 @@ export default function PortalEditorPage() {
               <TabsContent value="code" className="mt-0 h-[700px] relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-900 w-full max-h-full">
                 <Card className="border-none shadow-none rounded-none bg-transparent h-full flex flex-col">
                   <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/50 backdrop-blur-md shrink-0">
-                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">index.html (pfsense-ready)</span>
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 bg-slate-800 rounded-lg">
+                        <Layout className="h-4 w-4 text-sky-500" />
+                      </div>
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">index.html (pfsense-ready)</span>
+                    </div>
                     <div className="flex items-center gap-2">
-                      <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white" onClick={copyCode}>
+                      <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white rounded-xl" onClick={copyCode}>
                         <Copy className="h-4 w-4 mr-2" /> Copier
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-sky-400 hover:text-sky-300" onClick={downloadCode}>
+                      <Button variant="ghost" size="sm" className="text-sky-400 hover:text-sky-300 rounded-xl" onClick={downloadCode}>
                         <Download className="h-4 w-4 mr-2" /> Exporter
                       </Button>
                     </div>
                   </div>
-                  <pre className="flex-1 p-8 text-xs font-mono text-emerald-400 overflow-y-auto leading-relaxed scrollbar-hide">
+                  <pre className="flex-1 p-8 text-xs font-mono text-emerald-400/90 overflow-y-auto leading-relaxed scrollbar-hide">
                     {captivePortalHtml}
                   </pre>
                 </Card>
@@ -524,261 +532,302 @@ export default function PortalEditorPage() {
 
         {/* COLONNE DROITE : CONFIGURATION (PLEINEMENT SCROLLABLE) */}
         <div className="lg:col-span-5 h-full overflow-hidden">
-          <Card className="border-none shadow-sm rounded-[32px] bg-white h-full flex flex-col overflow-hidden">
-            <CardHeader className="p-8 border-b border-slate-50 shrink-0">
+          <Card className="border-none shadow-[0_8px_40px_rgba(0,0,0,0.03)] rounded-[40px] bg-white h-full flex flex-col overflow-hidden border border-slate-100">
+            <CardHeader className="p-8 border-b border-slate-50 shrink-0 bg-slate-50/20">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-3 text-xl font-black">
-                  <Settings2 className="h-6 w-6 text-sky-500" />
-                  Configuration
-                </CardTitle>
+                <div className="flex items-center gap-3">
+                  <div className="p-3 bg-sky-500 rounded-2xl shadow-lg shadow-sky-500/20">
+                    <Settings2 className="h-6 w-6 text-white" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-xl font-black text-slate-900">Configuration</CardTitle>
+                    <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Personnalisation du portail</CardDescription>
+                  </div>
+                </div>
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="rounded-xl border-slate-100 font-bold text-xs" 
+                  className="rounded-xl border-slate-100 font-black text-[10px] uppercase tracking-widest hover:bg-sky-50 hover:text-sky-500" 
                   onClick={resetDesign}
                 >
                   <RefreshCw className="mr-2 h-3 w-3" /> Réinitialiser
                 </Button>
               </div>
-              <CardDescription className="mt-1">Ajustez l'apparence et le contenu de votre portail.</CardDescription>
             </CardHeader>
-            <CardContent className="p-8 space-y-8 flex-1 overflow-y-auto scrollbar-hide pb-20">
+            <CardContent className="p-8 space-y-10 flex-1 overflow-y-auto scrollbar-hide pb-20">
+              
+              {/* SECTION APPARENCE */}
               <div className="space-y-6">
-                <div className="space-y-4">
-                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <Paintbrush className="h-4 w-4 text-sky-500" /> Apparence & Fond
-                  </h3>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Arrière-plan</Label>
-                      <Select value={bgType} onValueChange={(val: any) => setBgType(val)}>
-                        <SelectTrigger className="rounded-xl border-slate-100 font-bold">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          <SelectItem value="solid">Couleur Unie</SelectItem>
-                          <SelectItem value="gradient">Dégradé</SelectItem>
-                          <SelectItem value="animated">Animé</SelectItem>
-                          <SelectItem value="video">Vidéo</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                <div className="flex items-center gap-3">
+                   <Badge className="bg-sky-100 text-sky-600 border-none font-black px-3 py-1 rounded-full text-[9px] uppercase tracking-widest">
+                     <Paintbrush className="h-3 w-3 mr-1.5" /> Apparence
+                   </Badge>
+                   <div className="h-px flex-1 bg-slate-50" />
+                </div>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/30 p-6 rounded-[28px] border border-slate-100">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Arrière-plan</Label>
+                    <Select value={bgType} onValueChange={(val: any) => setBgType(val)}>
+                      <SelectTrigger className="rounded-xl border-slate-200 bg-white font-bold h-11">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl">
+                        <SelectItem value="solid" className="font-bold">Couleur Unie</SelectItem>
+                        <SelectItem value="gradient" className="font-bold">Dégradé</SelectItem>
+                        <SelectItem value="animated" className="font-bold">Animé</SelectItem>
+                        <SelectItem value="video" className="font-bold">Vidéo</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
 
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                        <Box className="h-3 w-3" /> Design de la Carte
-                      </Label>
-                      <Select value={cardDesign} onValueChange={(val: CardDesign) => setCardDesign(val)}>
-                        <SelectTrigger className="rounded-xl border-slate-100 font-bold">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          <SelectItem value="glass">Glassmorphism</SelectItem>
-                          <SelectItem value="minimalist">Minimaliste</SelectItem>
-                          <SelectItem value="dark">Sombre Moderne</SelectItem>
-                          <SelectItem value="cyberpunk">Cyberpunk</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Design Carte</Label>
+                    <Select value={cardDesign} onValueChange={(val: CardDesign) => setCardDesign(val)}>
+                      <SelectTrigger className="rounded-xl border-slate-200 bg-white font-bold h-11">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl">
+                        <SelectItem value="glass" className="font-bold">Glassmorphism</SelectItem>
+                        <SelectItem value="minimalist" className="font-bold">Minimaliste</SelectItem>
+                        <SelectItem value="dark" className="font-bold">Sombre Moderne</SelectItem>
+                        <SelectItem value="cyberpunk" className="font-bold">Cyberpunk</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
 
                   {bgType === 'video' ? (
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                        <Video className="h-3 w-3" /> URL de la Vidéo (Direct .mp4)
-                      </Label>
+                    <div className="col-span-full space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">URL Vidéo (.mp4)</Label>
                       <Input 
                         placeholder="https://exemple.com/video.mp4"
                         value={videoUrl}
                         onChange={(e) => setVideoUrl(e.target.value)}
-                        className="rounded-xl border-slate-100 font-bold"
+                        className="rounded-xl border-slate-200 bg-white font-bold h-11"
                       />
                     </div>
                   ) : (
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="col-span-full grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 1</Label>
-                        <Input 
-                          type="color"
-                          value={primaryColor}
-                          onChange={(e) => setPrimaryColor(e.target.value)}
-                          className="w-full h-10 p-1 rounded-lg border-none cursor-pointer"
-                        />
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Couleur Primaire</Label>
+                        <div className="flex gap-2">
+                          <Input 
+                            type="color"
+                            value={primaryColor}
+                            onChange={(e) => setPrimaryColor(e.target.value)}
+                            className="w-12 h-11 p-1 rounded-xl border-slate-200 cursor-pointer bg-white"
+                          />
+                          <Input 
+                            value={primaryColor}
+                            onChange={(e) => setPrimaryColor(e.target.value)}
+                            className="flex-1 h-11 rounded-xl border-slate-200 font-mono text-xs font-bold"
+                          />
+                        </div>
                       </div>
                       {(bgType === 'gradient' || bgType === 'animated') && (
                         <div className="space-y-2">
-                          <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 2</Label>
-                          <Input 
-                            type="color"
-                            value={secondaryColor}
-                            onChange={(e) => setSecondaryColor(e.target.value)}
-                            className="w-full h-10 p-1 rounded-lg border-none cursor-pointer"
-                          />
+                          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Couleur Secondaire</Label>
+                          <div className="flex gap-2">
+                            <Input 
+                              type="color"
+                              value={secondaryColor}
+                              onChange={(e) => setSecondaryColor(e.target.value)}
+                              className="w-12 h-11 p-1 rounded-xl border-slate-200 cursor-pointer bg-white"
+                            />
+                            <Input 
+                              value={secondaryColor}
+                              onChange={(e) => setSecondaryColor(e.target.value)}
+                              className="flex-1 h-11 rounded-xl border-slate-200 font-mono text-xs font-bold"
+                            />
+                          </div>
                         </div>
                       )}
                     </div>
                   )}
                 </div>
+              </div>
 
-                <Separator className="bg-slate-50" />
-
-                <div className="space-y-4">
-                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <Layout className="h-4 w-4 text-sky-500" /> Contenu Identitaire
-                  </h3>
-                  <div className="space-y-4">
+              {/* SECTION IDENTITÉ */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-3">
+                   <Badge className="bg-sky-100 text-sky-600 border-none font-black px-3 py-1 rounded-full text-[9px] uppercase tracking-widest">
+                     <Layout className="h-3 w-3 mr-1.5" /> Identité visuelle
+                   </Badge>
+                   <div className="h-px flex-1 bg-slate-50" />
+                </div>
+                
+                <div className="space-y-4 bg-slate-50/30 p-6 rounded-[28px] border border-slate-100">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Nom de l'Entreprise</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Nom de marque</Label>
                       <Input 
                         value={brandName}
                         onChange={(e) => setBrandName(e.target.value)}
-                        className="rounded-xl border-slate-100 font-bold"
+                        className="rounded-xl border-slate-200 bg-white font-bold h-11"
                       />
                     </div>
-
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">URL du Logo</Label>
-                      <Input 
-                        value={logoUrl}
-                        onChange={(e) => setLogoUrl(e.target.value)}
-                        className="rounded-xl border-slate-100 font-bold"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Message de Bienvenue</Label>
-                      <Input 
-                        value={welcomeMessage}
-                        onChange={(e) => setWelcomeMessage(e.target.value)}
-                        className="rounded-xl border-slate-100 font-bold"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Texte du Bouton</Label>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Texte bouton</Label>
                       <Input 
                         value={buttonText}
                         onChange={(e) => setButtonText(e.target.value)}
-                        className="rounded-xl border-slate-100 font-bold"
+                        className="rounded-xl border-slate-200 bg-white font-bold h-11"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Message d'accueil</Label>
+                    <Input 
+                      value={welcomeMessage}
+                      onChange={(e) => setWelcomeMessage(e.target.value)}
+                      className="rounded-xl border-slate-200 bg-white font-bold h-11"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">URL du Logo</Label>
+                    <div className="flex gap-3">
+                      <div className="h-11 w-11 shrink-0 rounded-xl bg-white border border-slate-200 p-2 flex items-center justify-center">
+                        <img src={logoUrl} alt="Logo UI" className="h-full w-full object-contain" />
+                      </div>
+                      <Input 
+                        value={logoUrl}
+                        onChange={(e) => setLogoUrl(e.target.value)}
+                        className="flex-1 rounded-xl border-slate-200 bg-white font-bold h-11"
                       />
                     </div>
                   </div>
                 </div>
+              </div>
 
-                <Separator className="bg-slate-50" />
-
-                <div className="space-y-4">
-                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-sky-500" /> Forfaits & Prix Affichés
-                  </h3>
-                  <div className="space-y-4">
-                    <AnimatePresence mode="popLayout">
-                      {displayPlans.map((plan) => (
-                        <motion.div 
-                          key={plan.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: 20 }}
-                          className="grid grid-cols-[1fr_1fr_auto] items-end gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-100"
+              {/* SECTION FORFAITS */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-3">
+                   <Badge className="bg-sky-100 text-sky-600 border-none font-black px-3 py-1 rounded-full text-[9px] uppercase tracking-widest">
+                     <Clock className="h-3 w-3 mr-1.5" /> Forfaits affichés
+                   </Badge>
+                   <div className="h-px flex-1 bg-slate-50" />
+                </div>
+                
+                <div className="space-y-3">
+                  <AnimatePresence mode="popLayout">
+                    {displayPlans.map((plan) => (
+                      <motion.div 
+                        key={plan.id}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        className="group relative flex items-center gap-3 p-4 bg-white rounded-2xl border border-slate-100 hover:border-sky-200 hover:shadow-md transition-all"
+                      >
+                        <div className="flex-1 grid grid-cols-2 gap-3">
+                          <Input 
+                            value={plan.label}
+                            onChange={(e) => updateDisplayPlan(plan.id, 'label', e.target.value)}
+                            className="h-9 border-slate-100 bg-slate-50/50 rounded-lg text-xs font-bold focus:bg-white"
+                          />
+                          <Input 
+                            value={plan.price}
+                            onChange={(e) => updateDisplayPlan(plan.id, 'price', e.target.value)}
+                            className="h-9 border-slate-100 bg-slate-50/50 rounded-lg text-xs font-black text-sky-500 focus:bg-white"
+                          />
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => removeDisplayPlan(plan.id)}
+                          className="h-8 w-8 rounded-lg text-slate-300 hover:text-destructive hover:bg-destructive/5"
                         >
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase text-slate-400">Libellé</Label>
-                            <Input 
-                              value={plan.label}
-                              onChange={(e) => updateDisplayPlan(plan.id, 'label', e.target.value)}
-                              className="h-9 rounded-lg border-white bg-white font-bold text-xs"
-                            />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px] font-black uppercase text-slate-400">Prix</Label>
-                            <Input 
-                              value={plan.price}
-                              onChange={(e) => updateDisplayPlan(plan.id, 'price', e.target.value)}
-                              className="h-9 rounded-lg border-white bg-white font-bold text-xs"
-                            />
-                          </div>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                  
+                  <Button 
+                    variant="outline" 
+                    onClick={addDisplayPlan}
+                    className="w-full rounded-2xl h-14 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-black text-[10px] uppercase tracking-widest"
+                  >
+                    <Plus className="mr-2 h-4 w-4" /> Ajouter un forfait
+                  </Button>
+                </div>
+              </div>
+
+              {/* SECTION PAIEMENTS */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-3">
+                   <Badge className="bg-sky-100 text-sky-600 border-none font-black px-3 py-1 rounded-full text-[9px] uppercase tracking-widest">
+                     <CreditCard className="h-3 w-3 mr-1.5" /> Moyens de paiement
+                   </Badge>
+                   <div className="h-px flex-1 bg-slate-50" />
+                </div>
+                
+                <div className="space-y-3">
+                  <AnimatePresence mode="popLayout">
+                    {paymentButtons.map((btn) => (
+                      <motion.div 
+                        key={btn.id}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        className="p-5 bg-white rounded-[28px] border border-slate-100 space-y-4 shadow-sm"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] font-black uppercase text-slate-300 tracking-widest">Bouton de paiement</span>
                           <Button 
                             variant="ghost" 
                             size="icon" 
-                            onClick={() => removeDisplayPlan(plan.id)}
-                            className="h-9 w-9 text-slate-400 hover:text-destructive hover:bg-destructive/5"
+                            onClick={() => removePaymentButton(btn.id)}
+                            className="h-7 w-7 text-slate-300 hover:text-destructive"
                           >
-                            <Trash2 className="h-4 w-4" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </Button>
-                        </motion.div>
-                      ))}
-                    </AnimatePresence>
-                    <Button 
-                      variant="outline" 
-                      onClick={addDisplayPlan}
-                      className="w-full rounded-xl h-12 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-bold"
-                    >
-                      <Plus className="mr-2 h-4 w-4" /> Ajouter un forfait
-                    </Button>
-                  </div>
-                </div>
-
-                <Separator className="bg-slate-50" />
-
-                <div className="space-y-4">
-                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <CreditCard className="h-4 w-4 text-sky-500" /> Boutons de Paiement
-                  </h3>
-                  <div className="space-y-4">
-                    <AnimatePresence mode="popLayout">
-                      {paymentButtons.map((btn) => (
-                        <motion.div 
-                          key={btn.id}
-                          initial={{ opacity: 0, x: -20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: 20 }}
-                          className="space-y-3 p-4 bg-slate-50 rounded-2xl border border-slate-100"
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="text-[10px] font-black uppercase text-slate-400">Option de Paiement</span>
-                            <Button 
-                              variant="ghost" 
-                              size="icon" 
-                              onClick={() => removePaymentButton(btn.id)}
-                              className="h-6 w-6 text-slate-400 hover:text-destructive"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                            </Button>
+                        </div>
+                        <div className="space-y-3">
+                          <div className="space-y-1.5">
+                            <Label className="text-[9px] font-black uppercase text-slate-400 ml-1">Libellé</Label>
+                            <Input 
+                              value={btn.label}
+                              onChange={(e) => updatePaymentButton(btn.id, 'label', e.target.value)}
+                              className="h-10 rounded-xl border-slate-100 bg-slate-50/50 font-bold text-xs"
+                            />
                           </div>
-                          <div className="grid grid-cols-1 gap-2">
-                            <div className="space-y-1">
-                              <Label className="text-[9px] font-black uppercase text-slate-400">Libellé</Label>
-                              <Input 
-                                value={btn.label}
-                                onChange={(e) => updatePaymentButton(btn.id, 'label', e.target.value)}
-                                className="h-9 rounded-lg border-white bg-white font-bold text-xs"
-                              />
-                            </div>
-                            <div className="space-y-1">
-                              <Label className="text-[9px] font-black uppercase text-slate-400 flex items-center gap-1">
-                                <LinkIcon className="h-2 w-2" /> URL de Redirection
-                              </Label>
+                          <div className="space-y-1.5">
+                            <Label className="text-[9px] font-black uppercase text-slate-400 ml-1">URL de Redirection</Label>
+                            <div className="relative group">
+                              <LinkIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-sky-500 transition-colors" />
                               <Input 
                                 value={btn.url}
                                 onChange={(e) => updatePaymentButton(btn.id, 'url', e.target.value)}
-                                className="h-9 rounded-lg border-white bg-white font-bold text-xs"
+                                className="h-10 pl-10 rounded-xl border-slate-100 bg-slate-50/50 font-bold text-xs"
                               />
                             </div>
                           </div>
-                        </motion.div>
-                      ))}
-                    </AnimatePresence>
-                    <Button 
-                      variant="outline" 
-                      onClick={addPaymentButton}
-                      className="w-full rounded-xl h-12 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-bold"
-                    >
-                      <Plus className="mr-2 h-4 w-4" /> Ajouter un bouton de paiement
-                    </Button>
-                  </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                  
+                  <Button 
+                    variant="outline" 
+                    onClick={addPaymentButton}
+                    className="w-full rounded-2xl h-14 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-black text-[10px] uppercase tracking-widest"
+                  >
+                    <Plus className="mr-2 h-4 w-4" /> Ajouter un moyen de paiement
+                  </Button>
                 </div>
               </div>
+
+              <div className="pt-6 flex flex-col items-center gap-3">
+                 <div className="h-12 w-12 bg-sky-50 rounded-full flex items-center justify-center">
+                    <Sparkles className="h-6 w-6 text-sky-500" />
+                 </div>
+                 <p className="text-[9px] font-black text-slate-300 uppercase tracking-widest text-center">
+                   Configuration du portail prête pour le déploiement<br/>TASCOWIFI CORE V2
+                 </p>
+              </div>
+
             </CardContent>
           </Card>
         </div>
