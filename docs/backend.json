@@ -1,0 +1,52 @@
+{
+  "entities": {
+    "Voucher": {
+      "title": "Voucher",
+      "description": "Un ticket d'accès WiFi généré pour un utilisateur.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Code d'accès alphanumérique de 6 caractères." },
+        "plan": { "type": "string", "description": "Durée du forfait (ex: 1 Heure)." },
+        "type": { "type": "string", "description": "Catégorie de service (ex: STANDARD, PREMIUM)." },
+        "status": { 
+          "type": "string", 
+          "enum": ["ACTIF", "EXPIRÉ", "EN ATTENTE"],
+          "description": "État actuel du ticket."
+        },
+        "user": { "type": "string", "description": "Nom ou référence de l'attributaire." },
+        "zoneId": { "type": "string", "description": "ID de la zone associée." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "plan", "user", "status"]
+    },
+    "Zone": {
+      "title": "Zone",
+      "description": "Un secteur de couverture réseau surveillé.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "status": { "type": "string", "enum": ["online", "warning", "offline"] },
+        "clients": { "type": "number" },
+        "aps": { "type": "number" },
+        "load": { "type": "string" },
+        "traffic": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "required": ["id", "name", "status"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com", "password"]
+  },
+  "firestore": {
+    "/vouchers/{voucherId}": {
+      "schema": "Voucher",
+      "description": "Tickets d'accès WiFi individuels."
+    },
+    "/zones/{zoneId}": {
+      "schema": "Zone",
+      "description": "Configuration et monitoring des zones réseau."
+    }
+  }
+}

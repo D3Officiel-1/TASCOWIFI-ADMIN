@@ -8,6 +8,8 @@ import { BarreNavOrdinateur } from '@/components/barre-nav-ordinateur';
 import { BarreNavMobile } from '@/components/barre-nav-mobile';
 import { LockScreen } from '@/components/lock-screen';
 import { cn } from '@/lib/utils';
+import { FirebaseClientProvider } from '@/firebase';
+import { Toaster } from '@/components/ui/toaster';
 
 export default function RootLayout({
   children,
@@ -23,37 +25,40 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className="antialiased min-h-screen bg-white">
-        {isSplashPage ? (
-          children
-        ) : (
-          <>
-            {!isUnlocked && (
-              <LockScreen onUnlock={() => setIsUnlocked(true)} />
-            )}
-            <div className={cn(
-              "flex flex-col md:flex-row h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible transition-opacity duration-500",
-              !isUnlocked && "opacity-0 pointer-events-none"
-            )}>
-              {/* Barre latérale spécifique à la tablette (visible uniquement sur md) */}
-              <BarreNavTablette />
-              
-              <main className="flex-1 flex flex-col min-w-0 relative h-full print:block print:h-auto overflow-hidden">
-                {/* Barre supérieure spécifique à l'ordinateur (visible uniquement sur lg+) */}
-                <BarreNavOrdinateur />
+        <FirebaseClientProvider>
+          {isSplashPage ? (
+            children
+          ) : (
+            <>
+              {!isUnlocked && (
+                <LockScreen onUnlock={() => setIsUnlocked(true)} />
+              )}
+              <div className={cn(
+                "flex flex-col md:flex-row h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible transition-opacity duration-500",
+                !isUnlocked && "opacity-0 pointer-events-none"
+              )}>
+                {/* Barre latérale spécifique à la tablette (visible uniquement sur md) */}
+                <BarreNavTablette />
+                
+                <main className="flex-1 flex flex-col min-w-0 relative h-full print:block print:h-auto overflow-hidden">
+                  {/* Barre supérieure spécifique à l'ordinateur (visible uniquement sur lg+) */}
+                  <BarreNavOrdinateur />
 
-                {/* Zone de contenu défilante */}
-                <div className="flex-1 overflow-y-auto bg-slate-50/30 scroll-smooth print:bg-white print:overflow-visible print:block print:h-auto">
-                  <div className="p-4 md:p-8 pb-24 md:pb-8 print:p-0 print:block">
-                    {children}
+                  {/* Zone de contenu défilante */}
+                  <div className="flex-1 overflow-y-auto bg-slate-50/30 scroll-smooth print:bg-white print:overflow-visible print:block print:h-auto">
+                    <div className="p-4 md:p-8 pb-24 md:pb-8 print:p-0 print:block">
+                      {children}
+                    </div>
                   </div>
-                </div>
-              </main>
+                </main>
 
-              {/* Navigation Mobile (bas d'écran) */}
-              <BarreNavMobile />
-            </div>
-          </>
-        )}
+                {/* Navigation Mobile (bas d'écran) */}
+                <BarreNavMobile />
+              </div>
+            </>
+          )}
+          <Toaster />
+        </FirebaseClientProvider>
       </body>
     </html>
   );
