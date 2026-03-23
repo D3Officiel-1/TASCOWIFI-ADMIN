@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Palette, 
@@ -33,7 +33,10 @@ import {
   Maximize2,
   Globe,
   AppWindow,
-  Download as DownloadIcon
+  Download as DownloadIcon,
+  Pencil,
+  Save,
+  Undo2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -46,6 +49,7 @@ import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
+import { Textarea } from '@/components/ui/textarea';
 
 interface PlanDisplay {
   id: string;
@@ -69,10 +73,36 @@ interface ExtraLink {
 type CardDesign = 'glass' | 'minimalist' | 'dark' | 'cyberpunk';
 type ViewMode = 'desktop' | 'tablet' | 'mobile';
 
+/**
+ * Simple syntax highlighter for HTML
+ */
+const HighlightedCode = ({ code }: { code: string }) => {
+  const highlighted = useMemo(() => {
+    return code
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/(&lt;!--.*?--&gt;)/gs, '<span class="text-emerald-500">$1</span>') // Comments
+      .replace(/(&lt;\/?[a-z1-6]+)/gi, '<span class="text-sky-400">$1</span>') // Tags
+      .replace(/([a-z-]+)=/gi, '<span class="text-sky-200">$1</span>=') // Attributes
+      .replace(/"(.*?)"/g, '<span class="text-amber-200">"$1"</span>') // Strings
+      .replace(/(&gt;)/g, '<span class="text-sky-400">$1</span>'); // Closing tags
+  }, [code]);
+
+  return (
+    <pre 
+      className="flex-1 p-8 text-xs font-mono overflow-y-auto leading-relaxed scrollbar-thin scrollbar-thumb-slate-800"
+      dangerouslySetInnerHTML={{ __html: highlighted }}
+    />
+  );
+};
+
 export default function PortalEditorPage() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('design');
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
+  const [isEditingManually, setIsEditingManually] = useState(false);
+  const [manualCode, setManualCode] = useState('');
 
   // État de personnalisation de base
   const [brandName, setBrandName] = useState('TASCOWIFI');
@@ -106,82 +136,7 @@ export default function PortalEditorPage() {
 
   const [extraLinks, setExtraLinks] = useState<ExtraLink[]>([]);
 
-  const resetDesign = () => {
-    setBrandName('TASCOWIFI');
-    setPrimaryColor('#0ea5e9');
-    setSecondaryColor('#6366f1');
-    setBgType('solid');
-    setCardDesign('glass');
-    setVideoUrl('');
-    setWelcomeMessage('Accès Internet Gratuit');
-    setButtonText('Se Connecter');
-    setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
-    setVoucherPlaceholder('Entrez votre code');
-    setVoucherBgColor('#ffffff');
-    setVoucherBorderRadius('12');
-    setVoucherTextColor('#0f172a');
-    setPromoVideoUrl('');
-    setCardWidth(400);
-    setDisplayPlans([
-      { id: '1', label: '1 Heure', price: '100 FCFA' },
-      { id: '2', label: '3 Heures', price: '200 FCFA' }
-    ]);
-    setPaymentButtons([{ id: 'pay1', label: 'Payer par Mobile Money', url: '#' }]);
-    setExtraLinks([]);
-    toast({
-      title: "Réinitialisé",
-      description: "Les paramètres par défaut ont été restaurés.",
-    });
-  };
-
-  const addDisplayPlan = () => {
-    const newId = Math.random().toString(36).substr(2, 9);
-    setDisplayPlans([...displayPlans, { id: newId, label: 'Nouveau Forfait', price: '0 FCFA' }]);
-  };
-
-  const removeDisplayPlan = (id: string) => {
-    if (displayPlans.length > 1) {
-      setDisplayPlans(displayPlans.filter(p => p.id !== id));
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Opération impossible",
-        description: "Vous devez garder au moins un forfait affiché.",
-      });
-    }
-  };
-
-  const updateDisplayPlan = (id: string, field: keyof PlanDisplay, value: string) => {
-    setDisplayPlans(displayPlans.map(p => p.id === id ? { ...p, [field]: value } : p));
-  };
-
-  const addPaymentButton = () => {
-    const newId = Math.random().toString(36).substr(2, 9);
-    setPaymentButtons([...paymentButtons, { id: newId, label: 'Nouveau Paiement', url: '#' }]);
-  };
-
-  const removePaymentButton = (id: string) => {
-    setPaymentButtons(paymentButtons.filter(p => p.id !== id));
-  };
-
-  const updatePaymentButton = (id: string, field: keyof PaymentButton, value: string) => {
-    setPaymentButtons(paymentButtons.map(p => p.id === id ? { ...p, [field]: value } : p));
-  };
-
-  const addExtraLink = () => {
-    const newId = Math.random().toString(36).substr(2, 9);
-    setExtraLinks([...extraLinks, { id: newId, label: 'Site Web', url: '#', type: 'web' }]);
-  };
-
-  const removeExtraLink = (id: string) => {
-    setExtraLinks(extraLinks.filter(l => l.id !== id));
-  };
-
-  const updateExtraLink = (id: string, field: keyof ExtraLink, value: string) => {
-    setExtraLinks(extraLinks.map(l => l.id === id ? { ...l, [field]: value } : l));
-  };
-
-  const captivePortalHtml = useMemo(() => {
+  const generatedHtml = useMemo(() => {
     const isWide = cardWidth > 450;
     const plansHtml = displayPlans.map(plan => `
         <div class="plan-box">
@@ -430,8 +385,87 @@ export default function PortalEditorPage() {
 </html>`;
   }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl, cardWidth, extraLinks]);
 
+  // Use the manual code if editing, otherwise the generated one
+  const currentHtml = isEditingManually ? manualCode : generatedHtml;
+
+  const resetDesign = () => {
+    setBrandName('TASCOWIFI');
+    setPrimaryColor('#0ea5e9');
+    setSecondaryColor('#6366f1');
+    setBgType('solid');
+    setCardDesign('glass');
+    setVideoUrl('');
+    setWelcomeMessage('Accès Internet Gratuit');
+    setButtonText('Se Connecter');
+    setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
+    setVoucherPlaceholder('Entrez votre code');
+    setVoucherBgColor('#ffffff');
+    setVoucherBorderRadius('12');
+    setVoucherTextColor('#0f172a');
+    setPromoVideoUrl('');
+    setCardWidth(400);
+    setDisplayPlans([
+      { id: '1', label: '1 Heure', price: '100 FCFA' },
+      { id: '2', label: '3 Heures', price: '200 FCFA' }
+    ]);
+    setPaymentButtons([{ id: 'pay1', label: 'Payer par Mobile Money', url: '#' }]);
+    setExtraLinks([]);
+    setIsEditingManually(false);
+    toast({
+      title: "Réinitialisé",
+      description: "Les paramètres par défaut ont été restaurés.",
+    });
+  };
+
+  const addDisplayPlan = () => {
+    const newId = Math.random().toString(36).substr(2, 9);
+    setDisplayPlans([...displayPlans, { id: newId, label: 'Nouveau Forfait', price: '0 FCFA' }]);
+  };
+
+  const removeDisplayPlan = (id: string) => {
+    if (displayPlans.length > 1) {
+      setDisplayPlans(displayPlans.filter(p => p.id !== id));
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Opération impossible",
+        description: "Vous devez garder au moins un forfait affiché.",
+      });
+    }
+  };
+
+  const updateDisplayPlan = (id: string, field: keyof PlanDisplay, value: string) => {
+    setDisplayPlans(displayPlans.map(p => p.id === id ? { ...p, [field]: value } : p));
+  };
+
+  const addPaymentButton = () => {
+    const newId = Math.random().toString(36).substr(2, 9);
+    setPaymentButtons([...paymentButtons, { id: newId, label: 'Nouveau Paiement', url: '#' }]);
+  };
+
+  const removePaymentButton = (id: string) => {
+    setPaymentButtons(paymentButtons.filter(p => p.id !== id));
+  };
+
+  const updatePaymentButton = (id: string, field: keyof PaymentButton, value: string) => {
+    setPaymentButtons(paymentButtons.map(p => p.id === id ? { ...p, [field]: value } : p));
+  };
+
+  const addExtraLink = () => {
+    const newId = Math.random().toString(36).substr(2, 9);
+    setExtraLinks([...extraLinks, { id: newId, label: 'Site Web', url: '#', type: 'web' }]);
+  };
+
+  const removeExtraLink = (id: string) => {
+    setExtraLinks(extraLinks.filter(l => l.id !== id));
+  };
+
+  const updateExtraLink = (id: string, field: keyof ExtraLink, value: string) => {
+    setExtraLinks(extraLinks.map(l => l.id === id ? { ...l, [field]: value } : l));
+  };
+
   const copyCode = () => {
-    navigator.clipboard.writeText(captivePortalHtml);
+    navigator.clipboard.writeText(currentHtml);
     toast({
       title: "Copié !",
       description: "Le code HTML a été copié dans le presse-papier.",
@@ -440,7 +474,7 @@ export default function PortalEditorPage() {
 
   const downloadCode = () => {
     const element = document.createElement("a");
-    const file = new Blob([captivePortalHtml], {type: 'text/html'});
+    const file = new Blob([currentHtml], {type: 'text/html'});
     element.href = URL.createObjectURL(file);
     element.download = "index.html";
     document.body.appendChild(element);
@@ -450,6 +484,13 @@ export default function PortalEditorPage() {
       title: "Téléchargement lancé",
       description: "Le fichier index.html a été généré avec succès.",
     });
+  };
+
+  const toggleManualEdit = () => {
+    if (!isEditingManually) {
+      setManualCode(generatedHtml);
+    }
+    setIsEditingManually(!isEditingManually);
   };
 
   const currentBgStyle = useMemo(() => {
@@ -667,6 +708,15 @@ export default function PortalEditorPage() {
                       <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">index.html (pfsense-ready)</span>
                     </div>
                     <div className="flex items-center gap-2">
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className={cn("rounded-xl transition-all", isEditingManually ? "text-emerald-400 bg-emerald-400/10" : "text-slate-400 hover:text-white")} 
+                        onClick={toggleManualEdit}
+                      >
+                        {isEditingManually ? <Save className="h-4 w-4 mr-2" /> : <Pencil className="h-4 w-4 mr-2" />}
+                        {isEditingManually ? "Sauvegarder" : "Modifier"}
+                      </Button>
                       <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white rounded-xl" onClick={copyCode}>
                         <Copy className="h-4 w-4 mr-2" /> Copier
                       </Button>
@@ -675,9 +725,16 @@ export default function PortalEditorPage() {
                       </Button>
                     </div>
                   </div>
-                  <pre className="flex-1 p-8 text-xs font-mono text-emerald-400/90 overflow-y-auto leading-relaxed scrollbar-thin scrollbar-thumb-slate-800">
-                    {captivePortalHtml}
-                  </pre>
+                  
+                  {isEditingManually ? (
+                    <Textarea 
+                      value={manualCode}
+                      onChange={(e) => setManualCode(e.target.value)}
+                      className="flex-1 p-8 text-xs font-mono bg-slate-950 border-none text-emerald-400/90 focus-visible:ring-0 resize-none rounded-none scrollbar-thin scrollbar-thumb-slate-800 h-full"
+                    />
+                  ) : (
+                    <HighlightedCode code={currentHtml} />
+                  )}
                 </Card>
               </TabsContent>
             </div>
