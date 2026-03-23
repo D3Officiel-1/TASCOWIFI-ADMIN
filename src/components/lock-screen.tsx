@@ -229,20 +229,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
             </Button>
           </form>
         </CardContainer>
-
-        {/* Footer Info */}
-        <motion.div 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="mt-12 flex flex-col items-center gap-4"
-        >
-          <div className="flex gap-4">
-            <div className="h-1 w-8 bg-sky-100 rounded-full" />
-            <div className="h-1 w-8 bg-sky-500 rounded-full" />
-            <div className="h-1 w-8 bg-sky-100 rounded-full" />
-          </div>
-        </motion.div>
       </motion.div>
 
       <style jsx global>{`
