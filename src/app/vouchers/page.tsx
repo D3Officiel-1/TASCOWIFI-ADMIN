@@ -10,12 +10,21 @@ import {
   Clock,
   Search,
   Filter,
-  Printer
+  Printer,
+  Check
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger,
+  DropdownMenuLabel,
+  DropdownMenuSeparator
+} from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -87,6 +96,7 @@ const VOUCHERS_DATA = [
 export default function VouchersPage() {
   const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('TOUS');
 
   useEffect(() => {
     setMounted(true);
@@ -98,15 +108,19 @@ export default function VouchersPage() {
 
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
-  // Filtrage dynamique en fonction de la recherche
-  const filteredVouchers = VOUCHERS_DATA.filter(v => 
-    v.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    v.user.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    v.plan.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    v.type.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  // Filtrage dynamique en fonction de la recherche et du statut
+  const filteredVouchers = VOUCHERS_DATA.filter(v => {
+    const matchesSearch = v.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      v.user.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      v.plan.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      v.type.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesStatus = statusFilter === 'TOUS' || v.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
 
-  // Filtrage des vouchers non utilisés (pour l'impression)
+  // Filtrage des vouchers non utilisés (pour l'impression) - Basé sur les résultats filtrés
   const unusedVouchers = filteredVouchers.filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE');
 
   // Groupement par forfait pour gérer les sauts de page à l'impression
@@ -156,9 +170,29 @@ export default function VouchersPage() {
             >
               <Printer className="mr-2 h-4 w-4" /> Imprimer ({unusedVouchers.length})
             </Button>
-            <Button variant="outline" className="rounded-2xl h-11 border-slate-100 font-bold hover:bg-sky-50 hover:text-sky-500">
-              <Filter className="mr-2 h-4 w-4" /> Filtres
-            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" className="rounded-2xl h-11 border-slate-100 font-bold hover:bg-sky-50 hover:text-sky-500 transition-all">
+                  <Filter className="mr-2 h-4 w-4" /> 
+                  {statusFilter === 'TOUS' ? 'Filtres' : statusFilter}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="rounded-2xl w-48 p-2 border-slate-100 shadow-xl bg-white/95 backdrop-blur-md">
+                <DropdownMenuLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-3 py-2">Statut du Voucher</DropdownMenuLabel>
+                <DropdownMenuSeparator className="bg-slate-50" />
+                {['TOUS', 'ACTIF', 'EN ATTENTE', 'EXPIRÉ'].map((status) => (
+                  <DropdownMenuItem 
+                    key={status}
+                    onClick={() => setStatusFilter(status)}
+                    className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer flex items-center justify-between"
+                  >
+                    {status}
+                    {statusFilter === status && <Check className="h-4 w-4 text-sky-500" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </motion.div>
 
@@ -167,10 +201,10 @@ export default function VouchersPage() {
           <div className="flex items-center justify-between px-2">
             <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
               <QrCode className="h-5 w-5 text-sky-500" />
-              Vouchers {searchQuery ? 'Filtrés' : 'Émis'}
+              Vouchers {searchQuery || statusFilter !== 'TOUS' ? 'Filtrés' : 'Émis'}
             </h2>
             <Badge variant="secondary" className="bg-sky-50 text-sky-600 border-sky-100 font-black px-3 py-1 rounded-full">
-              {filteredVouchers.length} {searchQuery ? 'RÉSULTATS' : 'TOTAL'}
+              {filteredVouchers.length} {searchQuery || statusFilter !== 'TOUS' ? 'RÉSULTATS' : 'TOTAL'}
             </Badge>
           </div>
 
@@ -234,7 +268,7 @@ export default function VouchersPage() {
             </div>
           ) : (
             <div className="text-center py-20 bg-white rounded-[32px] shadow-sm border border-dashed border-slate-200">
-              <p className="text-slate-400 font-bold tracking-widest uppercase">Aucun voucher ne correspond à votre recherche.</p>
+              <p className="text-slate-400 font-bold tracking-widest uppercase">Aucun voucher ne correspond à vos critères.</p>
             </div>
           )}
         </motion.div>
