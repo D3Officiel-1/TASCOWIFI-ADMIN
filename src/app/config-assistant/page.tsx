@@ -197,17 +197,17 @@ export default function ConfigAssistantPage() {
                       <p className="text-[10px] text-slate-400 font-medium">Nombre maximal de périphériques connectés avec le même code.</p>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Mode de Décompte du Temps</Label>
-                      <Select defaultValue="continuous">
-                        <SelectTrigger className="rounded-xl h-12 border-slate-100 font-bold">
-                          <SelectValue placeholder="Choisir le mode" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          <SelectItem value="continuous" className="font-bold">Temps Continu (Fixe)</SelectItem>
-                          <SelectItem value="usage" className="font-bold">Temps Réel (À l'utilisation)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <p className="text-[10px] text-slate-400 font-medium italic">Définit si le décompte s'arrête lorsque l'utilisateur se déconnecte.</p>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Expiration du Voucher Inutilisé</Label>
+                      <div className="flex items-center gap-2">
+                        <Input 
+                          type="number" 
+                          defaultValue="30" 
+                          min="0"
+                          className="rounded-xl h-12 border-slate-100 font-bold" 
+                        />
+                        <span className="text-xs font-bold text-slate-500">Jours</span>
+                      </div>
+                      <p className="text-[10px] text-slate-400 font-medium italic">Nombre de jours avant qu'un code non activé ne soit invalidé automatiquement.</p>
                     </div>
                   </div>
                 </div>
