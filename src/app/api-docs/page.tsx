@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FileText, 
@@ -31,6 +31,16 @@ export default function ApiDocsPage() {
   const [testCode, setTestCode] = useState('');
   const [testResult, setTestResult] = useState<any>(null);
   const [isTesting, setIsTesting] = useState(false);
+  const [baseUrl, setBaseUrl] = useState('https://tascowifi.app');
+
+  // Détection de l'URL de base pour l'environnement actuel
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setBaseUrl(window.location.origin);
+    }
+  }, []);
+
+  const apiEndpoint = `${baseUrl}/api/vouchers/verify`;
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -81,7 +91,7 @@ export default function ApiDocsPage() {
     <script>
         async function verifyVoucher() {
             const code = document.getElementById('voucherCode').value;
-            const response = await fetch('https://tascowifi.app/api/vouchers/verify', {
+            const response = await fetch('${apiEndpoint}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ code: code })
@@ -124,7 +134,7 @@ export default function ApiDocsPage() {
       <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex gap-3 text-amber-800 text-sm">
         <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
         <p className="font-medium italic">
-          <strong>Note :</strong> Avant de tester l'API, assurez-vous d'avoir généré au moins un voucher dans votre <Link href="/dashboard" className="underline font-black">Tableau de Bord</Link>.
+          <strong>Note importante :</strong> L'API est configurée pour fonctionner sur cet environnement : <code className="bg-amber-100 px-2 rounded">{baseUrl}</code>. Utilisez cette base pour vos appels.
         </p>
       </div>
 
@@ -216,9 +226,9 @@ export default function ApiDocsPage() {
             <div className="flex items-center justify-between p-4 bg-slate-900 rounded-2xl text-white font-mono text-sm overflow-x-auto">
               <span className="flex items-center gap-3">
                 <Badge className="bg-sky-500 hover:bg-sky-500 text-white border-none font-black px-2 py-0.5">POST</Badge>
-                <code className="text-sky-300">https://tascowifi.app/api/vouchers/verify</code>
+                <code className="text-sky-300">{apiEndpoint}</code>
               </span>
-              <Button variant="ghost" size="icon" onClick={() => copyToClipboard('https://tascowifi.app/api/vouchers/verify')} className="text-slate-400 hover:text-white">
+              <Button variant="ghost" size="icon" onClick={() => copyToClipboard(apiEndpoint)} className="text-slate-400 hover:text-white">
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
