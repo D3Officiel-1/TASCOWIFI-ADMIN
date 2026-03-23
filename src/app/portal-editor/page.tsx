@@ -36,7 +36,8 @@ import {
   Download as DownloadIcon,
   Pencil,
   Save,
-  Undo2
+  Undo2,
+  AlertTriangle
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,17 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface PlanDisplay {
   id: string;
@@ -792,17 +804,40 @@ export default function PortalEditorPage() {
                   </div>
                   <div>
                     <CardTitle className="text-xl font-black text-slate-900">Configuration</CardTitle>
-                    <CardDescription className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Personnalisation du portail</CardDescription>
+                    <CardTitle className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Personnalisation du portail</CardTitle>
                   </div>
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="rounded-xl border-slate-100 font-black text-[10px] uppercase tracking-widest hover:bg-sky-50 hover:text-sky-500" 
-                  onClick={resetDesign}
-                >
-                  <RefreshCw className="mr-2 h-3 w-3" /> Réinitialiser
-                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="rounded-xl border-slate-100 font-black text-[10px] uppercase tracking-widest hover:bg-sky-50 hover:text-sky-500"
+                    >
+                      <RefreshCw className="mr-2 h-3 w-3" /> Réinitialiser
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent className="rounded-[32px] border-none shadow-2xl p-8 bg-white">
+                    <AlertDialogHeader className="space-y-4">
+                      <div className="h-16 w-16 bg-amber-50 rounded-2xl flex items-center justify-center mx-auto mb-2">
+                        <AlertTriangle className="h-8 w-8 text-amber-500" />
+                      </div>
+                      <AlertDialogTitle className="text-2xl font-black text-center tracking-tight">Réinitialisation complète ?</AlertDialogTitle>
+                      <AlertDialogDescription className="text-center font-medium text-slate-500">
+                        Cette action est irréversible. Toutes vos personnalisations actuelles seront supprimées et les paramètres par défaut seront restaurés.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="mt-8 flex gap-3">
+                      <AlertDialogCancel className="flex-1 rounded-2xl h-12 font-bold border-slate-100 hover:bg-slate-50">Annuler</AlertDialogCancel>
+                      <AlertDialogAction 
+                        onClick={resetDesign}
+                        className="flex-1 rounded-2xl h-12 font-black bg-destructive hover:bg-destructive/90 text-white shadow-lg shadow-destructive/20"
+                      >
+                        Confirmer
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
             </CardHeader>
             <CardContent className="flex-1 overflow-y-auto p-8 space-y-10 pb-20 custom-scrollbar">
