@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -5,7 +6,7 @@ import { motion } from 'framer-motion';
 import { 
   Map, 
   Plus, 
-  Signal, 
+  UserCheck, 
   Users, 
   Zap, 
   Activity,
@@ -131,7 +132,7 @@ export default function ZonesPage() {
                           </Badge>
                         </div>
                         <CardDescription className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
-                          {zone.description || 'Aucune description'}
+                          Clé API : {zone.apiKey ? `${zone.apiKey.substring(0, 8)}...` : 'Non définie'}
                         </CardDescription>
                       </div>
                     </div>
@@ -146,7 +147,7 @@ export default function ZonesPage() {
                           Configurer la zone
                         </DropdownMenuItem>
                         <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
-                          Voir les bornes
+                          Voir les distributeurs
                         </DropdownMenuItem>
                         <DropdownMenuItem 
                           onClick={() => handleDeleteZone(zone.id)}
@@ -171,10 +172,10 @@ export default function ZonesPage() {
                     
                     <div className="p-4 rounded-2xl bg-slate-50/50 border border-slate-100/50">
                       <div className="flex items-center gap-2 mb-2">
-                        <Signal className="h-3.5 w-3.5 text-sky-500" />
-                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Bornes AP</span>
+                        <UserCheck className="h-3.5 w-3.5 text-sky-500" />
+                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Distributeurs Agréés</span>
                       </div>
-                      <div className="text-2xl font-black text-slate-900">{zone.aps || 1}</div>
+                      <div className="text-2xl font-black text-slate-900">{zone.distributorsCount || 1}</div>
                     </div>
                   </div>
 
@@ -235,8 +236,8 @@ export default function ZonesPage() {
             </div>
             <div className="flex gap-4">
               <div className="text-center px-6 border-r border-white/10">
-                <p className="text-[10px] font-black text-sky-400 uppercase tracking-[0.2em] mb-1">Total Bornes</p>
-                <p className="text-3xl font-black">{zones?.reduce((acc: number, z: any) => acc + (z.aps || 1), 0) || 0}</p>
+                <p className="text-[10px] font-black text-sky-400 uppercase tracking-[0.2em] mb-1">Total Distributeurs</p>
+                <p className="text-3xl font-black">{zones?.reduce((acc: number, z: any) => acc + (z.distributorsCount || 1), 0) || 0}</p>
               </div>
               <div className="text-center px-6">
                 <p className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em] mb-1">Disponibilité</p>

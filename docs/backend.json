@@ -30,7 +30,7 @@
         "apiKey": { "type": "string", "description": "Clé secrète pour l'authentification des équipements." },
         "status": { "type": "string", "enum": ["online", "warning", "offline"] },
         "clients": { "type": "number" },
-        "aps": { "type": "number" },
+        "distributorsCount": { "type": "number", "description": "Nombre de distributeurs de vouchers agréés dans cette zone." },
         "load": { "type": "string" },
         "traffic": { "type": "string" },
         "description": { "type": "string" }

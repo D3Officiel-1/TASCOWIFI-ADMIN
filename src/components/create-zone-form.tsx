@@ -52,7 +52,7 @@ export function CreateZoneForm({ onSuccess }: CreateZoneFormProps) {
       apiKey: apiKey,
       status: 'online', 
       clients: 0,
-      aps: 1,
+      distributorsCount: 1, // Par défaut, 1 distributeur agréé lors de la création
       load: '0%',
       traffic: '0 Mbps',
       createdAt: serverTimestamp(),
