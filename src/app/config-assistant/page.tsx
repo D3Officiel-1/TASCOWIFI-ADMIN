@@ -17,7 +17,8 @@ import {
   Zap,
   Monitor,
   Clock,
-  Trash2
+  Trash2,
+  CalendarDays
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,6 +28,13 @@ import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from '@/components/ui/select';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -149,25 +157,41 @@ export default function ConfigAssistantPage() {
 
                 <Separator className="bg-slate-50" />
 
-                {/* Limites Réseau */}
+                {/* Gestion des Quotas et Validité */}
                 <div className="space-y-6">
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-sky-500" /> Limites Réseau par Défaut
+                    <Database className="h-4 w-4 text-sky-500" /> Quotas et Validité par Défaut
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Vitesse de Téléchargement (Download)</Label>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Quota de données max</Label>
                       <div className="flex gap-2">
-                        <Input type="number" defaultValue="2" className="rounded-xl h-12 border-slate-100 font-bold" />
-                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Mbps</div>
+                        <Input type="number" defaultValue="500" className="rounded-xl h-12 border-slate-100 font-bold" />
+                        <Select defaultValue="MB">
+                          <SelectTrigger className="w-24 h-12 rounded-xl border-slate-100 font-bold">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="rounded-xl">
+                            <SelectItem value="MB">MB</SelectItem>
+                            <SelectItem value="GB">GB</SelectItem>
+                            <SelectItem value="unlimited">∞ Illimité</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Vitesse d'Envoi (Upload)</Label>
-                      <div className="flex gap-2">
-                        <Input type="number" defaultValue="1" className="rounded-xl h-12 border-slate-100 font-bold" />
-                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Mbps</div>
-                      </div>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <CalendarDays className="h-3 w-3" /> Déclenchement du Chrono
+                      </Label>
+                      <Select defaultValue="first-login">
+                        <SelectTrigger className="h-12 rounded-xl border-slate-100 font-bold">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="first-login">Dès la première connexion</SelectItem>
+                          <SelectItem value="generation">Dès la création du ticket</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 </div>
