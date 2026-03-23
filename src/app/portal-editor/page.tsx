@@ -21,7 +21,9 @@ import {
   Plus,
   Trash2,
   CreditCard,
-  Link as LinkIcon
+  Link as LinkIcon,
+  Film,
+  Sparkles
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -31,6 +33,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 interface PlanDisplay {
   id: string;
@@ -55,6 +58,7 @@ export default function PortalEditorPage() {
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
+  const [useMotionBackground, setUseMotionBackground] = useState(false);
   
   const [displayPlans, setDisplayPlans] = useState<PlanDisplay[]>([
     { id: '1', label: '1 Heure', price: '100 FCFA' },
@@ -109,6 +113,24 @@ export default function PortalEditorPage() {
     const paymentsHtml = paymentButtons.map(btn => `
         <a href="${btn.url}" class="btn-payment">${btn.label}</a>`).join('');
 
+    const motionBgHtml = useMotionBackground ? `
+    <div class="motion-bg">
+        <div class="shape s1"></div>
+        <div class="shape s2"></div>
+        <div class="shape s3"></div>
+    </div>` : '';
+
+    const motionBgCss = useMotionBackground ? `
+        .motion-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0f172a; }
+        .shape { position: absolute; border-radius: 50%; opacity: 0.3; filter: blur(60px); }
+        .s1 { width: 40vw; height: 40vw; background: ${primaryColor}; top: -10%; left: -10%; animation: float 10s infinite alternate; }
+        .s2 { width: 30vw; height: 30vw; background: #6366f1; bottom: -5%; right: -5%; animation: float 15s infinite alternate-reverse; }
+        .s3 { width: 20vw; height: 20vw; background: #ec4899; top: 40%; left: 50%; animation: float 12s infinite alternate; }
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(20px, 40px) scale(1.1); }
+        }` : 'body { background: #f8fafc; }';
+
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -120,7 +142,6 @@ export default function PortalEditorPage() {
         body { 
             margin: 0; 
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
-            background: #f8fafc; 
             display: flex; 
             align-items: center; 
             justify-content: center; 
@@ -128,28 +149,31 @@ export default function PortalEditorPage() {
             padding: 20px;
             box-sizing: border-box;
         }
+        ${motionBgCss}
         .card {
-            background: white;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
             padding: 40px;
-            border-radius: 24px;
-            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
             width: 100%;
             max-width: 380px;
             text-align: center;
+            border: 1px solid rgba(255,255,255,0.4);
         }
         .logo { width: 80px; margin-bottom: 20px; }
         h1 { font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
         p { color: #64748b; font-size: 14px; margin-bottom: 25px; }
         .plans-list { margin-bottom: 30px; }
         .plan-box {
-            background: #f1f5f9;
+            background: rgba(241, 245, 249, 0.5);
             padding: 12px 15px;
             border-radius: 16px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border: 1px solid #e2e8f0;
+            border: 1px solid rgba(226, 232, 240, 0.5);
         }
         .plan-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
         .plan-value { font-size: 14px; font-weight: 800; color: var(--primary); }
@@ -188,6 +212,7 @@ export default function PortalEditorPage() {
     </style>
 </head>
 <body>
+    ${motionBgHtml}
     <div class="card">
         <img src="${logoUrl}" alt="Logo" class="logo">
         <h1>${brandName}</h1>
@@ -212,7 +237,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons]);
+  }, [brandName, primaryColor, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, useMotionBackground]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -246,6 +271,7 @@ export default function PortalEditorPage() {
               { id: '2', label: '3 Heures', price: '200 FCFA' }
             ]);
             setPaymentButtons([{ id: 'pay1', label: 'Payer par Mobile Money', url: '#' }]);
+            setUseMotionBackground(false);
           }}>
             <RefreshCw className="mr-2 h-4 w-4" /> Réinitialiser
           </Button>
@@ -295,6 +321,28 @@ export default function PortalEditorPage() {
                       className="rounded-xl border-slate-100 font-mono font-bold"
                     />
                   </div>
+                </div>
+
+                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Film className="h-4 w-4 text-sky-500" />
+                      <span className="text-xs font-black uppercase">Background Animé</span>
+                    </div>
+                    <Button 
+                      variant={useMotionBackground ? "secondary" : "outline"} 
+                      size="sm" 
+                      onClick={() => setUseMotionBackground(!useMotionBackground)}
+                      className="rounded-xl h-8 px-3 text-[10px] font-black"
+                    >
+                      {useMotionBackground ? "Désactiver" : "Activer"}
+                    </Button>
+                  </div>
+                  <Link href="/motion-studio" className="block">
+                    <Button variant="outline" className="w-full rounded-xl h-10 border-sky-200 text-sky-600 bg-sky-50 hover:bg-sky-100 font-bold text-xs">
+                      <Sparkles className="mr-2 h-3 w-3" /> Ouvrir le Studio Motion
+                    </Button>
+                  </Link>
                 </div>
 
                 <div className="space-y-2">
@@ -480,18 +528,34 @@ export default function PortalEditorPage() {
 
             <TabsContent value="design" className="mt-0">
               <div className={cn(
-                "mx-auto transition-all duration-500 border-[12px] border-slate-900 rounded-[48px] overflow-hidden bg-slate-100 shadow-2xl",
-                viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : "w-full aspect-video"
+                "mx-auto transition-all duration-500 border-[12px] border-slate-900 rounded-[48px] overflow-hidden shadow-2xl relative",
+                viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : "w-full aspect-video",
+                !useMotionBackground && "bg-slate-100"
               )}>
-                <div className="w-full h-full bg-[#f8fafc] flex items-center justify-center p-8 overflow-y-auto">
-                  <div className="bg-white p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-slate-100">
+                {useMotionBackground && (
+                  <div className="absolute inset-0 bg-slate-900 overflow-hidden z-0">
+                    <motion.div 
+                      animate={{ y: [0, -20, 0] }}
+                      transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                      className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-sky-500 opacity-20 blur-[80px] rounded-full"
+                    />
+                    <motion.div 
+                      animate={{ scale: [1, 1.1, 1] }}
+                      transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                      className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-indigo-500 opacity-20 blur-[80px] rounded-full"
+                    />
+                  </div>
+                )}
+                
+                <div className="w-full h-full flex items-center justify-center p-8 overflow-y-auto relative z-10">
+                  <div className="bg-white/90 backdrop-blur-xl p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-white/40">
                     <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
                     <h2 className="text-xl font-black text-slate-900 mb-2">{brandName}</h2>
                     <p className="text-slate-400 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
                     
                     <div className="space-y-2 mb-6">
                       {displayPlans.map((plan) => (
-                        <div key={plan.id} className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex justify-between items-center">
+                        <div key={plan.id} className="bg-slate-50/50 p-3 rounded-xl border border-slate-100/50 flex justify-between items-center">
                             <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">{plan.label}</span>
                             <span className="text-xs font-black text-sky-500">{plan.price}</span>
                         </div>

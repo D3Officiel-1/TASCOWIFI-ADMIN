@@ -8,10 +8,10 @@ import {
   Ticket, 
   Map, 
   Settings,
-  Monitor,
   ChevronDown,
   FileText,
-  Palette
+  Palette,
+  Sparkles
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -98,16 +98,22 @@ export function BarreNavOrdinateur() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2 border-slate-100 shadow-xl bg-white">
-            <DropdownMenuLabel className="font-bold text-slate-400 px-3 py-2 text-[10px] uppercase tracking-widest">Outils & Aide</DropdownMenuLabel>
+            <DropdownMenuLabel className="font-bold text-slate-400 px-3 py-2 text-[10px] uppercase tracking-widest">Outils de Création</DropdownMenuLabel>
             <DropdownMenuSeparator className="bg-slate-50" />
             <Link href="/portal-editor">
               <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
-                <Palette className="mr-2 h-4 w-4" /> Éditeur Portail
+                <Palette className="mr-2 h-4 w-4 text-sky-500" /> Éditeur Portail
               </DropdownMenuItem>
             </Link>
+            <Link href="/motion-studio">
+              <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
+                <Sparkles className="mr-2 h-4 w-4 text-sky-500" /> Studio Motion
+              </DropdownMenuItem>
+            </Link>
+            <DropdownMenuSeparator className="bg-slate-50" />
             <Link href="/api-docs">
               <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
-                <FileText className="mr-2 h-4 w-4" /> Documentation API
+                <FileText className="mr-2 h-4 w-4 text-slate-400" /> Documentation API
               </DropdownMenuItem>
             </Link>
             <DropdownMenuSeparator className="bg-slate-50" />

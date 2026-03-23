@@ -7,7 +7,8 @@ import {
   LayoutDashboard, 
   Ticket, 
   Map, 
-  Settings
+  Settings,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Lottie from 'lottie-react';
@@ -47,7 +48,7 @@ const activeTabPulse = {
 const navItems = [
   { label: 'Accueil', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Vouchers', href: '/vouchers', icon: Ticket },
-  { label: 'Zones', href: '/zones', icon: Map },
+  { label: 'Motion', href: '/motion-studio', icon: Sparkles },
   { label: 'Réglages', href: '/config-assistant', icon: Settings },
 ];
 

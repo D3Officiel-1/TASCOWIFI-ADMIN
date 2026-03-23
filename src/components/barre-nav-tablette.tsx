@@ -9,33 +9,21 @@ import {
   Ticket, 
   Map, 
   Settings,
-  ChevronRight
+  ChevronRight,
+  Palette,
+  Sparkles
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const navItems = [
-  {
-    label: 'Tableau de Bord',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'Gestion Vouchers',
-    href: '/vouchers',
-    icon: Ticket,
-  },
-  {
-    label: 'Gestion des Zones',
-    href: '/zones',
-    icon: Map,
-  },
-  {
-    label: 'Configuration',
-    href: '/config-assistant',
-    icon: Settings,
-  },
+  { label: 'Tableau de Bord', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Gestion Vouchers', href: '/vouchers', icon: Ticket },
+  { label: 'Gestion des Zones', href: '/zones', icon: Map },
+  { label: 'Configuration', href: '/config-assistant', icon: Settings },
+  { label: 'Éditeur Portail', href: '/portal-editor', icon: Palette },
+  { label: 'Studio Motion', href: '/motion-studio', icon: Sparkles },
 ];
 
 export function BarreNavTablette() {
@@ -64,7 +52,7 @@ export function BarreNavTablette() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-4 py-6 space-y-2">
+      <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           const Icon = item.icon;
