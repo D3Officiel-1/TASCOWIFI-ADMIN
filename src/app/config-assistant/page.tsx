@@ -19,7 +19,8 @@ import {
   Clock,
   Trash2,
   CalendarDays,
-  MessageSquare
+  MessageSquare,
+  Signal
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -196,11 +197,12 @@ export default function ConfigAssistantPage() {
                       <p className="text-[10px] text-slate-400 font-medium">Nombre maximal de périphériques connectés avec le même code.</p>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Délai d'inactivité (Idle Timeout)</Label>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Seuil de Signal Minimum (RSSI)</Label>
                       <div className="flex gap-2">
-                        <Input type="number" defaultValue="30" className="rounded-xl h-12 border-slate-100 font-bold" />
-                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Min</div>
+                        <Input type="number" defaultValue="-75" max="0" min="-100" className="rounded-xl h-12 border-slate-100 font-bold" />
+                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">dBm</div>
                       </div>
+                      <p className="text-[10px] text-slate-400 font-medium">Déconnecte les clients à faible signal pour préserver la qualité globale.</p>
                     </div>
                   </div>
                 </div>
