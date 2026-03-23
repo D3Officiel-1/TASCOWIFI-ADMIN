@@ -90,7 +90,8 @@ export default function SplashPage() {
     }, intervalTime);
 
     const timer = setTimeout(() => {
-      router.push('/lock');
+      // On redirige vers le dashboard, le layout gérera l'écran de verrouillage
+      router.push('/dashboard');
     }, duration + 500);
 
     return () => {
