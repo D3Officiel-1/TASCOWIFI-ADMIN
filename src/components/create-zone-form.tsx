@@ -2,12 +2,11 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Map, Plus, Zap, Sparkles, ArrowRight, TextQuote } from 'lucide-react';
+import { Map, Zap, Sparkles, ArrowRight } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirestore } from '@/firebase';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -21,7 +20,6 @@ interface CreateZoneFormProps {
 export function CreateZoneForm({ onSuccess }: CreateZoneFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
   const db = useFirestore();
   const { toast } = useToast();
 
@@ -37,7 +35,6 @@ export function CreateZoneForm({ onSuccess }: CreateZoneFormProps) {
     const zoneData = {
       id: zoneId,
       name: name,
-      description: description,
       status: 'online', // Statut initial par défaut
       clients: 0,
       aps: 1,
@@ -94,18 +91,6 @@ export function CreateZoneForm({ onSuccess }: CreateZoneFormProps) {
             onChange={(e) => setName(e.target.value)}
             placeholder="Ex: Riviera Palmeraie, Hall B..." 
             className="h-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm border-[1.5px]"
-          />
-        </div>
-
-        <div className="space-y-3">
-          <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
-            <TextQuote className="h-3 w-3" /> Description
-          </Label>
-          <Textarea 
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Précisez l'emplacement ou l'usage de ce secteur..." 
-            className="min-h-[120px] rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm border-[1.5px] p-5"
           />
         </div>
 
