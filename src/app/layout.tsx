@@ -23,7 +23,7 @@ export default function RootLayout({
         {isSplash ? (
           children
         ) : (
-          <div className="flex flex-col lg:flex-row h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible">
+          <div className="flex flex-col md:flex-row h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible">
             {/* Tablet Sidebar (Visible only on md screens, hidden on lg and mobile) */}
             <div className="hidden md:block lg:hidden print:hidden">
               <BarreNavTablette />
