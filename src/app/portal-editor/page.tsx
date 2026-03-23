@@ -313,6 +313,20 @@ export default function PortalEditorPage() {
     });
   };
 
+  const downloadCode = () => {
+    const element = document.createElement("a");
+    const file = new Blob([captivePortalHtml], {type: 'text/html'});
+    element.href = URL.createObjectURL(file);
+    element.download = "index.html";
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    toast({
+      title: "Téléchargement lancé",
+      description: "Le fichier index.html a été généré avec succès.",
+    });
+  };
+
   const currentBgStyle = useMemo(() => {
     if (bgType === 'solid') return { backgroundColor: primaryColor };
     if (bgType === 'gradient') return { background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` };
@@ -370,7 +384,7 @@ export default function PortalEditorPage() {
           }}>
             <RefreshCw className="mr-2 h-4 w-4" /> Réinitialiser
           </Button>
-          <Button className="rounded-2xl h-12 bg-sky-500 hover:bg-sky-600 text-white font-bold" onClick={copyCode}>
+          <Button className="rounded-2xl h-12 bg-sky-500 hover:bg-sky-600 text-white font-bold" onClick={downloadCode}>
             <Download className="mr-2 h-4 w-4" /> Exporter le Code
           </Button>
         </div>
