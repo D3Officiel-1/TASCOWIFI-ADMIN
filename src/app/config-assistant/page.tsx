@@ -13,7 +13,11 @@ import {
   RefreshCw,
   Lock,
   Cpu,
-  Type
+  Type,
+  Zap,
+  Monitor,
+  Clock,
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,6 +26,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -103,45 +108,121 @@ export default function ConfigAssistantPage() {
                   <Ticket className="h-5 w-5 text-sky-500" />
                   Configuration des Vouchers
                 </CardTitle>
-                <CardDescription>Définissez les règles de génération par défaut.</CardDescription>
+                <CardDescription>Définissez les règles de génération et les limites réseau par défaut.</CardDescription>
               </CardHeader>
               <CardContent className="p-8 space-y-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Préfixe par défaut</Label>
-                    <Input placeholder="Ex: TW-" className="rounded-xl h-12 border-slate-100 font-bold" />
+                {/* Génération de codes */}
+                <div className="space-y-6">
+                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                    <Type className="h-4 w-4 text-sky-500" /> Structure des Codes
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Préfixe par défaut</Label>
+                      <Input placeholder="Ex: TW-" className="rounded-xl h-12 border-slate-100 font-bold" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Longueur du code</Label>
+                      <Input 
+                        type="number" 
+                        defaultValue="6" 
+                        min="4" 
+                        max="12"
+                        placeholder="Nombre de caractères" 
+                        className="rounded-xl h-12 border-slate-100 font-bold" 
+                      />
+                    </div>
                   </div>
+
                   <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Longueur du code</Label>
+                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                      Jeu de caractères autorisés
+                    </Label>
                     <Input 
-                      type="number" 
-                      defaultValue="6" 
-                      min="4" 
-                      max="12"
-                      placeholder="Nombre de caractères" 
+                      defaultValue="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" 
+                      placeholder="Ex: 0123456789ABCDEF" 
                       className="rounded-xl h-12 border-slate-100 font-bold" 
                     />
+                    <p className="text-[10px] text-slate-400 font-medium italic">Saisissez manuellement les caractères à utiliser pour la génération des codes.</p>
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                    <Type className="h-3 w-3" /> Jeu de caractères autorisés
-                  </Label>
-                  <Input 
-                    defaultValue="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" 
-                    placeholder="Ex: 0123456789ABCDEF" 
-                    className="rounded-xl h-12 border-slate-100 font-bold" 
-                  />
-                  <p className="text-[10px] text-slate-400 font-medium italic">Saisissez manuellement les caractères à utiliser pour la génération des codes.</p>
+                <Separator className="bg-slate-50" />
+
+                {/* Limites Réseau */}
+                <div className="space-y-6">
+                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                    <Zap className="h-4 w-4 text-sky-500" /> Limites Réseau par Défaut
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Vitesse de Téléchargement (Download)</Label>
+                      <div className="flex gap-2">
+                        <Input type="number" defaultValue="2" className="rounded-xl h-12 border-slate-100 font-bold" />
+                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Mbps</div>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Vitesse d'Envoi (Upload)</Label>
+                      <div className="flex gap-2">
+                        <Input type="number" defaultValue="1" className="rounded-xl h-12 border-slate-100 font-bold" />
+                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Mbps</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-slate-900">Auto-suppression des expirés</p>
-                    <p className="text-xs text-slate-500 font-medium">Supprime les tickets de la base de données après expiration.</p>
+                <Separator className="bg-slate-50" />
+
+                {/* Contrôle d'Accès */}
+                <div className="space-y-6">
+                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                    <Monitor className="h-4 w-4 text-sky-500" /> Contrôle d'Accès
+                  </h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Appareils simultanés autorisés</Label>
+                      <Input type="number" defaultValue="1" min="1" className="rounded-xl h-12 border-slate-100 font-bold" />
+                      <p className="text-[10px] text-slate-400 font-medium">Nombre maximal de périphériques connectés avec le même code.</p>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Délai d'inactivité (Idle Timeout)</Label>
+                      <div className="flex gap-2">
+                        <Input type="number" defaultValue="30" className="rounded-xl h-12 border-slate-100 font-bold" />
+                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Min</div>
+                      </div>
+                    </div>
                   </div>
-                  <Switch defaultChecked />
+                </div>
+
+                <Separator className="bg-slate-50" />
+
+                {/* Maintenance automatique */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                    <Trash2 className="h-4 w-4 text-sky-500" /> Maintenance et Sécurité
+                  </h3>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="space-y-0.5">
+                        <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                          <Clock className="h-4 w-4 text-slate-400" /> Auto-suppression des expirés
+                        </p>
+                        <p className="text-xs text-slate-500 font-medium">Nettoie les tickets de la base de données 24h après leur expiration.</p>
+                      </div>
+                      <Switch defaultChecked />
+                    </div>
+
+                    <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                      <div className="space-y-0.5">
+                        <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                          <Shield className="h-4 w-4 text-slate-400" /> Isolement des Clients
+                        </p>
+                        <p className="text-xs text-slate-500 font-medium">Empêche les clients de communiquer entre eux sur le même réseau Wi-Fi.</p>
+                      </div>
+                      <Switch defaultChecked />
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
