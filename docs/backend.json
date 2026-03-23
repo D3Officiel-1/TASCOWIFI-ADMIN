@@ -27,6 +27,7 @@
       "properties": {
         "id": { "type": "string" },
         "name": { "type": "string" },
+        "apiKey": { "type": "string", "description": "Clé secrète pour l'authentification des équipements." },
         "status": { "type": "string", "enum": ["online", "warning", "offline"] },
         "clients": { "type": "number" },
         "aps": { "type": "number" },
@@ -34,7 +35,7 @@
         "traffic": { "type": "string" },
         "description": { "type": "string" }
       },
-      "required": ["id", "name", "status"]
+      "required": ["id", "name", "status", "apiKey"]
     },
     "SystemConfig": {
       "title": "Configuration Système",

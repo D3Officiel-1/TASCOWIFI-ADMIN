@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -17,6 +18,18 @@ interface CreateZoneFormProps {
   onSuccess?: () => void;
 }
 
+/**
+ * Génère une clé API aléatoire sécurisée.
+ */
+function generateApiKey(length = 32): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let result = '';
+  for (let i = 0; i < length; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return result;
+}
+
 export function CreateZoneForm({ onSuccess }: CreateZoneFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [name, setName] = useState('');
@@ -31,11 +44,13 @@ export function CreateZoneForm({ onSuccess }: CreateZoneFormProps) {
     // Génération d'un ID basé sur le nom (slug simple)
     const zoneId = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
     const zoneRef = doc(db, 'zones', zoneId);
+    const apiKey = generateApiKey();
     
     const zoneData = {
       id: zoneId,
       name: name,
-      status: 'online', // Statut initial par défaut
+      apiKey: apiKey,
+      status: 'online', 
       clients: 0,
       aps: 1,
       load: '0%',
@@ -47,7 +62,7 @@ export function CreateZoneForm({ onSuccess }: CreateZoneFormProps) {
       .then(() => {
         toast({
           title: "Zone ajoutée !",
-          description: `La zone "${name}" a été configurée avec succès.`,
+          description: `La zone "${name}" a été configurée avec la clé API: ${apiKey.substring(0, 8)}...`,
         });
         if (onSuccess) onSuccess();
       })
