@@ -376,18 +376,7 @@ export default function PortalEditorPage() {
 
   return (
     <div className="max-w-[1600px] mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-4">
-        <div>
-          <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight">
-            Éditeur de <span className="text-sky-500">Portail</span>
-          </h1>
-          <p className="text-slate-500 font-medium mt-1">
-            Personnalisez votre page de connexion pour pfSense, MikroTik ou OpenWRT.
-          </p>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-160px)] px-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-80px)] px-4">
         {/* COLONNE GAUCHE : PROTOTYPE (FIXE SUR LG) */}
         <div className="lg:col-span-7 lg:sticky lg:top-0 lg:h-full flex flex-col gap-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
