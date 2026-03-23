@@ -11,7 +11,7 @@ import {
   Copy, 
   Zap,
   Smartphone,
-  Monitor,
+  Monitor, 
   RefreshCw,
   Image as ImageIcon,
   Type,
@@ -24,6 +24,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
 export default function PortalEditorPage() {
   const { toast } = useToast();
