@@ -18,7 +18,7 @@
         "zoneId": { "type": "string", "description": "ID de la zone associée." },
         "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": ["id", "plan", "user", "status"]
+      "required": ["id", "plan", "status"]
     },
     "Zone": {
       "title": "Zone",

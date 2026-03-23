@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -5,7 +6,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, 
   Zap, 
-  Users, 
   Sparkles,
   ShieldCheck,
   Cpu,
@@ -33,7 +33,6 @@ import { useToast } from '@/hooks/use-toast';
 export function CreateVoucherForm() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState('1h');
-  const [attribution, setAttribution] = useState('');
   const [quantity, setQuantity] = useState(1);
   const db = useFirestore();
   const { toast } = useToast();
@@ -43,8 +42,6 @@ export function CreateVoucherForm() {
   const { data: config } = useDoc(configRef);
 
   const handleGenerate = async () => {
-    if (!attribution) return;
-    
     setIsGenerating(true);
     
     try {
@@ -63,7 +60,7 @@ export function CreateVoucherForm() {
           plan: PLAN_MAPPING[selectedPlan],
           type: TYPE_MAPPING[selectedPlan],
           status: 'ACTIF',
-          user: attribution,
+          user: 'CLIENT', // Valeur par défaut car le champ a été supprimé
           createdAt: new Date().toISOString(),
           timestamp: serverTimestamp(),
         };
@@ -121,7 +118,7 @@ export function CreateVoucherForm() {
       </CardHeader>
 
       <CardContent className="p-10 pt-4 space-y-8 relative z-10">
-        <div className="grid grid-cols-1 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-3">
             <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
               <Cpu className="h-3 w-3" /> Type de Forfait
@@ -137,25 +134,6 @@ export function CreateVoucherForm() {
                 <SelectItem value="7d" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">7 Jours <span className="text-[10px] text-sky-400 ml-2">EXECUTIVE</span></SelectItem>
               </SelectContent>
             </Select>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="md:col-span-2 space-y-3">
-            <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
-              <Users className="h-3 w-3" /> Attribution (Nom Utilisateur)
-            </Label>
-            <div className="relative group/input">
-              <div className="absolute left-5 top-1/2 -translate-y-1/2 p-2 bg-sky-50 rounded-xl group-focus-within/input:bg-sky-100 transition-colors">
-                <Users className="h-4 w-4 text-sky-500" />
-              </div>
-              <Input 
-                value={attribution}
-                onChange={(e) => setAttribution(e.target.value)}
-                placeholder="Nom du client ou numéro de chambre..." 
-                className="h-16 pl-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]"
-              />
-            </div>
           </div>
 
           <div className="space-y-3">
@@ -177,7 +155,7 @@ export function CreateVoucherForm() {
         <div className="pt-6">
           <Button 
             onClick={handleGenerate}
-            disabled={isGenerating || !attribution}
+            disabled={isGenerating}
             className="w-full h-20 rounded-[32px] text-xl font-black shadow-[0_20px_50px_rgba(14,165,233,0.4)] bg-sky-500/90 backdrop-blur-xl hover:bg-sky-600 border border-white/40 transition-all active:scale-[0.97] group relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <AnimatePresence mode="wait">
