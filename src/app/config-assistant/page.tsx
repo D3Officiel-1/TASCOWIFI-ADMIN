@@ -175,11 +175,17 @@ export default function ConfigAssistantPage() {
                       <Switch defaultChecked />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Durée de mémorisation</Label>
-                      <div className="flex gap-2">
-                        <Input type="number" defaultValue="30" className="rounded-xl h-12 border-slate-100 font-bold" />
-                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Jours</div>
-                      </div>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Priorité de Bande Passante</Label>
+                      <Select defaultValue="medium">
+                        <SelectTrigger className="rounded-xl h-12 border-slate-100 font-bold">
+                          <SelectValue placeholder="Sélectionner" />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-2xl bg-white border-slate-100">
+                          <SelectItem value="low" className="font-bold">Basse (Économique)</SelectItem>
+                          <SelectItem value="medium" className="font-bold">Moyenne (Standard)</SelectItem>
+                          <SelectItem value="high" className="font-bold text-sky-500">Haute (Premium)</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="space-y-2">
                       <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Limite de changement d'appareil</Label>
