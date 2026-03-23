@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound, Cpu, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -22,7 +22,18 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
 
   const db = useFirestore();
   const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
-  const { data: config } = useDoc(configRef);
+  const { data: config, loading } = useDoc(configRef);
+
+  // Auto-unlock logic if password is empty
+  useEffect(() => {
+    if (!loading) {
+      const storedPassword = config?.adminPassword;
+      // If password is explicitly empty string, null, or document doesn't exist
+      if (storedPassword === "" || storedPassword === undefined || storedPassword === null) {
+        onUnlock();
+      }
+    }
+  }, [config, loading, onUnlock]);
 
   const handleUnlock = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -31,8 +42,8 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
     setIsLoading(true);
     setError(false);
     
-    // Récupération du mot de passe depuis Firestore ou valeur par défaut
-    const correctPassword = config?.adminPassword || 'admin123';
+    // Fallback to admin123 only if password is not set in DB at all (first run safety)
+    const correctPassword = config?.adminPassword !== undefined ? config.adminPassword : 'admin123';
 
     setTimeout(() => {
       if (passwordInput === correctPassword) {
@@ -54,6 +65,11 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
       }
     }, 1500);
   };
+
+  // Don't show anything while loading or if we're about to auto-unlock
+  if (loading || (config && !config.adminPassword && config.adminPassword !== undefined)) {
+    return null;
+  }
 
   return (
     <div className="fixed inset-0 z-[1000] bg-white flex flex-col items-center justify-center overflow-hidden">

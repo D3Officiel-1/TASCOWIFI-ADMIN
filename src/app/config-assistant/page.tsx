@@ -56,8 +56,9 @@ export default function ConfigAssistantPage() {
   const handleSave = () => {
     setIsSaving(true);
     
+    // Modification: If the input is empty, we save an empty string to disable the lock
     const updateData = {
-      ...(adminPassword ? { adminPassword } : {}),
+      adminPassword: adminPassword,
       lastUpdated: serverTimestamp(),
     };
 
@@ -136,12 +137,12 @@ export default function ConfigAssistantPage() {
                   <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Nouveau Mot de passe Admin</Label>
                   <Input 
                     type="password"
-                    placeholder="Laisser vide pour ne pas changer" 
+                    placeholder="Laisser vide pour désactiver le verrouillage" 
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     className="rounded-xl h-12 border-slate-100 font-bold" 
                   />
-                  <p className="text-[10px] text-slate-400 font-medium italic">Utilisé pour l'accès à cet écran d'administration.</p>
+                  <p className="text-[10px] text-slate-400 font-medium italic">Un mot de passe vide désactive l'écran de verrouillage au démarrage.</p>
                 </div>
               </div>
             </div>
