@@ -74,7 +74,7 @@ type CardDesign = 'glass' | 'minimalist' | 'dark' | 'cyberpunk';
 type ViewMode = 'desktop' | 'tablet' | 'mobile';
 
 /**
- * Simple syntax highlighter for HTML
+ * Simple syntax highlighter for HTML with Sky Blue theme
  */
 const HighlightedCode = ({ code }: { code: string }) => {
   const highlighted = useMemo(() => {
@@ -82,16 +82,16 @@ const HighlightedCode = ({ code }: { code: string }) => {
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/(&lt;!--.*?--&gt;)/gs, '<span class="text-emerald-500">$1</span>') // Comments
-      .replace(/(&lt;\/?[a-z1-6]+)/gi, '<span class="text-sky-400">$1</span>') // Tags
-      .replace(/([a-z-]+)=/gi, '<span class="text-sky-200">$1</span>=') // Attributes
-      .replace(/"(.*?)"/g, '<span class="text-amber-200">"$1"</span>') // Strings
-      .replace(/(&gt;)/g, '<span class="text-sky-400">$1</span>'); // Closing tags
+      .replace(/(&lt;!--.*?--&gt;)/gs, '<span class="text-emerald-400/80">$1</span>') // Comments
+      .replace(/(&lt;\/?[a-z1-6]+)/gi, '<span class="text-sky-300">$1</span>') // Tags
+      .replace(/([a-z-]+)=/gi, '<span class="text-sky-500 font-bold">$1</span>=') // Attributes
+      .replace(/"(.*?)"/g, '<span class="text-cyan-200">"$1"</span>') // Strings
+      .replace(/(&gt;)/g, '<span class="text-sky-300">$1</span>'); // Closing tags
   }, [code]);
 
   return (
     <pre 
-      className="flex-1 p-8 text-xs font-mono overflow-y-auto leading-relaxed scrollbar-thin scrollbar-thumb-slate-800"
+      className="flex-1 p-8 text-xs font-mono overflow-y-auto leading-relaxed scrollbar-thin scrollbar-thumb-sky-800 text-sky-100/90"
       dangerouslySetInnerHTML={{ __html: highlighted }}
     />
   );
@@ -698,26 +698,26 @@ export default function PortalEditorPage() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="code" className="mt-0 h-[700px] relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-900 w-full max-h-full">
+              <TabsContent value="code" className="mt-0 h-[700px] relative overflow-hidden rounded-[48px] border-[12px] border-sky-950 shadow-2xl bg-sky-950 w-full max-h-full">
                 <Card className="border-none shadow-none rounded-none bg-transparent h-full flex flex-col overflow-hidden">
-                  <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/50 backdrop-blur-md shrink-0">
+                  <div className="p-4 border-b border-sky-900/50 flex items-center justify-between bg-sky-950/50 backdrop-blur-md shrink-0">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 bg-slate-800 rounded-lg">
-                        <Layout className="h-4 w-4 text-sky-500" />
+                      <div className="p-2 bg-sky-900/30 rounded-lg">
+                        <Layout className="h-4 w-4 text-sky-400" />
                       </div>
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">index.html (pfsense-ready)</span>
+                      <span className="text-[10px] font-black text-sky-300 uppercase tracking-widest">index.html (pfsense-ready)</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Button 
                         variant="ghost" 
                         size="sm" 
-                        className={cn("rounded-xl transition-all", isEditingManually ? "text-emerald-400 bg-emerald-400/10" : "text-slate-400 hover:text-white")} 
+                        className={cn("rounded-xl transition-all", isEditingManually ? "text-emerald-400 bg-emerald-400/10" : "text-sky-400 hover:text-white")} 
                         onClick={toggleManualEdit}
                       >
                         {isEditingManually ? <Save className="h-4 w-4 mr-2" /> : <Pencil className="h-4 w-4 mr-2" />}
                         {isEditingManually ? "Sauvegarder" : "Modifier"}
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white rounded-xl" onClick={copyCode}>
+                      <Button variant="ghost" size="sm" className="text-sky-400 hover:text-white rounded-xl" onClick={copyCode}>
                         <Copy className="h-4 w-4 mr-2" /> Copier
                       </Button>
                       <Button variant="ghost" size="sm" className="text-sky-400 hover:text-sky-300 rounded-xl" onClick={downloadCode}>
@@ -730,7 +730,7 @@ export default function PortalEditorPage() {
                     <Textarea 
                       value={manualCode}
                       onChange={(e) => setManualCode(e.target.value)}
-                      className="flex-1 p-8 text-xs font-mono bg-slate-950 border-none text-emerald-400/90 focus-visible:ring-0 resize-none rounded-none scrollbar-thin scrollbar-thumb-slate-800 h-full"
+                      className="flex-1 p-8 text-xs font-mono bg-sky-950 border-none text-sky-100/90 focus-visible:ring-0 resize-none rounded-none scrollbar-thin scrollbar-thumb-sky-800 h-full"
                     />
                   ) : (
                     <HighlightedCode code={currentHtml} />
