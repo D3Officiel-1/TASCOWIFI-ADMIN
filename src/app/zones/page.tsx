@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { collection, deleteDoc, doc } from 'firebase/firestore';
-import { useFirestore, useCollection } from '@/firebase';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { CreateZoneForm } from '@/components/create-zone-form';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -56,7 +56,9 @@ const itemVariants = {
 export default function ZonesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const db = useFirestore();
-  const { data: zones, loading } = useCollection(collection(db, 'zones'));
+  
+  const zonesQuery = useMemoFirebase(() => collection(db, 'zones'), [db]);
+  const { data: zones, loading } = useCollection(zonesQuery);
 
   const handleDeleteZone = (zoneId: string) => {
     const zoneRef = doc(db, 'zones', zoneId);

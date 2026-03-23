@@ -25,7 +25,7 @@ import {
   SelectValue 
 } from '@/components/ui/select';
 import { collection, doc, setDoc, serverTimestamp } from 'firebase/firestore';
-import { useFirestore, useDoc, useCollection } from '@/firebase';
+import { useFirestore, useDoc, useCollection, useMemoFirebase } from '@/firebase';
 import { generateVoucherCode, PLAN_MAPPING, TYPE_MAPPING } from '@/lib/voucher-utils';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
@@ -41,7 +41,8 @@ export function CreateVoucherForm() {
   const { toast } = useToast();
 
   // Récupération dynamique des zones depuis Firestore
-  const { data: zones, loading: loadingZones } = useCollection(collection(db, 'zones'));
+  const zonesQuery = useMemoFirebase(() => collection(db, 'zones'), [db]);
+  const { data: zones, loading: loadingZones } = useCollection(zonesQuery);
 
   // Récupération de la configuration pour la structure des codes
   const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
