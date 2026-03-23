@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from 'next/navigation';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { 
@@ -10,8 +10,7 @@ import {
   Map, 
   Settings,
   ChevronRight,
-  Palette,
-  Sparkles
+  Palette
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
@@ -23,7 +22,6 @@ const navItems = [
   { label: 'Gestion des Zones', href: '/zones', icon: Map },
   { label: 'Configuration', href: '/config-assistant', icon: Settings },
   { label: 'Éditeur Portail', href: '/portal-editor', icon: Palette },
-  { label: 'Studio Motion', href: '/motion-studio', icon: Sparkles },
 ];
 
 export function BarreNavTablette() {

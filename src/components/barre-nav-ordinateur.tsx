@@ -10,8 +10,7 @@ import {
   Settings,
   ChevronDown,
   FileText,
-  Palette,
-  Sparkles
+  Palette
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { 
@@ -103,11 +102,6 @@ export function BarreNavOrdinateur() {
             <Link href="/portal-editor">
               <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
                 <Palette className="mr-2 h-4 w-4 text-sky-500" /> Éditeur Portail
-              </DropdownMenuItem>
-            </Link>
-            <Link href="/motion-studio">
-              <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
-                <Sparkles className="mr-2 h-4 w-4 text-sky-500" /> Studio Motion
               </DropdownMenuItem>
             </Link>
             <DropdownMenuSeparator className="bg-slate-50" />

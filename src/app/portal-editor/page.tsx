@@ -22,8 +22,8 @@ import {
   Trash2,
   CreditCard,
   Link as LinkIcon,
-  Film,
-  Sparkles
+  Sparkles,
+  Paintbrush
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,7 +33,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface PlanDisplay {
   id: string;
@@ -47,6 +47,8 @@ interface PaymentButton {
   url: string;
 }
 
+type BgType = 'solid' | 'gradient' | 'animated';
+
 export default function PortalEditorPage() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('design');
@@ -55,10 +57,11 @@ export default function PortalEditorPage() {
   // État de personnalisation
   const [brandName, setBrandName] = useState('TASCOWIFI');
   const [primaryColor, setPrimaryColor] = useState('#0ea5e9');
+  const [secondaryColor, setSecondaryColor] = useState('#6366f1');
+  const [bgType, setBgType] = useState<BgType>('solid');
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
-  const [useMotionBackground, setUseMotionBackground] = useState(false);
   
   const [displayPlans, setDisplayPlans] = useState<PlanDisplay[]>([
     { id: '1', label: '1 Heure', price: '100 FCFA' },
@@ -113,23 +116,25 @@ export default function PortalEditorPage() {
     const paymentsHtml = paymentButtons.map(btn => `
         <a href="${btn.url}" class="btn-payment">${btn.label}</a>`).join('');
 
-    const motionBgHtml = useMotionBackground ? `
-    <div class="motion-bg">
-        <div class="shape s1"></div>
-        <div class="shape s2"></div>
-        <div class="shape s3"></div>
-    </div>` : '';
+    let backgroundStyle = '';
+    if (bgType === 'solid') {
+      backgroundStyle = `background-color: ${primaryColor};`;
+    } else if (bgType === 'gradient') {
+      backgroundStyle = `background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor});`;
+    } else if (bgType === 'animated') {
+      backgroundStyle = `
+            background: linear-gradient(-45deg, ${primaryColor}, ${secondaryColor}, ${primaryColor}, ${secondaryColor});
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        `;
+    }
 
-    const motionBgCss = useMotionBackground ? `
-        .motion-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0f172a; }
-        .shape { position: absolute; border-radius: 50%; opacity: 0.3; filter: blur(60px); }
-        .s1 { width: 40vw; height: 40vw; background: ${primaryColor}; top: -10%; left: -10%; animation: float 10s infinite alternate; }
-        .s2 { width: 30vw; height: 30vw; background: #6366f1; bottom: -5%; right: -5%; animation: float 15s infinite alternate-reverse; }
-        .s3 { width: 20vw; height: 20vw; background: #ec4899; top: 40%; left: 50%; animation: float 12s infinite alternate; }
-        @keyframes float {
-            0% { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(20px, 40px) scale(1.1); }
-        }` : 'body { background: #f8fafc; }';
+    const animationCss = bgType === 'animated' ? `
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }` : '';
 
     return `<!DOCTYPE html>
 <html lang="fr">
@@ -148,14 +153,15 @@ export default function PortalEditorPage() {
             min-height: 100vh;
             padding: 20px;
             box-sizing: border-box;
+            ${backgroundStyle}
         }
-        ${motionBgCss}
+        ${animationCss}
         .card {
-            background: rgba(255, 255, 255, 0.9);
+            background: rgba(255, 255, 255, 0.95);
             backdrop-filter: blur(10px);
             padding: 40px;
             border-radius: 32px;
-            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.15);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
             width: 100%;
             max-width: 380px;
             text-align: center;
@@ -166,14 +172,14 @@ export default function PortalEditorPage() {
         p { color: #64748b; font-size: 14px; margin-bottom: 25px; }
         .plans-list { margin-bottom: 30px; }
         .plan-box {
-            background: rgba(241, 245, 249, 0.5);
+            background: rgba(241, 245, 249, 0.8);
             padding: 12px 15px;
             border-radius: 16px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border: 1px solid rgba(226, 232, 240, 0.5);
+            border: 1px solid rgba(226, 232, 240, 0.8);
         }
         .plan-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
         .plan-value { font-size: 14px; font-weight: 800; color: var(--primary); }
@@ -181,7 +187,7 @@ export default function PortalEditorPage() {
             background: var(--primary);
             color: white;
             border: none;
-            padding: 14px 24px;
+            padding: 16px 24px;
             border-radius: 12px;
             font-weight: 700;
             width: 100%;
@@ -212,7 +218,6 @@ export default function PortalEditorPage() {
     </style>
 </head>
 <body>
-    ${motionBgHtml}
     <div class="card">
         <img src="${logoUrl}" alt="Logo" class="logo">
         <h1>${brandName}</h1>
@@ -237,7 +242,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, useMotionBackground]);
+  }, [brandName, primaryColor, secondaryColor, bgType, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -246,6 +251,16 @@ export default function PortalEditorPage() {
       description: "Le code HTML a été copié dans le presse-papier.",
     });
   };
+
+  const currentBgStyle = useMemo(() => {
+    if (bgType === 'solid') return { backgroundColor: primaryColor };
+    if (bgType === 'gradient') return { background: `linear-gradient(135deg, ${primaryColor}, ${secondaryColor})` };
+    if (bgType === 'animated') return {
+      background: `linear-gradient(-45deg, ${primaryColor}, ${secondaryColor}, ${primaryColor}, ${secondaryColor})`,
+      backgroundSize: '400% 400%',
+    };
+    return {};
+  }, [bgType, primaryColor, secondaryColor]);
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">
@@ -263,6 +278,8 @@ export default function PortalEditorPage() {
           <Button variant="outline" className="rounded-2xl h-12 border-slate-100 font-bold" onClick={() => {
             setBrandName('TASCOWIFI');
             setPrimaryColor('#0ea5e9');
+            setSecondaryColor('#6366f1');
+            setBgType('solid');
             setWelcomeMessage('Accès Internet Gratuit');
             setButtonText('Se Connecter');
             setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
@@ -271,7 +288,6 @@ export default function PortalEditorPage() {
               { id: '2', label: '3 Heures', price: '200 FCFA' }
             ]);
             setPaymentButtons([{ id: 'pay1', label: 'Payer par Mobile Money', url: '#' }]);
-            setUseMotionBackground(false);
           }}>
             <RefreshCw className="mr-2 h-4 w-4" /> Réinitialiser
           </Button>
@@ -289,85 +305,95 @@ export default function PortalEditorPage() {
                 <Palette className="h-6 w-6 text-sky-500" />
                 Configuration
               </CardTitle>
-              <CardDescription>Ajustez le style et les options de paiement.</CardDescription>
+              <CardDescription>Ajustez le style, le fond et les options.</CardDescription>
             </CardHeader>
             <CardContent className="p-8 space-y-8">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <Layout className="h-3 w-3" /> Nom de l'Entreprise
-                  </Label>
-                  <Input 
-                    value={brandName}
-                    onChange={(e) => setBrandName(e.target.value)}
-                    className="rounded-xl border-slate-100 font-bold"
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <Palette className="h-3 w-3" /> Couleur Principale
-                  </Label>
-                  <div className="flex gap-2">
-                    <Input 
-                      type="color"
-                      value={primaryColor}
-                      onChange={(e) => setPrimaryColor(e.target.value)}
-                      className="w-12 h-10 p-1 rounded-lg border-none cursor-pointer"
-                    />
-                    <Input 
-                      value={primaryColor}
-                      onChange={(e) => setPrimaryColor(e.target.value)}
-                      className="rounded-xl border-slate-100 font-mono font-bold"
-                    />
+              <div className="space-y-6">
+                <div className="space-y-4">
+                  <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                    <Paintbrush className="h-4 w-4 text-sky-500" /> Apparence & Fond
+                  </h3>
+                  
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Type d'arrière-plan</Label>
+                    <Select value={bgType} onValueChange={(val: BgType) => setBgType(val)}>
+                      <SelectTrigger className="rounded-xl border-slate-100 font-bold">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent className="rounded-xl">
+                        <SelectItem value="solid">Couleur Unie</SelectItem>
+                        <SelectItem value="gradient">Dégradé Linéaire</SelectItem>
+                        <SelectItem value="animated">Dégradé Animé</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
-                </div>
 
-                <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Film className="h-4 w-4 text-sky-500" />
-                      <span className="text-xs font-black uppercase">Background Animé</span>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 1</Label>
+                      <div className="flex gap-2">
+                        <Input 
+                          type="color"
+                          value={primaryColor}
+                          onChange={(e) => setPrimaryColor(e.target.value)}
+                          className="w-full h-10 p-1 rounded-lg border-none cursor-pointer"
+                        />
+                      </div>
                     </div>
-                    <Button 
-                      variant={useMotionBackground ? "secondary" : "outline"} 
-                      size="sm" 
-                      onClick={() => setUseMotionBackground(!useMotionBackground)}
-                      className="rounded-xl h-8 px-3 text-[10px] font-black"
-                    >
-                      {useMotionBackground ? "Désactiver" : "Activer"}
-                    </Button>
+                    {(bgType === 'gradient' || bgType === 'animated') && (
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 2</Label>
+                        <div className="flex gap-2">
+                          <Input 
+                            type="color"
+                            value={secondaryColor}
+                            onChange={(e) => setSecondaryColor(e.target.value)}
+                            className="w-full h-10 p-1 rounded-lg border-none cursor-pointer"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <Link href="/motion-studio" className="block">
-                    <Button variant="outline" className="w-full rounded-xl h-10 border-sky-200 text-sky-600 bg-sky-50 hover:bg-sky-100 font-bold text-xs">
-                      <Sparkles className="mr-2 h-3 w-3" /> Ouvrir le Studio Motion
-                    </Button>
-                  </Link>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <ImageIcon className="h-3 w-3" /> URL du Logo
-                  </Label>
-                  <Input 
-                    value={logoUrl}
-                    onChange={(e) => setLogoUrl(e.target.value)}
-                    className="rounded-xl border-slate-100 font-bold"
-                  />
                 </div>
 
                 <Separator className="bg-slate-50" />
 
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <Type className="h-3 w-3" /> Message de Bienvenue
-                  </Label>
-                  <Input 
-                    value={welcomeMessage}
-                    onChange={(e) => setWelcomeMessage(e.target.value)}
-                    className="rounded-xl border-slate-100 font-bold"
-                  />
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                      <Layout className="h-3 w-3" /> Nom de l'Entreprise
+                    </Label>
+                    <Input 
+                      value={brandName}
+                      onChange={(e) => setBrandName(e.target.value)}
+                      className="rounded-xl border-slate-100 font-bold"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                      <ImageIcon className="h-3 w-3" /> URL du Logo
+                    </Label>
+                    <Input 
+                      value={logoUrl}
+                      onChange={(e) => setLogoUrl(e.target.value)}
+                      className="rounded-xl border-slate-100 font-bold"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                      <Type className="h-3 w-3" /> Message de Bienvenue
+                    </Label>
+                    <Input 
+                      value={welcomeMessage}
+                      onChange={(e) => setWelcomeMessage(e.target.value)}
+                      className="rounded-xl border-slate-100 font-bold"
+                    />
+                  </div>
                 </div>
+
+                <Separator className="bg-slate-50" />
 
                 <div className="space-y-4">
                   <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
@@ -446,7 +472,7 @@ export default function PortalEditorPage() {
                         </div>
                         <div className="grid grid-cols-1 gap-2">
                           <div className="space-y-1">
-                            <Label className="text-[9px] font-black uppercase text-slate-400">Libellé du bouton</Label>
+                            <Label className="text-[9px] font-black uppercase text-slate-400">Libellé</Label>
                             <Input 
                               value={btn.label}
                               onChange={(e) => updatePaymentButton(btn.id, 'label', e.target.value)}
@@ -455,13 +481,12 @@ export default function PortalEditorPage() {
                           </div>
                           <div className="space-y-1">
                             <Label className="text-[9px] font-black uppercase text-slate-400 flex items-center gap-1">
-                              <LinkIcon className="h-2 w-2" /> URL de Redirection
+                              <LinkIcon className="h-2 w-2" /> URL
                             </Label>
                             <Input 
                               value={btn.url}
                               onChange={(e) => updatePaymentButton(btn.id, 'url', e.target.value)}
                               className="h-9 rounded-lg border-white bg-white font-bold text-xs"
-                              placeholder="https://pay.orange.com/..."
                             />
                           </div>
                         </div>
@@ -475,17 +500,6 @@ export default function PortalEditorPage() {
                   >
                     <Plus className="mr-2 h-4 w-4" /> Ajouter un bouton de paiement
                   </Button>
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                    <Zap className="h-3 w-3" /> Texte du Bouton Principal
-                  </Label>
-                  <Input 
-                    value={buttonText}
-                    onChange={(e) => setButtonText(e.target.value)}
-                    className="rounded-xl border-slate-100 font-bold"
-                  />
                 </div>
               </div>
             </CardContent>
@@ -529,35 +543,28 @@ export default function PortalEditorPage() {
             <TabsContent value="design" className="mt-0">
               <div className={cn(
                 "mx-auto transition-all duration-500 border-[12px] border-slate-900 rounded-[48px] overflow-hidden shadow-2xl relative",
-                viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : "w-full aspect-video",
-                !useMotionBackground && "bg-slate-100"
+                viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : "w-full aspect-video"
               )}>
-                {useMotionBackground && (
-                  <div className="absolute inset-0 bg-slate-900 overflow-hidden z-0">
-                    <motion.div 
-                      animate={{ y: [0, -20, 0] }}
-                      transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                      className="absolute -top-[10%] -left-[10%] w-[50%] h-[50%] bg-sky-500 opacity-20 blur-[80px] rounded-full"
-                    />
-                    <motion.div 
-                      animate={{ scale: [1, 1.1, 1] }}
-                      transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-                      className="absolute -bottom-[10%] -right-[10%] w-[40%] h-[40%] bg-indigo-500 opacity-20 blur-[80px] rounded-full"
-                    />
-                  </div>
-                )}
+                <motion.div 
+                  className="absolute inset-0 z-0"
+                  animate={bgType === 'animated' ? {
+                    backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+                  } : {}}
+                  transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
+                  style={currentBgStyle}
+                />
                 
                 <div className="w-full h-full flex items-center justify-center p-8 overflow-y-auto relative z-10">
-                  <div className="bg-white/90 backdrop-blur-xl p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-white/40">
+                  <div className="bg-white/95 backdrop-blur-xl p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-white/40">
                     <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
                     <h2 className="text-xl font-black text-slate-900 mb-2">{brandName}</h2>
                     <p className="text-slate-400 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
                     
                     <div className="space-y-2 mb-6">
                       {displayPlans.map((plan) => (
-                        <div key={plan.id} className="bg-slate-50/50 p-3 rounded-xl border border-slate-100/50 flex justify-between items-center">
+                        <div key={plan.id} className="bg-slate-50/80 p-3 rounded-xl border border-slate-100/80 flex justify-between items-center">
                             <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">{plan.label}</span>
-                            <span className="text-xs font-black text-sky-500">{plan.price}</span>
+                            <span className="text-xs font-black text-sky-500" style={{ color: primaryColor }}>{plan.price}</span>
                         </div>
                       ))}
                     </div>

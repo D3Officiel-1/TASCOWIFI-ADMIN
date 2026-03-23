@@ -6,9 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, 
   Ticket, 
-  Map, 
-  Settings,
-  Sparkles
+  Palette, 
+  Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Lottie from 'lottie-react';
@@ -48,7 +47,7 @@ const activeTabPulse = {
 const navItems = [
   { label: 'Accueil', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Vouchers', href: '/vouchers', icon: Ticket },
-  { label: 'Motion', href: '/motion-studio', icon: Sparkles },
+  { label: 'Portail', href: '/portal-editor', icon: Palette },
   { label: 'Réglages', href: '/config-assistant', icon: Settings },
 ];
 
