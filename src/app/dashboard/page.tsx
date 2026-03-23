@@ -103,11 +103,19 @@ export default function DashboardPage() {
     }
   }, []);
 
+  // Requête pour les vouchers récents (limité à 5 pour le tableau)
   const recentVouchersQuery = useMemoFirebase(() => {
     return query(collection(db, 'vouchers'), orderBy('timestamp', 'desc'), limit(5));
   }, [db]);
 
   const { data: recentVouchers, loading: loadingVouchers } = useCollection(recentVouchersQuery);
+
+  // Requête pour le total des vouchers (sans limite pour le compteur)
+  const allVouchersQuery = useMemoFirebase(() => {
+    return collection(db, 'vouchers');
+  }, [db]);
+
+  const { data: allVouchers } = useCollection(allVouchersQuery);
 
   const stats = [
     {
@@ -120,7 +128,7 @@ export default function DashboardPage() {
     },
     {
       title: 'Vouchers',
-      value: recentVouchers?.length.toString() || '0',
+      value: allVouchers?.length.toString() || '0',
       change: 'Réel',
       icon: Ticket,
       color: 'bg-primary',
