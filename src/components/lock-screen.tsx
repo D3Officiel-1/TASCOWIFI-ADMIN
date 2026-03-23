@@ -84,7 +84,7 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
           scale: isUnlocked ? 1.1 : 1
         }}
         transition={{ duration: 0.8, ease: "easeOut" }}
-        className="relative z-10 w-full max-w-md px-6 flex flex-col items-center"
+        className="relative z-10 w-full max-md:max-w-md px-6 flex flex-col items-center"
       >
         {/* Badge de Sécurité Flottant */}
         <motion.div 
@@ -282,12 +282,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
               />
             </Button>
           </form>
-
-          {/* Bottom Security Note */}
-          <div className="mt-8 flex items-center gap-2 opacity-30 group-hover:opacity-60 transition-opacity">
-            <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
-            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Protocol de Chiffrement AES-256 Actif</span>
-          </div>
         </div>
       </motion.div>
 
