@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Ticket, 
@@ -11,7 +11,8 @@ import {
   Zap,
   Monitor,
   Clock,
-  Trash2
+  Trash2,
+  Lock
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
+import { useFirestore, useDoc } from '@/firebase';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from '@/hooks/use-toast';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -39,10 +45,41 @@ const itemVariants = {
 
 export default function ConfigAssistantPage() {
   const [isSaving, setIsSaving] = useState(false);
+  const db = useFirestore();
+  const { toast } = useToast();
+  
+  const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
+  const { data: config } = useDoc(configRef);
+  
+  const [adminPassword, setAdminPassword] = useState('');
 
   const handleSave = () => {
     setIsSaving(true);
-    setTimeout(() => setIsSaving(false), 2000);
+    
+    const updateData = {
+      ...(adminPassword ? { adminPassword } : {}),
+      lastUpdated: serverTimestamp(),
+    };
+
+    setDoc(configRef, updateData, { merge: true })
+      .then(() => {
+        toast({
+          title: "Configuration enregistrée",
+          description: "Les paramètres système ont été mis à jour avec succès.",
+        });
+        setAdminPassword('');
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: configRef.path,
+          operation: 'update',
+          requestResourceData: updateData,
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsSaving(false);
+      });
   };
 
   return (
@@ -83,11 +120,34 @@ export default function ConfigAssistantPage() {
           <CardHeader className="p-8 border-b border-slate-50">
             <CardTitle className="text-xl font-black flex items-center gap-2">
               <Ticket className="h-5 w-5 text-sky-500" />
-              Paramètres Globaux des Vouchers
+              Paramètres Globaux
             </CardTitle>
             <CardDescription>Définissez les règles de génération et les limites réseau par défaut.</CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-8">
+            
+            {/* Sécurité Console */}
+            <div className="space-y-6">
+              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                <Lock className="h-4 w-4 text-sky-500" /> Sécurité Console
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Nouveau Mot de passe Admin</Label>
+                  <Input 
+                    type="password"
+                    placeholder="Laisser vide pour ne pas changer" 
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    className="rounded-xl h-12 border-slate-100 font-bold" 
+                  />
+                  <p className="text-[10px] text-slate-400 font-medium italic">Utilisé pour l'accès à cet écran d'administration.</p>
+                </div>
+              </div>
+            </div>
+
+            <Separator className="bg-slate-50" />
+
             {/* Génération de codes */}
             <div className="space-y-6">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">

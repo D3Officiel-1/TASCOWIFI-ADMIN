@@ -34,6 +34,15 @@
         "description": { "type": "string" }
       },
       "required": ["id", "name", "status"]
+    },
+    "SystemConfig": {
+      "title": "Configuration Système",
+      "description": "Paramètres globaux du système.",
+      "type": "object",
+      "properties": {
+        "adminPassword": { "type": "string", "description": "Mot de passe d'accès à la console." },
+        "lastUpdated": { "type": "string", "format": "date-time" }
+      }
     }
   },
   "auth": {
@@ -47,6 +56,10 @@
     "/zones/{zoneId}": {
       "schema": "Zone",
       "description": "Configuration et monitoring des zones réseau."
+    },
+    "/settings/{settingId}": {
+      "schema": "SystemConfig",
+      "description": "Paramètres de configuration du système."
     }
   }
 }

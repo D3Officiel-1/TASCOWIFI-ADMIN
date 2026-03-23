@@ -1,22 +1,28 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound, Cpu, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound, Cpu, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { useFirestore, useDoc } from '@/firebase';
+import { doc } from 'firebase/firestore';
 
 interface LockScreenProps {
   onUnlock: () => void;
 }
 
 export function LockScreen({ onUnlock }: LockScreenProps) {
-  const [password, setPassword] = useState('');
+  const [passwordInput, setPasswordInput] = useState('');
   const [error, setError] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccessBadge, setShowSuccessBadge] = useState(false);
+
+  const db = useFirestore();
+  const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
+  const { data: config } = useDoc(configRef);
 
   const handleUnlock = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -25,19 +31,18 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
     setIsLoading(true);
     setError(false);
     
-    // Simulation d'une vérification sécurisée complexe
+    // Récupération du mot de passe depuis Firestore ou valeur par défaut
+    const correctPassword = config?.adminPassword || 'admin123';
+
     setTimeout(() => {
-      if (password === 'admin123') {
-        // Phase 1: Confirmation du mot de passe
+      if (passwordInput === correctPassword) {
         setIsLoading(false);
         setShowSuccessBadge(true);
         
-        // Phase 2: Déclenchement du déverrouillage global après un court délai de succès
         setTimeout(() => {
           setIsUnlocked(true);
           setShowSuccessBadge(false);
           
-          // Phase 3: Finalisation et passage au dashboard
           setTimeout(() => {
             onUnlock();
           }, 1000);
@@ -47,12 +52,11 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
         setIsLoading(false);
         setTimeout(() => setError(false), 2000);
       }
-    }, 2000);
+    }, 1500);
   };
 
   return (
     <div className="fixed inset-0 z-[1000] bg-white flex flex-col items-center justify-center overflow-hidden">
-      {/* Fond Dynamique avec Gradients et Blur */}
       <div className="absolute inset-0 z-0 pointer-events-none">
         <motion.div 
           animate={{ 
@@ -73,7 +77,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
           className="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-sky-50/60 rounded-full blur-[120px]" 
         />
         
-        {/* Flash blanc cinématique au déverrouillage final */}
         <AnimatePresence>
           {isUnlocked && (
             <motion.div
@@ -87,7 +90,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
         </AnimatePresence>
       </div>
 
-      {/* Animation de succès superposée (Correct Password) */}
       <AnimatePresence>
         {showSuccessBadge && (
           <motion.div
@@ -139,7 +141,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
         transition={{ duration: 0.6, ease: "easeOut" }}
         className="relative z-10 w-full max-md:max-w-md px-6 flex flex-col items-center"
       >
-        {/* Badge de Sécurité Flottant */}
         <motion.div 
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -150,7 +151,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
           <span className="text-[10px] font-black text-sky-600 uppercase tracking-[0.2em]">Protection TASCO Active</span>
         </motion.div>
 
-        {/* Card Principale Glassmorphism */}
         <div className="w-full bg-white/40 backdrop-blur-[30px] rounded-[48px] p-10 border border-white/60 shadow-[0_40px_100px_rgba(186,230,253,0.3)] flex flex-col items-center relative overflow-hidden">
           <div className="absolute inset-0 rounded-[48px] border-[1.5px] border-white/40 pointer-events-none" />
           
@@ -236,8 +236,8 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
               <Input
                 type="password"
                 placeholder="Entrez votre code"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={passwordInput}
+                onChange={(e) => setPasswordInput(e.target.value)}
                 disabled={isLoading || isUnlocked || showSuccessBadge}
                 className={cn(
                   "h-16 pl-14 pr-6 rounded-[24px] bg-slate-50/50 border-white/80 border-[1.5px] font-black text-center tracking-[0.4em] transition-all text-lg focus-visible:ring-sky-500/10 focus-visible:bg-white placeholder:tracking-normal placeholder:text-slate-300",
@@ -248,7 +248,7 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
 
             <Button
               type="submit"
-              disabled={isLoading || isUnlocked || showSuccessBadge || !password}
+              disabled={isLoading || isUnlocked || showSuccessBadge || !passwordInput}
               className={cn(
                 "w-full h-16 rounded-[24px] font-black text-white text-lg shadow-xl transition-all active:scale-[0.98] relative overflow-hidden group",
                 "bg-sky-500 shadow-sky-500/30 hover:bg-sky-600"
