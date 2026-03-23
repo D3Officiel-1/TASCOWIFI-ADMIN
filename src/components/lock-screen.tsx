@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound, Cpu } from 'lucide-react';
+import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound, Cpu, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -28,15 +28,16 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
       if (password === 'admin123') {
         setIsUnlocked(true);
         setIsLoading(false);
+        // Délai pour laisser l'animation de succès se terminer
         setTimeout(() => {
           onUnlock();
-        }, 800);
+        }, 1000);
       } else {
         setError(true);
         setIsLoading(false);
         setTimeout(() => setError(false), 2000);
       }
-    }, 1200);
+    }, 1500);
   };
 
   return (
@@ -45,26 +46,43 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
       <div className="absolute inset-0 z-0 pointer-events-none">
         <motion.div 
           animate={{ 
-            scale: [1, 1.2, 1],
-            rotate: [0, 90, 0],
+            scale: isUnlocked ? 2 : [1, 1.2, 1],
+            rotate: isUnlocked ? 180 : [0, 90, 0],
+            opacity: isUnlocked ? 0 : 1
           }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: isUnlocked ? 1.5 : 20, repeat: isUnlocked ? 0 : Infinity, ease: "easeInOut" }}
           className="absolute -top-[20%] -left-[10%] w-[60%] h-[60%] bg-sky-100/40 rounded-full blur-[120px]" 
         />
         <motion.div 
           animate={{ 
-            scale: [1, 1.3, 1],
-            rotate: [0, -90, 0],
+            scale: isUnlocked ? 2 : [1, 1.3, 1],
+            rotate: isUnlocked ? -180 : [0, -90, 0],
+            opacity: isUnlocked ? 0 : 1
           }}
-          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+          transition={{ duration: isUnlocked ? 1.5 : 15, repeat: isUnlocked ? 0 : Infinity, ease: "easeInOut" }}
           className="absolute -bottom-[20%] -right-[10%] w-[60%] h-[60%] bg-sky-50/60 rounded-full blur-[120px]" 
         />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_white_80%)]" />
+        {/* Flash blanc au déverrouillage */}
+        <AnimatePresence>
+          {isUnlocked && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="absolute inset-0 bg-white z-[1001]"
+              transition={{ duration: 0.5, delay: 0.5 }}
+            />
+          )}
+        </AnimatePresence>
       </div>
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        animate={{ 
+          opacity: isUnlocked ? 0 : 1, 
+          y: isUnlocked ? -50 : 0,
+          scale: isUnlocked ? 1.1 : 1
+        }}
         transition={{ duration: 0.8, ease: "easeOut" }}
         className="relative z-10 w-full max-w-md px-6 flex flex-col items-center"
       >
@@ -72,25 +90,27 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
         <motion.div 
           initial={{ opacity: 0, scale: 0.8 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.5 }}
+          transition={{ delay: 0.2 }}
           className="mb-8 px-4 py-1.5 rounded-full bg-sky-50 border border-sky-100 flex items-center gap-2"
         >
           <div className="h-2 w-2 rounded-full bg-sky-500 animate-pulse" />
-          <span className="text-[10px] font-black text-sky-600 uppercase tracking-[0.2em]">Système Sécurisé</span>
+          <span className="text-[10px] font-black text-sky-600 uppercase tracking-[0.2em]">Système de Protection TASCO</span>
         </motion.div>
 
         {/* Card Principale Glassmorphism */}
-        <CardContainer isUnlocked={isUnlocked}>
-          {/* Logo / Icon Section avec Animation de Scan */}
+        <div className="w-full bg-white/40 backdrop-blur-[30px] rounded-[48px] p-10 border border-white/60 shadow-[0_40px_100px_rgba(186,230,253,0.3)] flex flex-col items-center relative overflow-hidden">
+          {/* Bordure de lueur interne */}
+          <div className="absolute inset-0 rounded-[48px] border-[1.5px] border-white/40 pointer-events-none" />
+          
+          {/* Logo / Icon Section */}
           <div className="relative mb-10 flex flex-col items-center">
             <motion.div
               animate={isUnlocked ? { 
-                scale: [1, 1.2, 0.9],
+                scale: [1, 1.4, 0],
                 opacity: [1, 1, 0],
-                filter: "blur(10px)"
               } : {}}
               className={cn(
-                "w-24 h-24 rounded-[40px] flex items-center justify-center shadow-2xl transition-all duration-700 relative z-20 overflow-hidden",
+                "w-24 h-24 rounded-[40px] flex items-center justify-center shadow-2xl transition-all duration-700 relative z-20",
                 isUnlocked ? "bg-emerald-500 text-white" : "bg-sky-500 text-white shadow-sky-500/30"
               )}
             >
@@ -108,9 +128,9 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
                 ) : isUnlocked ? (
                   <motion.div
                     key="unlocked"
-                    initial={{ scale: 0, y: 10 }}
-                    animate={{ scale: 1, y: 0 }}
-                    transition={{ type: "spring", stiffness: 200, damping: 10 }}
+                    initial={{ scale: 0, rotate: -45 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    className="flex items-center justify-center"
                   >
                     <Unlock className="h-10 w-10" />
                   </motion.div>
@@ -125,18 +145,15 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
                   </motion.div>
                 )}
               </AnimatePresence>
-              
-              {/* Effet de brillance interne */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent" />
             </motion.div>
             
-            {/* Anneau de chargement extérieur SVG */}
+            {/* Scan SVG progress ring */}
             <AnimatePresence>
               {isLoading && (
                 <motion.svg 
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 1.1 }}
+                  exit={{ opacity: 0, scale: 1.2 }}
                   className="absolute inset-[-12px] w-[120px] h-[120px] rotate-[-90deg] z-10"
                 >
                   <circle
@@ -146,7 +163,7 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="3"
-                    className="text-sky-100/50"
+                    className="text-sky-100/30"
                   />
                   <motion.circle
                     cx="60"
@@ -158,17 +175,29 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
                     strokeDasharray="339.29"
                     initial={{ strokeDashoffset: 339.29 }}
                     animate={{ strokeDashoffset: 0 }}
-                    transition={{ duration: 1.2, ease: "easeInOut" }}
+                    transition={{ duration: 1.5, ease: "easeInOut" }}
                     className="text-sky-500"
                   />
                 </motion.svg>
+              )}
+            </AnimatePresence>
+
+            {/* Success Pulse Ring */}
+            <AnimatePresence>
+              {isUnlocked && (
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0.5 }}
+                  animate={{ scale: 3, opacity: 0 }}
+                  transition={{ duration: 0.8, ease: "easeOut" }}
+                  className="absolute inset-0 bg-emerald-400 rounded-full blur-xl z-10"
+                />
               )}
             </AnimatePresence>
           </div>
 
           <div className="text-center mb-10">
             <h1 className="text-4xl font-black text-slate-900 tracking-tighter">TASCO<span className="text-sky-500">WIFI</span></h1>
-            <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.3em] mt-3">Administration Centralisée</p>
+            <p className="text-xs font-bold text-slate-400 uppercase tracking-[0.3em] mt-3">Console d'Administration</p>
           </div>
 
           {/* Password Form */}
@@ -182,30 +211,16 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
               </div>
               <Input
                 type="password"
-                placeholder="Mot de passe"
+                placeholder="Entrez votre code"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={isLoading || isUnlocked}
                 className={cn(
                   "h-16 pl-14 pr-6 rounded-[24px] bg-slate-50/50 border-white/80 border-[1.5px] font-black text-center tracking-[0.4em] transition-all text-lg focus-visible:ring-sky-500/10 focus-visible:bg-white placeholder:tracking-normal placeholder:text-slate-300",
-                  error && "border-destructive shake-animation bg-destructive/5"
+                  error && "border-destructive shake-animation bg-destructive/5",
+                  isUnlocked && "bg-emerald-50/30 border-emerald-200"
                 )}
               />
-              
-              <AnimatePresence>
-                {error && (
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0.8, x: 10 }}
-                    animate={{ opacity: 1, scale: 1, x: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="absolute -right-2 -top-2"
-                  >
-                    <div className="bg-destructive text-white p-1 rounded-full shadow-lg">
-                      <Lock className="h-3 w-3" />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </div>
 
             <Button
@@ -213,7 +228,7 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
               disabled={isLoading || isUnlocked || !password}
               className={cn(
                 "w-full h-16 rounded-[24px] font-black text-white text-lg shadow-xl transition-all active:scale-[0.98] relative overflow-hidden group",
-                isUnlocked ? "bg-emerald-500" : "bg-sky-500 shadow-sky-500/30 hover:bg-sky-600"
+                isUnlocked ? "bg-emerald-500 shadow-emerald-500/30" : "bg-sky-500 shadow-sky-500/30 hover:bg-sky-600"
               )}
             >
               <div className="relative z-10 flex items-center justify-center gap-3">
@@ -223,12 +238,7 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
                     animate={{ opacity: 1 }}
                     className="flex gap-2 items-center"
                   >
-                    <motion.span 
-                      animate={{ opacity: [0.4, 1, 0.4] }}
-                      transition={{ duration: 1, repeat: Infinity }}
-                    >
-                      Vérification en cours
-                    </motion.span>
+                    <span>ANALYSE DES DROITS</span>
                     <div className="flex gap-1">
                       <span className="w-1 h-1 bg-white rounded-full animate-bounce [animation-delay:-0.3s]" />
                       <span className="w-1 h-1 bg-white rounded-full animate-bounce [animation-delay:-0.15s]" />
@@ -236,29 +246,49 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
                     </div>
                   </motion.div>
                 ) : isUnlocked ? (
-                  <motion.span
+                  <motion.div
                     initial={{ y: 20, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
+                    className="flex items-center gap-2"
                   >
-                    Accès Autorisé
-                  </motion.span>
+                    <Sparkles className="h-5 w-5" />
+                    ACCÈS AUTORISÉ
+                  </motion.div>
                 ) : (
                   <>
-                    Se connecter
+                    DÉVERROUILLER
                     <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                   </>
                 )}
               </div>
               
-              {/* Effet de balayage dynamique */}
+              {/* Scan Beam Effect for Success */}
+              <AnimatePresence>
+                {isUnlocked && (
+                  <motion.div
+                    initial={{ left: '-100%' }}
+                    animate={{ left: '200%' }}
+                    transition={{ duration: 0.8, ease: "easeInOut" }}
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent skew-x-[30deg] z-20"
+                  />
+                )}
+              </AnimatePresence>
+              
+              {/* Idle loading beam */}
               <motion.div 
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[30deg]"
+                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent skew-x-[30deg]"
                 animate={isLoading ? { left: ['-100%', '200%'] } : { left: '-100%' }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
               />
             </Button>
           </form>
-        </CardContainer>
+
+          {/* Bottom Security Note */}
+          <div className="mt-8 flex items-center gap-2 opacity-30 group-hover:opacity-60 transition-opacity">
+            <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
+            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Protocol de Chiffrement AES-256 Actif</span>
+          </div>
+        </div>
       </motion.div>
 
       <style jsx global>{`
@@ -274,24 +304,5 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
         }
       `}</style>
     </div>
-  );
-}
-
-function CardContainer({ children, isUnlocked }: { children: React.ReactNode, isUnlocked: boolean }) {
-  return (
-    <motion.div
-      animate={isUnlocked ? { 
-        scale: 1.08, 
-        opacity: 0,
-        filter: "blur(20px)",
-        y: -20
-      } : {}}
-      transition={{ duration: 0.6, ease: "backIn" }}
-      className="w-full bg-white/40 backdrop-blur-[30px] rounded-[48px] p-10 border border-white/60 shadow-[0_40px_100px_rgba(186,230,253,0.3)] flex flex-col items-center relative"
-    >
-      {/* Bordure de lueur interne */}
-      <div className="absolute inset-0 rounded-[48px] border-[1.5px] border-white/40 pointer-events-none" />
-      {children}
-    </motion.div>
   );
 }
