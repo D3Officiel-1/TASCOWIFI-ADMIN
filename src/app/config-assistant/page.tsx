@@ -175,19 +175,6 @@ export default function ConfigAssistantPage() {
                       <Switch defaultChecked />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Priorité de Bande Passante</Label>
-                      <Select defaultValue="medium">
-                        <SelectTrigger className="rounded-xl h-12 border-slate-100 font-bold">
-                          <SelectValue placeholder="Sélectionner" />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-2xl bg-white border-slate-100">
-                          <SelectItem value="low" className="font-bold">Basse (Économique)</SelectItem>
-                          <SelectItem value="medium" className="font-bold">Moyenne (Standard)</SelectItem>
-                          <SelectItem value="high" className="font-bold text-sky-500">Haute (Premium)</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
                       <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Limite de changement d'appareil</Label>
                       <Input type="number" defaultValue="3" className="rounded-xl h-12 border-slate-100 font-bold" />
                       <p className="text-[10px] text-slate-400 font-medium">Nombre de fois qu'un utilisateur peut changer d'appareil avec le même code.</p>
