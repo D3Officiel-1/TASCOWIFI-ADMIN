@@ -1,43 +1,41 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Unlock, ShieldCheck, Delete, ArrowRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 export default function LockPage() {
-  const [pin, setPin] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
-  const handleKeyPress = (num: string) => {
-    if (pin.length < 4) {
-      setPin(prev => prev + num);
-      setError(false);
-    }
-  };
+  const handleUnlock = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (isLoading || isUnlocked) return;
 
-  const handleDelete = () => {
-    setPin(prev => prev.slice(0, -1));
-    setError(false);
-  };
-
-  useEffect(() => {
-    if (pin.length === 4) {
-      if (pin === '1234') { // Code PIN par défaut pour l'exemple
+    setIsLoading(true);
+    
+    // Simulation d'une vérification sécurisée
+    setTimeout(() => {
+      if (password === 'admin123') { // Nouveau mot de passe par défaut
         setIsUnlocked(true);
+        setIsLoading(false);
         setTimeout(() => {
           router.push('/dashboard');
         }, 800);
       } else {
         setError(true);
-        setTimeout(() => setPin(''), 500);
+        setIsLoading(false);
+        setTimeout(() => setError(false), 2000);
       }
-    }
-  }, [pin, router]);
+    }, 600);
+  };
 
   return (
     <div className="min-h-screen bg-white flex flex-col items-center justify-center relative overflow-hidden">
@@ -50,68 +48,80 @@ export default function LockPage() {
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="relative z-10 w-full max-w-md p-8 flex flex-col items-center"
+        className="relative z-10 w-full max-w-sm p-8 flex flex-col items-center"
       >
         {/* Header Icon */}
         <motion.div
           animate={isUnlocked ? { scale: [1, 1.2, 0.9], opacity: [1, 1, 0] } : {}}
           className={cn(
-            "w-20 h-20 rounded-[32px] flex items-center justify-center mb-8 shadow-2xl transition-colors duration-500",
+            "w-20 h-20 rounded-[32px] flex items-center justify-center mb-8 shadow-2xl transition-all duration-500",
             isUnlocked ? "bg-emerald-500 text-white" : "bg-sky-500 text-white shadow-sky-500/20"
           )}
         >
           {isUnlocked ? <Unlock className="h-10 w-10" /> : <Lock className="h-10 w-10" />}
         </motion.div>
 
-        <div className="text-center mb-12">
+        <div className="text-center mb-10">
           <h1 className="text-3xl font-black text-slate-900 tracking-tight">Accès Sécurisé</h1>
-          <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-2">Veuillez saisir votre code PIN</p>
+          <p className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-2">Console d'administration</p>
         </div>
 
-        {/* PIN Indicators */}
-        <div className="flex gap-4 mb-12">
-          {[0, 1, 2, 3].map((i) => (
-            <motion.div
-              key={i}
-              animate={error ? { x: [0, -10, 10, -10, 10, 0] } : {}}
+        {/* Password Form */}
+        <form onSubmit={handleUnlock} className="w-full space-y-4">
+          <div className="relative group">
+            <div className={cn(
+              "absolute left-4 top-1/2 -translate-y-1/2 transition-colors",
+              error ? "text-destructive" : "text-slate-400 group-focus-within:text-sky-500"
+            )}>
+              <KeyRound className="h-5 w-5" />
+            </div>
+            <Input
+              type="password"
+              placeholder="Mot de passe"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={isLoading || isUnlocked}
               className={cn(
-                "w-4 h-4 rounded-full border-2 transition-all duration-300",
-                pin.length > i 
-                  ? (error ? "bg-destructive border-destructive" : "bg-sky-500 border-sky-500 scale-125") 
-                  : "border-slate-200"
+                "h-14 pl-12 rounded-2xl bg-white border-slate-100 font-bold transition-all text-center tracking-widest focus-visible:ring-sky-500/20",
+                error && "border-destructive shake-animation bg-destructive/5"
               )}
             />
-          ))}
-        </div>
+          </div>
 
-        {/* Keypad */}
-        <div className="grid grid-cols-3 gap-4 w-full max-w-[300px]">
-          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => (
-            <Button
-              key={num}
-              variant="ghost"
-              onClick={() => handleKeyPress(num)}
-              className="h-20 rounded-[24px] text-2xl font-black text-slate-700 hover:bg-sky-50 hover:text-sky-500 hover:scale-105 active:scale-90 transition-all border border-slate-50 shadow-sm"
+          <Button
+            type="submit"
+            disabled={isLoading || isUnlocked || !password}
+            className={cn(
+              "w-full h-14 rounded-2xl font-black text-white shadow-lg transition-all active:scale-95",
+              isUnlocked ? "bg-emerald-500" : "bg-sky-500 shadow-sky-500/20 hover:bg-sky-600"
+            )}
+          >
+            {isLoading ? (
+              <motion.div
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
+              />
+            ) : isUnlocked ? (
+              "Accès Autorisé"
+            ) : (
+              <>
+                Déverrouiller
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </>
+            )}
+          </Button>
+
+          {error && (
+            <motion.p
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center text-xs font-black text-destructive uppercase tracking-widest mt-2"
             >
-              {num}
-            </Button>
-          ))}
-          <div /> {/* Empty space */}
-          <Button
-            variant="ghost"
-            onClick={() => handleKeyPress('0')}
-            className="h-20 rounded-[24px] text-2xl font-black text-slate-700 hover:bg-sky-50 hover:text-sky-500 hover:scale-105 active:scale-90 transition-all border border-slate-50 shadow-sm"
-          >
-            0
-          </Button>
-          <Button
-            variant="ghost"
-            onClick={handleDelete}
-            className="h-20 rounded-[24px] text-slate-400 hover:bg-destructive/5 hover:text-destructive active:scale-90 transition-all border border-transparent"
-          >
-            <Delete className="h-8 w-8" />
-          </Button>
-        </div>
+              Mot de passe incorrect
+            </motion.p>
+          )}
+        </form>
 
         {/* Footer Info */}
         <motion.div 
@@ -124,6 +134,17 @@ export default function LockPage() {
           Tascowifi Core Security Active
         </motion.div>
       </motion.div>
+
+      <style jsx global>{`
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+        .shake-animation {
+          animation: shake 0.2s ease-in-out 0s 2;
+        }
+      `}</style>
     </div>
   );
 }
