@@ -29,7 +29,8 @@ import {
   MousePointer2,
   KeyRound,
   Type as FontIcon,
-  Play
+  Play,
+  Maximize2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,6 +42,7 @@ import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import { Slider } from '@/components/ui/slider';
 
 interface PlanDisplay {
   id: string;
@@ -72,6 +74,7 @@ export default function PortalEditorPage() {
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
+  const [cardWidth, setCardWidth] = useState(400);
   
   // Nouveaux états pour le champ Voucher
   const [voucherPlaceholder, setVoucherPlaceholder] = useState('Entrez votre code');
@@ -106,6 +109,7 @@ export default function PortalEditorPage() {
     setVoucherBorderRadius('12');
     setVoucherTextColor('#0f172a');
     setPromoVideoUrl('');
+    setCardWidth(400);
     setDisplayPlans([
       { id: '1', label: '1 Heure', price: '100 FCFA' },
       { id: '2', label: '3 Heures', price: '200 FCFA' }
@@ -267,7 +271,7 @@ export default function PortalEditorPage() {
         .card {
             padding: 40px;
             width: 90%;
-            max-width: 400px;
+            max-width: ${cardWidth}px;
             text-align: center;
             position: relative;
             z-index: 10;
@@ -374,7 +378,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl]);
+  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl, cardWidth]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -506,9 +510,9 @@ export default function PortalEditorPage() {
                   
                   <div className="w-full h-full flex items-center justify-center p-8 overflow-y-auto relative z-10 scrollbar-hide">
                     <div className={cn(
-                      "p-10 transition-all duration-300 w-[90%] max-w-[400px] text-center border relative",
+                      "p-10 transition-all duration-300 w-[90%] text-center border relative",
                       currentCardClasses
-                    )}>
+                    )} style={{ maxWidth: `${cardWidth}px` }}>
                       <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
                       <h2 className="text-xl font-black mb-2">{brandName}</h2>
                       <p className="opacity-70 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
@@ -634,35 +638,53 @@ export default function PortalEditorPage() {
                    <div className="h-px flex-1 bg-slate-50" />
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50/30 p-6 rounded-[28px] border border-slate-100">
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Arrière-plan</Label>
-                    <Select value={bgType} onValueChange={(val: any) => setBgType(val)}>
-                      <SelectTrigger className="rounded-xl border-slate-200 bg-white font-bold h-11">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        <SelectItem value="solid" className="font-bold">Couleur Unie</SelectItem>
-                        <SelectItem value="gradient" className="font-bold">Dégradé</SelectItem>
-                        <SelectItem value="animated" className="font-bold">Animé</SelectItem>
-                        <SelectItem value="video" className="font-bold">Vidéo</SelectItem>
-                      </SelectContent>
-                    </Select>
+                <div className="space-y-6 bg-slate-50/30 p-6 rounded-[28px] border border-slate-100">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Arrière-plan</Label>
+                      <Select value={bgType} onValueChange={(val: any) => setBgType(val)}>
+                        <SelectTrigger className="rounded-xl border-slate-200 bg-white font-bold h-11">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="solid" className="font-bold">Couleur Unie</SelectItem>
+                          <SelectItem value="gradient" className="font-bold">Dégradé</SelectItem>
+                          <SelectItem value="animated" className="font-bold">Animé</SelectItem>
+                          <SelectItem value="video" className="font-bold">Vidéo</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Design Carte</Label>
+                      <Select value={cardDesign} onValueChange={(val: CardDesign) => setCardDesign(val)}>
+                        <SelectTrigger className="rounded-xl border-slate-200 bg-white font-bold h-11">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent className="rounded-xl">
+                          <SelectItem value="glass" className="font-bold">Glassmorphism</SelectItem>
+                          <SelectItem value="minimalist" className="font-bold">Minimaliste</SelectItem>
+                          <SelectItem value="dark" className="font-bold">Sombre Moderne</SelectItem>
+                          <SelectItem value="cyberpunk" className="font-bold">Cyberpunk</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Design Carte</Label>
-                    <Select value={cardDesign} onValueChange={(val: CardDesign) => setCardDesign(val)}>
-                      <SelectTrigger className="rounded-xl border-slate-200 bg-white font-bold h-11">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        <SelectItem value="glass" className="font-bold">Glassmorphism</SelectItem>
-                        <SelectItem value="minimalist" className="font-bold">Minimaliste</SelectItem>
-                        <SelectItem value="dark" className="font-bold">Sombre Moderne</SelectItem>
-                        <SelectItem value="cyberpunk" className="font-bold">Cyberpunk</SelectItem>
-                      </SelectContent>
-                    </Select>
+                  <div className="space-y-3">
+                    <div className="flex justify-between items-center">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                        <Maximize2 className="h-3 w-3" /> Largeur de la Carte
+                      </Label>
+                      <span className="text-[10px] font-black text-sky-500">{cardWidth}px</span>
+                    </div>
+                    <Slider 
+                      value={[cardWidth]}
+                      onValueChange={([val]) => setCardWidth(val)}
+                      min={300}
+                      max={600}
+                      step={10}
+                    />
                   </div>
 
                   {bgType === 'video' ? (
