@@ -12,7 +12,8 @@ import {
   Save,
   RefreshCw,
   Lock,
-  Cpu
+  Cpu,
+  Type
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -104,7 +105,7 @@ export default function ConfigAssistantPage() {
                 </CardTitle>
                 <CardDescription>Définissez les règles de génération par défaut.</CardDescription>
               </CardHeader>
-              <CardContent className="p-8 space-y-6">
+              <CardContent className="p-8 space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Préfixe par défaut</Label>
@@ -121,6 +122,18 @@ export default function ConfigAssistantPage() {
                       className="rounded-xl h-12 border-slate-100 font-bold" 
                     />
                   </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                    <Type className="h-3 w-3" /> Jeu de caractères autorisés
+                  </Label>
+                  <Input 
+                    defaultValue="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ" 
+                    placeholder="Ex: 0123456789ABCDEF" 
+                    className="rounded-xl h-12 border-slate-100 font-bold" 
+                  />
+                  <p className="text-[10px] text-slate-400 font-medium italic">Saisissez manuellement les caractères à utiliser pour la génération des codes.</p>
                 </div>
 
                 <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
