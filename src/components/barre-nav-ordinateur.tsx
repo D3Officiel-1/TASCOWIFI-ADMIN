@@ -37,9 +37,9 @@ export function BarreNavOrdinateur() {
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
   return (
-    <header className="hidden lg:flex items-center justify-between px-8 h-20 bg-white border-b border-slate-100 z-50 w-full shadow-sm">
-      {/* Logo & Brand */}
-      <div className="flex items-center gap-8">
+    <header className="hidden lg:flex items-center px-8 h-20 bg-white border-b border-slate-100 z-50 w-full shadow-sm">
+      {/* Logo & Brand - Aligné à gauche */}
+      <div className="flex-1 flex items-center">
         <Link href="/dashboard" className="flex items-center gap-3 group">
           <div className="relative w-10 h-10 p-1.5 bg-sky-50 rounded-xl flex items-center justify-center border border-sky-100 overflow-hidden group-hover:bg-sky-100 transition-colors">
             {logoImage && (
@@ -58,32 +58,31 @@ export function BarreNavOrdinateur() {
             <span className="text-[10px] font-bold text-sky-400 uppercase tracking-widest mt-0.5">Admin Central</span>
           </div>
         </Link>
-
-        {/* Horizontal Navigation Links */}
-        <nav className="flex items-center gap-1 ml-4">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            const Icon = item.icon;
-            return (
-              <Link key={item.href} href={item.href}>
-                <div className={cn(
-                  "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200",
-                  isActive 
-                    ? "text-sky-600 bg-sky-50 shadow-sm" 
-                    : "text-slate-500 hover:text-sky-500 hover:bg-slate-50"
-                )}>
-                  <Icon className={cn("h-4 w-4", isActive ? "text-sky-600" : "text-slate-400")} />
-                  {item.label}
-                </div>
-              </Link>
-            );
-          })}
-        </nav>
       </div>
 
-      {/* Right Side: Profile */}
-      <div className="flex items-center gap-6">
-        {/* User Profile */}
+      {/* Horizontal Navigation Links - Centré au milieu */}
+      <nav className="flex items-center gap-1">
+        {navItems.map((item) => {
+          const isActive = pathname === item.href;
+          const Icon = item.icon;
+          return (
+            <Link key={item.href} href={item.href}>
+              <div className={cn(
+                "flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200",
+                isActive 
+                  ? "text-sky-600 bg-sky-50 shadow-sm" 
+                  : "text-slate-500 hover:text-sky-500 hover:bg-slate-50"
+              )}>
+                <Icon className={cn("h-4 w-4", isActive ? "text-sky-600" : "text-slate-400")} />
+                {item.label}
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Right Side: Profile - Aligné à droite */}
+      <div className="flex-1 flex items-center justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="flex items-center gap-3 pl-2 pr-2 h-12 rounded-2xl hover:bg-slate-50 transition-all border border-transparent hover:border-slate-100">
