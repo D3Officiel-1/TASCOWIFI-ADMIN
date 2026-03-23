@@ -10,6 +10,7 @@ import {
   Download, 
   Copy, 
   Smartphone,
+  Tablet,
   Monitor, 
   RefreshCw,
   Image as ImageIcon,
@@ -48,11 +49,12 @@ interface PaymentButton {
 }
 
 type CardDesign = 'glass' | 'minimalist' | 'dark' | 'cyberpunk';
+type ViewMode = 'desktop' | 'tablet' | 'mobile';
 
 export default function PortalEditorPage() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('design');
-  const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [viewMode, setViewMode] = useState<ViewMode>('desktop');
 
   // État de personnalisation
   const [brandName, setBrandName] = useState('TASCOWIFI');
@@ -395,14 +397,25 @@ export default function PortalEditorPage() {
                     size="icon"
                     onClick={() => setViewMode('desktop')}
                     className="h-8 w-8 rounded-lg"
+                    title="Ordinateur"
                   >
                     <Monitor className="h-4 w-4" />
+                  </Button>
+                  <Button 
+                    variant={viewMode === 'tablet' ? 'secondary' : 'ghost'} 
+                    size="icon"
+                    onClick={() => setViewMode('tablet')}
+                    className="h-8 w-8 rounded-lg"
+                    title="Tablette"
+                  >
+                    <Tablet className="h-4 w-4" />
                   </Button>
                   <Button 
                     variant={viewMode === 'mobile' ? 'secondary' : 'ghost'} 
                     size="icon"
                     onClick={() => setViewMode('mobile')}
                     className="h-8 w-8 rounded-lg"
+                    title="Mobile"
                   >
                     <Smartphone className="h-4 w-4" />
                   </Button>
@@ -413,7 +426,7 @@ export default function PortalEditorPage() {
             <TabsContent value="design" className="mt-0 flex-1 relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-100">
               <div className={cn(
                 "mx-auto h-full transition-all duration-500 relative",
-                viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : "w-full"
+                viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : viewMode === 'tablet' ? "max-w-[768px]" : "w-full"
               )}>
                 {bgType === 'video' && videoUrl ? (
                   <video 
@@ -500,7 +513,7 @@ export default function PortalEditorPage() {
         </div>
 
         {/* COLONNE DROITE : CONFIGURATION (SCROLLABLE SUR LG) */}
-        <div className="lg:col-span-5 h-full overflow-y-auto pr-2 pb-10">
+        <div className="lg:col-span-5 h-full overflow-y-auto pr-2 pb-10 scrollbar-hide">
           <Card className="border-none shadow-sm rounded-[32px] bg-white overflow-hidden">
             <CardHeader className="p-8 border-b border-slate-50">
               <CardTitle className="flex items-center gap-3 text-xl font-black">
