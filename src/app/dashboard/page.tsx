@@ -43,16 +43,6 @@ import { EmojiOracle } from '@/components/emoji-oracle';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
-const data = [
-  { name: '00:00', value: 400, baseline: 300 },
-  { name: '04:00', value: 300, baseline: 250 },
-  { name: '08:00', value: 900, baseline: 600 },
-  { name: '12:00', value: 1200, baseline: 800 },
-  { name: '16:00', value: 1500, baseline: 1100 },
-  { name: '20:00', value: 1100, baseline: 900 },
-  { name: '23:59', value: 800, baseline: 500 },
-];
-
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
@@ -80,7 +70,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
         <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">{label}</p>
         <div className="flex items-center gap-2">
           <div className="h-2 w-2 rounded-full bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.5)]" />
-          <p className="text-sm font-black text-slate-900">{payload[0].value} <span className="text-[10px] text-slate-400 font-bold uppercase">Utilisateurs</span></p>
+          <p className="text-sm font-black text-slate-900">{payload[0].value} <span className="text-[10px] text-slate-400 font-bold uppercase">Émissions</span></p>
         </div>
       </div>
     );
@@ -101,40 +91,29 @@ export default function DashboardPage() {
     }
   }, []);
 
-  // Requête pour les vouchers récents
+  // Requêtes Firestore
   const recentVouchersQuery = useMemoFirebase(() => {
     return query(collection(db, 'vouchers'), orderBy('timestamp', 'desc'), limit(5));
   }, [db]);
-
   const { data: recentVouchers, loading: loadingVouchers } = useCollection(recentVouchersQuery);
 
-  // Requête pour le total des vouchers
-  const allVouchersQuery = useMemoFirebase(() => {
-    return collection(db, 'vouchers');
-  }, [db]);
-
+  const allVouchersQuery = useMemoFirebase(() => collection(db, 'vouchers'), [db]);
   const { data: allVouchers } = useCollection(allVouchersQuery);
 
-  // Requête pour les zones
-  const zonesQuery = useMemoFirebase(() => {
-    return collection(db, 'zones');
-  }, [db]);
-
+  const zonesQuery = useMemoFirebase(() => collection(db, 'zones'), [db]);
   const { data: zones } = useCollection(zonesQuery);
 
-  // Calcul du nombre total de distributeurs agréés
+  // Calcul des statistiques réelles
   const totalDistributors = useMemo(() => {
     if (!zones) return 0;
     return zones.reduce((acc, zone: any) => acc + (zone.distributorsCount || 0), 0);
   }, [zones]);
 
-  // Calcul du nombre total d'utilisateurs
   const totalClients = useMemo(() => {
     if (!zones) return 0;
     return zones.reduce((acc, zone: any) => acc + (zone.clients || 0), 0);
   }, [zones]);
 
-  // Top zones par clients
   const topZones = useMemo(() => {
     if (!zones) return [];
     return [...zones]
@@ -142,11 +121,36 @@ export default function DashboardPage() {
       .slice(0, 3);
   }, [zones]);
 
+  // Génération des données réelles du graphique (Distribution des vouchers par heure)
+  const chartData = useMemo(() => {
+    if (!allVouchers) return [];
+    
+    const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '23:59'];
+    const distribution = hours.map((h, index) => {
+      const targetHour = parseInt(h.split(':')[0]);
+      const prevHour = index === 0 ? -1 : parseInt(hours[index-1].split(':')[0]);
+      
+      const count = allVouchers.filter((v: any) => {
+        if (!v.timestamp) return false;
+        const voucherHour = v.timestamp.toDate().getHours();
+        return voucherHour > prevHour && voucherHour <= targetHour;
+      }).length;
+
+      return {
+        name: h,
+        value: count,
+        baseline: Math.max(0, count - 1)
+      };
+    });
+
+    return distribution;
+  }, [allVouchers]);
+
   const stats = [
     {
       title: 'Utilisateurs',
       value: totalClients.toLocaleString(),
-      change: 'Total',
+      change: 'Connectés',
       icon: Users,
       color: 'bg-sky-500',
       lightColor: 'bg-sky-50'
@@ -154,7 +158,7 @@ export default function DashboardPage() {
     {
       title: 'Vouchers',
       value: allVouchers?.length.toString() || '0',
-      change: 'Réel',
+      change: 'Total émis',
       icon: Ticket,
       color: 'bg-primary',
       lightColor: 'bg-sky-50'
@@ -241,20 +245,20 @@ export default function DashboardPage() {
                     <div className="p-2 bg-sky-50 rounded-xl">
                       <Activity className="h-6 w-6 text-sky-500" />
                     </div>
-                    Fréquentation Réseau
+                    Activité d'Émission
                   </CardTitle>
-                  <CardDescription className="mt-2 text-slate-400 font-bold text-xs uppercase tracking-widest">Activité utilisateur sur 24h</CardDescription>
+                  <CardDescription className="mt-2 text-slate-400 font-bold text-xs uppercase tracking-widest">Vouchers générés sur 24h</CardDescription>
                 </div>
                 <div className="flex items-center gap-3 px-4 py-2 bg-emerald-50 rounded-2xl border border-emerald-100">
                   <div className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-                  <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Synchronisé</span>
+                  <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">En Direct</span>
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-8">
               <div className="h-[250px] md:h-[350px] w-full mt-4">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data}>
+                  <AreaChart data={chartData}>
                     <defs>
                       <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor="#0ea5e9" stopOpacity={0.4}/>
@@ -273,7 +277,7 @@ export default function DashboardPage() {
                       tick={{ fill: '#94a3b8', fontSize: 10, fontWeight: 800 }}
                       dy={20}
                     />
-                    <YAxis hide domain={[0, 1800]} />
+                    <YAxis hide />
                     <Tooltip content={<CustomTooltip />} />
                     <Area 
                       type="monotone" 
@@ -290,7 +294,7 @@ export default function DashboardPage() {
                       fillOpacity={1} 
                       fill="url(#colorValue)" 
                       dot={{ fill: '#0ea5e9', strokeWidth: 2, r: 4, stroke: '#fff' }}
-                      activeDot={{ r: 8, strokeWidth: 0, fill: '#0ea5e9', shadow: '0 0 10px rgba(14,165,233,0.5)' }}
+                      activeDot={{ r: 8, strokeWidth: 0, fill: '#0ea5e9' }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -304,7 +308,7 @@ export default function DashboardPage() {
             <CardHeader className="p-6">
               <CardTitle className="text-lg font-black flex items-center gap-2">
                 <Signal className="h-5 w-5 text-sky-500" />
-                Zones les plus fréquentées
+                Zones les plus actives
               </CardTitle>
               <CardDescription className="text-xs font-medium">Répartition par secteur de distribution</CardDescription>
             </CardHeader>
@@ -377,7 +381,7 @@ export default function DashboardPage() {
                         <Zap className="h-6 w-6 text-sky-500 animate-pulse mx-auto" />
                       </TableCell>
                     </TableRow>
-                  ) : recentVouchers?.map((v) => (
+                  ) : recentVouchers?.map((v: any) => (
                     <TableRow key={v.id} className="group hover:bg-slate-50/50 border-none transition-colors">
                       <TableCell className="px-8 py-4 font-black text-slate-900 font-mono text-sm">{v.id}</TableCell>
                       <TableCell className="py-4">
