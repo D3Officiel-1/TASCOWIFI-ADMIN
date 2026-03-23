@@ -12,6 +12,21 @@ function getDb() {
 }
 
 /**
+ * Gestionnaire OPTIONS pour les requêtes de pré-vérification (CORS Preflight)
+ */
+export async function OPTIONS() {
+  return new NextResponse(null, {
+    status: 204,
+    headers: {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      'Access-Control-Max-Age': '86400',
+    },
+  });
+}
+
+/**
  * Gestionnaire GET pour fournir des instructions d'utilisation.
  */
 export async function GET() {
@@ -19,7 +34,10 @@ export async function GET() {
     message: 'Système de vérification TASCOWIFI actif.',
     instruction: 'Utilisez la méthode POST avec un corps JSON pour vérifier un voucher.',
     exemple_payload: { code: 'TW-XXXXXX' }
-  }, { status: 405 });
+  }, { 
+    status: 405,
+    headers: { 'Access-Control-Allow-Origin': '*' }
+  });
 }
 
 /**
@@ -27,6 +45,12 @@ export async function GET() {
  * Reçoit un code et vérifie s'il existe et s'il est encore actif.
  */
 export async function POST(request: Request) {
+  const corsHeaders = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  };
+
   try {
     // Vérification du type de contenu
     const contentType = request.headers.get('content-type');
@@ -34,7 +58,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ 
         valid: false, 
         error: 'Le corps de la requête doit être au format JSON' 
-      }, { status: 400 });
+      }, { status: 400, headers: corsHeaders });
     }
 
     const body = await request.json();
@@ -44,7 +68,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ 
         valid: false, 
         error: 'Le champ "code" est requis dans le JSON' 
-      }, { status: 400 });
+      }, { status: 400, headers: corsHeaders });
     }
 
     const db = getDb();
@@ -55,7 +79,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ 
         valid: false, 
         error: 'Voucher inexistant' 
-      }, { status: 404 });
+      }, { status: 404, headers: corsHeaders });
     }
 
     const data = voucherSnap.data();
@@ -73,7 +97,7 @@ export async function POST(request: Request) {
         message: 'Ce code est déjà utilisé ou expiré',
         status: sanitizedData.status,
         plan: sanitizedData.plan
-      }, { status: 403 });
+      }, { status: 403, headers: corsHeaders });
     }
 
     // Le voucher est valide
@@ -83,7 +107,7 @@ export async function POST(request: Request) {
       price: sanitizedData.price,
       createdAt: sanitizedData.createdAt,
       user: sanitizedData.user
-    });
+    }, { headers: corsHeaders });
 
   } catch (error: any) {
     console.error('Erreur API Vouchers:', error);
@@ -91,6 +115,6 @@ export async function POST(request: Request) {
       valid: false,
       error: 'Erreur interne du serveur', 
       details: error.message 
-    }, { status: 500 });
+    }, { status: 500, headers: corsHeaders });
   }
 }
