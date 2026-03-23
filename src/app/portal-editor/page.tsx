@@ -384,9 +384,6 @@ export default function PortalEditorPage() {
           }}>
             <RefreshCw className="mr-2 h-4 w-4" /> Réinitialiser
           </Button>
-          <Button className="rounded-2xl h-12 bg-sky-500 hover:bg-sky-600 text-white font-bold" onClick={downloadCode}>
-            <Download className="mr-2 h-4 w-4" /> Exporter le Code
-          </Button>
         </div>
       </div>
 
@@ -518,9 +515,14 @@ export default function PortalEditorPage() {
                 <Card className="border-none shadow-none rounded-none bg-transparent h-full flex flex-col">
                   <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/50 backdrop-blur-md">
                     <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">index.html (pfsense-ready)</span>
-                    <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white" onClick={copyCode}>
-                      <Copy className="h-4 w-4 mr-2" /> Copier
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button variant="ghost" size="sm" className="text-slate-400 hover:text-white" onClick={copyCode}>
+                        <Copy className="h-4 w-4 mr-2" /> Copier
+                      </Button>
+                      <Button variant="ghost" size="sm" className="text-sky-400 hover:text-sky-300" onClick={downloadCode}>
+                        <Download className="h-4 w-4 mr-2" /> Exporter
+                      </Button>
+                    </div>
                   </div>
                   <pre className="flex-1 p-8 text-xs font-mono text-emerald-400 overflow-y-auto leading-relaxed scrollbar-hide">
                     {captivePortalHtml}
