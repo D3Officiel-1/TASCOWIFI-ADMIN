@@ -197,18 +197,17 @@ export default function ConfigAssistantPage() {
                       <p className="text-[10px] text-slate-400 font-medium">Nombre maximal de périphériques connectés avec le même code.</p>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Qualité de Service (QoS)</Label>
-                      <Select defaultValue="medium">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Mode de Décompte du Temps</Label>
+                      <Select defaultValue="continuous">
                         <SelectTrigger className="rounded-xl h-12 border-slate-100 font-bold">
-                          <SelectValue placeholder="Priorité de bande passante" />
+                          <SelectValue placeholder="Choisir le mode" />
                         </SelectTrigger>
                         <SelectContent className="rounded-xl">
-                          <SelectItem value="low" className="font-bold">Bas (Navigation Web)</SelectItem>
-                          <SelectItem value="medium" className="font-bold">Moyen (Standard)</SelectItem>
-                          <SelectItem value="high" className="font-bold">Haut (Streaming / VoIP)</SelectItem>
+                          <SelectItem value="continuous" className="font-bold">Temps Continu (Fixe)</SelectItem>
+                          <SelectItem value="usage" className="font-bold">Temps Réel (À l'utilisation)</SelectItem>
                         </SelectContent>
                       </Select>
-                      <p className="text-[10px] text-slate-400 font-medium italic">Définit la priorité réseau par défaut attribuée à chaque utilisateur.</p>
+                      <p className="text-[10px] text-slate-400 font-medium italic">Définit si le décompte s'arrête lorsque l'utilisateur se déconnecte.</p>
                     </div>
                   </div>
                 </div>
