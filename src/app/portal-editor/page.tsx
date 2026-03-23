@@ -156,6 +156,7 @@ export default function PortalEditorPage() {
   };
 
   const captivePortalHtml = useMemo(() => {
+    const isWide = cardWidth > 450;
     const plansHtml = displayPlans.map(plan => `
         <div class="plan-box">
             <span class="plan-label">${plan.label}</span>
@@ -281,12 +282,16 @@ export default function PortalEditorPage() {
         .logo { width: 80px; margin-bottom: 20px; }
         h1 { font-size: 24px; font-weight: 800; margin: 0 0 10px; }
         p { opacity: 0.8; font-size: 14px; margin-bottom: 25px; }
-        .plans-list { margin-bottom: 30px; }
+        .plans-list { 
+            margin-bottom: 30px; 
+            display: grid; 
+            grid-template-columns: ${isWide ? '1fr 1fr' : '1fr'}; 
+            gap: 10px; 
+        }
         .plan-box {
             background: rgba(128, 128, 128, 0.1);
             padding: 12px 15px;
             border-radius: 12px;
-            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -330,7 +335,14 @@ export default function PortalEditorPage() {
             margin-bottom: 10px;
         }
         .btn:hover { opacity: 0.9; }
-        .payment-list { margin-top: 20px; border-top: 1px dashed rgba(128, 128, 128, 0.2); padding-top: 20px; }
+        .payment-list { 
+            margin-top: 20px; 
+            border-top: 1px dashed rgba(128, 128, 128, 0.2); 
+            padding-top: 20px; 
+            display: grid; 
+            grid-template-columns: ${isWide ? '1fr 1fr' : '1fr'}; 
+            gap: 10px; 
+        }
         .btn-payment {
             display: block;
             background: transparent;
@@ -340,12 +352,11 @@ export default function PortalEditorPage() {
             border-radius: 12px;
             font-weight: 700;
             text-decoration: none;
-            margin-bottom: 8px;
             font-size: 14px;
             transition: all 0.2s;
         }
         .btn-payment:hover { background: var(--primary); color: #fff; }
-        .footer { margin-top: 25px; font-size: 10px; opacity: 0.5; text-transform: uppercase; letter-spacing: 1px; }
+        .footer { margin-top: 25px; font-size: 10px; opacity: 0.5; text-transform: uppercase; letter-spacing: 1px; width: 100%; grid-column: span ${isWide ? 2 : 1}; }
     </style>
 </head>
 <body>
@@ -517,7 +528,10 @@ export default function PortalEditorPage() {
                       <h2 className="text-xl font-black mb-2">{brandName}</h2>
                       <p className="opacity-70 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
                       
-                      <div className="space-y-2 mb-6">
+                      <div className={cn(
+                        "grid gap-2 mb-6",
+                        cardWidth > 450 ? "grid-cols-2" : "grid-cols-1"
+                      )}>
                         {displayPlans.map((plan) => (
                           <div key={plan.id} className="bg-white/10 p-3 rounded-xl border border-white/10 flex justify-between items-center">
                               <span className="text-[9px] font-black uppercase opacity-60 tracking-widest">{plan.label}</span>
@@ -545,7 +559,10 @@ export default function PortalEditorPage() {
                         </Button>
                       </div>
 
-                      <div className="space-y-2 border-t border-dashed border-white/20 pt-6">
+                      <div className={cn(
+                        "border-t border-dashed border-white/20 pt-6 grid gap-2",
+                        cardWidth > 450 ? "grid-cols-2" : "grid-cols-1"
+                      )}>
                         {paymentButtons.map((btn) => (
                           <Button 
                             key={btn.id}
@@ -559,7 +576,10 @@ export default function PortalEditorPage() {
                       </div>
 
                       {promoVideoUrl && (
-                        <div className="mt-6 rounded-2xl overflow-hidden border border-white/10 shadow-lg bg-black">
+                        <div className={cn(
+                          "mt-6 rounded-2xl overflow-hidden border border-white/10 shadow-lg bg-black",
+                          cardWidth > 450 && "col-span-2"
+                        )}>
                           <video 
                             src={promoVideoUrl} 
                             controls 
@@ -568,7 +588,10 @@ export default function PortalEditorPage() {
                         </div>
                       )}
 
-                      <div className="mt-6 text-[9px] font-black opacity-30 uppercase tracking-widest">
+                      <div className={cn(
+                        "mt-6 text-[9px] font-black opacity-30 uppercase tracking-widest",
+                        cardWidth > 450 && "col-span-2"
+                      )}>
                         Powered by TASCOWIFI
                       </div>
                     </div>
