@@ -1,7 +1,8 @@
+
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Ticket, 
   Shield, 
@@ -12,7 +13,9 @@ import {
   Monitor,
   Clock,
   Trash2,
-  Lock
+  Lock,
+  Plus,
+  Layers
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -43,6 +46,11 @@ const itemVariants = {
   }
 };
 
+interface Plan {
+  id: string;
+  label: string;
+}
+
 export default function ConfigAssistantPage() {
   const [isSaving, setIsSaving] = useState(false);
   const db = useFirestore();
@@ -58,6 +66,12 @@ export default function ConfigAssistantPage() {
   const [allowedChars, setAllowedChars] = useState('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
   const [macAuthEnabled, setMacAuthEnabled] = useState(true);
   const [maxDevices, setMaxDevices] = useState('1');
+  const [plans, setPlans] = useState<Plan[]>([
+    { id: '1h', label: '1 Heure' },
+    { id: '3h', label: '3 Heures' },
+    { id: '24h', label: '24 Heures' },
+    { id: '7d', label: '7 Jours' }
+  ]);
 
   // Mise à jour des states locaux quand les données Firestore arrivent
   useEffect(() => {
@@ -68,13 +82,28 @@ export default function ConfigAssistantPage() {
       setAllowedChars(config.allowedChars || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
       setMacAuthEnabled(config.macAuthEnabled !== undefined ? config.macAuthEnabled : true);
       setMaxDevices(config.maxDevices?.toString() || '1');
+      if (config.plans && config.plans.length > 0) {
+        setPlans(config.plans);
+      }
     }
   }, [config]);
 
   const handleAllowedCharsChange = (value: string) => {
-    // Filtrer les doublons en conservant l'ordre d'apparition
     const uniqueChars = Array.from(new Set(value)).join('');
     setAllowedChars(uniqueChars);
+  };
+
+  const addPlan = () => {
+    const newId = `plan-${Date.now()}`;
+    setPlans([...plans, { id: newId, label: 'Nouveau Forfait' }]);
+  };
+
+  const removePlan = (id: string) => {
+    setPlans(plans.filter(p => p.id !== id));
+  };
+
+  const updatePlanLabel = (id: string, label: string) => {
+    setPlans(plans.map(p => p.id === id ? { ...p, label } : p));
   };
 
   const handleSave = () => {
@@ -87,6 +116,7 @@ export default function ConfigAssistantPage() {
       allowedChars: allowedChars,
       macAuthEnabled: macAuthEnabled,
       maxDevices: parseInt(maxDevices) || 1,
+      plans: plans,
       lastUpdated: serverTimestamp(),
     };
 
@@ -129,10 +159,10 @@ export default function ConfigAssistantPage() {
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
-            Configuration <span className="text-sky-500">Vouchers</span>
+            Configuration <span className="text-sky-500">Système</span>
           </h1>
           <p className="text-sm md:text-base text-slate-500 font-medium mt-1">
-            Gérez les paramètres de génération et les limites réseau de TASCOWIFI.
+            Gérez les paramètres globaux et les forfaits de TASCOWIFI.
           </p>
         </div>
         
@@ -146,7 +176,7 @@ export default function ConfigAssistantPage() {
           ) : (
             <Save className="mr-2 h-5 w-5" />
           )}
-          Enregistrer les paramètres
+          Enregistrer
         </Button>
       </motion.div>
 
@@ -155,10 +185,10 @@ export default function ConfigAssistantPage() {
         <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
           <CardHeader className="p-8 border-b border-slate-50">
             <CardTitle className="text-xl font-black flex items-center gap-2">
-              <Ticket className="h-5 w-5 text-sky-500" />
+              <Monitor className="h-5 w-5 text-sky-500" />
               Paramètres Globaux
             </CardTitle>
-            <CardDescription>Définissez les règles de génération et les limites réseau par défaut.</CardDescription>
+            <CardDescription>Définissez les règles de sécurité et de génération.</CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-8">
             
@@ -169,16 +199,58 @@ export default function ConfigAssistantPage() {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe Admin Actuel / Nouveau</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Mot de passe Admin</Label>
                   <Input 
                     type="password"
-                    placeholder="Laisser vide pour désactiver le verrouillage" 
+                    placeholder="Laisser vide pour désactiver" 
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     className="rounded-xl h-12 border-slate-100 font-bold" 
                   />
-                  <p className="text-[10px] text-slate-400 font-medium italic">Un mot de passe vide désactive l'écran de verrouillage au démarrage.</p>
                 </div>
+              </div>
+            </div>
+
+            <Separator className="bg-slate-50" />
+
+            {/* Forfaits personnalisés */}
+            <div className="space-y-6">
+              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                <Layers className="h-4 w-4 text-sky-500" /> Gestion des Forfaits
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <AnimatePresence mode="popLayout">
+                  {plans.map((plan) => (
+                    <motion.div 
+                      key={plan.id}
+                      initial={{ opacity: 0, scale: 0.9 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.9 }}
+                      className="flex items-center gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-100"
+                    >
+                      <Input 
+                        value={plan.label}
+                        onChange={(e) => updatePlanLabel(plan.id, e.target.value)}
+                        className="rounded-xl h-10 border-white bg-white font-bold text-sm"
+                      />
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => removePlan(plan.id)}
+                        className="text-slate-400 hover:text-destructive hover:bg-destructive/5"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+                <Button 
+                  variant="outline" 
+                  onClick={addPlan}
+                  className="rounded-2xl h-16 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-bold"
+                >
+                  <Plus className="mr-2 h-5 w-5" /> Ajouter un forfait
+                </Button>
               </div>
             </div>
 
@@ -191,7 +263,7 @@ export default function ConfigAssistantPage() {
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Préfixe par défaut</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Préfixe</Label>
                   <Input 
                     placeholder="Ex: TW-" 
                     value={codePrefix}
@@ -200,75 +272,46 @@ export default function ConfigAssistantPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Longueur du code (partie aléatoire)</Label>
+                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Longueur</Label>
                   <Input 
                     type="number" 
                     value={codeLength}
                     onChange={(e) => setCodeLength(e.target.value)}
                     min="4" 
                     max="12"
-                    placeholder="Nombre de caractères" 
                     className="rounded-xl h-12 border-slate-100 font-bold" 
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                  Jeu de caractères autorisés
-                </Label>
+                <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Caractères autorisés</Label>
                 <Input 
                   value={allowedChars}
                   onChange={(e) => handleAllowedCharsChange(e.target.value)}
-                  placeholder="Ex: 0123456789ABCDEF" 
                   className="rounded-xl h-12 border-slate-100 font-bold" 
                 />
-                <p className="text-[10px] text-slate-400 font-medium italic">Saisissez les caractères à utiliser pour la génération des codes (doublons interdits).</p>
               </div>
             </div>
 
             <Separator className="bg-slate-50" />
 
-            {/* Reconnexion Automatique */}
+            {/* Mac Auth */}
             <div className="space-y-6">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                <Zap className="h-4 w-4 text-sky-500" /> Reconnexion Automatique (MAC Auth)
+                <Zap className="h-4 w-4 text-sky-500" /> Reconnexion Automatique
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 md:col-span-2">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                      <Shield className="h-4 w-4 text-slate-400" /> Activer l'Authentification MAC
-                    </p>
-                    <p className="text-xs text-slate-500 font-medium">Mémorise l'appareil pour éviter de resaisir le code à chaque déconnexion.</p>
-                  </div>
-                  <Switch 
-                    checked={macAuthEnabled} 
-                    onCheckedChange={setMacAuthEnabled} 
-                  />
+              <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                <div className="space-y-0.5">
+                  <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-slate-400" /> Activer l'Authentification MAC
+                  </p>
+                  <p className="text-xs text-slate-500 font-medium">Mémorise l'appareil pour éviter de resaisir le code.</p>
                 </div>
-              </div>
-            </div>
-
-            <Separator className="bg-slate-50" />
-
-            {/* Contrôle d'Accès */}
-            <div className="space-y-6">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                <Monitor className="h-4 w-4 text-sky-500" /> Contrôle d'Accès
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Appareils simultanés autorisés</Label>
-                  <Input 
-                    type="number" 
-                    value={maxDevices}
-                    onChange={(e) => setMaxDevices(e.target.value)}
-                    min="1" 
-                    className="rounded-xl h-12 border-slate-100 font-bold" 
-                  />
-                  <p className="text-[10px] text-slate-400 font-medium">Nombre maximal de périphériques connectés avec le même code.</p>
-                </div>
+                <Switch 
+                  checked={macAuthEnabled} 
+                  onCheckedChange={setMacAuthEnabled} 
+                />
               </div>
             </div>
           </CardContent>

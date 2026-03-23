@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Plus, 
@@ -24,31 +25,55 @@ import {
 } from '@/components/ui/select';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirestore, useDoc } from '@/firebase';
-import { generateVoucherCode, PLAN_MAPPING } from '@/lib/voucher-utils';
+import { generateVoucherCode } from '@/lib/voucher-utils';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
 
 export function CreateVoucherForm() {
   const [isGenerating, setIsGenerating] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState('1h');
+  const [selectedPlanId, setSelectedPlanId] = useState('');
   const [quantity, setQuantity] = useState(1);
   const db = useFirestore();
   const { toast } = useToast();
 
-  // Récupération de la configuration pour la structure des codes
+  // Récupération de la configuration pour la structure des codes et les forfaits
   const configRef = useMemo(() => doc(db, 'settings', 'admin'), [db]);
   const { data: config } = useDoc(configRef);
 
+  // Forfaits par défaut si aucun n'est configuré
+  const plans = useMemo(() => {
+    if (config?.plans && config.plans.length > 0) {
+      return config.plans;
+    }
+    return [
+      { id: '1h', label: '1 Heure' },
+      { id: '3h', label: '3 Heures' },
+      { id: '24h', label: '24 Heures' },
+      { id: '7d', label: '7 Jours' }
+    ];
+  }, [config]);
+
+  // Sélectionner le premier plan par défaut au chargement
+  useEffect(() => {
+    if (plans.length > 0 && !selectedPlanId) {
+      setSelectedPlanId(plans[0].id);
+    }
+  }, [plans, selectedPlanId]);
+
   const handleGenerate = async () => {
+    if (!selectedPlanId) return;
+    
     setIsGenerating(true);
     
     try {
       const qty = Math.max(1, Math.min(quantity, 50)); 
-      
       const length = config?.codeLength || 6;
       const prefix = config?.codePrefix || '';
       const chars = config?.allowedChars || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      
+      const selectedPlan = plans.find(p => p.id === selectedPlanId);
+      const planLabel = selectedPlan ? selectedPlan.label : 'Forfait Inconnu';
 
       for (let i = 0; i < qty; i++) {
         const code = generateVoucherCode(length, prefix, chars);
@@ -56,7 +81,7 @@ export function CreateVoucherForm() {
         
         const voucherData = {
           id: code,
-          plan: PLAN_MAPPING[selectedPlan],
+          plan: planLabel,
           status: 'ACTIF',
           user: 'CLIENT', 
           createdAt: new Date().toISOString(),
@@ -75,7 +100,7 @@ export function CreateVoucherForm() {
 
       toast({
         title: "Succès !",
-        description: `${qty} voucher(s) généré(s) avec succès.`,
+        description: `${qty} voucher(s) généré(s) avec succès pour le forfait : ${planLabel}.`,
       });
       
     } catch (err) {
@@ -121,15 +146,16 @@ export function CreateVoucherForm() {
             <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
               <Cpu className="h-3 w-3" /> Type de Forfait
             </Label>
-            <Select defaultValue="1h" onValueChange={setSelectedPlan} value={selectedPlan}>
+            <Select onValueChange={setSelectedPlanId} value={selectedPlanId}>
               <SelectTrigger className="h-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]">
                 <SelectValue placeholder="Sélectionner un plan" />
               </SelectTrigger>
               <SelectContent className="rounded-[28px] border-white/60 shadow-2xl backdrop-blur-3xl bg-white/90 p-2 border-[1.5px]">
-                <SelectItem value="1h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">1 Heure</SelectItem>
-                <SelectItem value="3h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">3 Heures</SelectItem>
-                <SelectItem value="24h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">24 Heures</SelectItem>
-                <SelectItem value="7d" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">7 Jours</SelectItem>
+                {plans.map((plan) => (
+                  <SelectItem key={plan.id} value={plan.id} className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">
+                    {plan.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -153,7 +179,7 @@ export function CreateVoucherForm() {
         <div className="pt-6">
           <Button 
             onClick={handleGenerate}
-            disabled={isGenerating}
+            disabled={isGenerating || !selectedPlanId}
             className="w-full h-20 rounded-[32px] text-xl font-black shadow-[0_20px_50px_rgba(14,165,233,0.4)] bg-sky-500/90 backdrop-blur-xl hover:bg-sky-600 border border-white/40 transition-all active:scale-[0.97] group relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <AnimatePresence mode="wait">

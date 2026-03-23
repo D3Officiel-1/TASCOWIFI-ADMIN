@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "Voucher": {
@@ -45,6 +46,17 @@
         "allowedChars": { "type": "string", "description": "Caractères autorisés pour la génération." },
         "macAuthEnabled": { "type": "boolean", "description": "Activer la mémorisation des adresses MAC." },
         "maxDevices": { "type": "number", "description": "Nombre maximal d'appareils par code." },
+        "plans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" }
+            }
+          },
+          "description": "Liste des forfaits WiFi personnalisés."
+        },
         "lastUpdated": { "type": "string", "format": "date-time" }
       }
     }
