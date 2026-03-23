@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  Wifi, 
   Ticket, 
   User, 
   Shield, 
@@ -87,12 +86,9 @@ export default function ConfigAssistantPage() {
         </Button>
       </motion.div>
 
-      <Tabs defaultValue="network" className="w-full">
+      <Tabs defaultValue="vouchers" className="w-full">
         <motion.div variants={itemVariants}>
           <TabsList className="bg-white p-1 rounded-2xl border border-slate-100 shadow-sm h-14 mb-8">
-            <TabsTrigger value="network" className="rounded-xl font-bold px-6 data-[state=active]:bg-sky-50 data-[state=active]:text-sky-500">
-              <Wifi className="h-4 w-4 mr-2" /> Réseau
-            </TabsTrigger>
             <TabsTrigger value="vouchers" className="rounded-xl font-bold px-6 data-[state=active]:bg-sky-50 data-[state=active]:text-sky-500">
               <Ticket className="h-4 w-4 mr-2" /> Vouchers
             </TabsTrigger>
@@ -104,44 +100,6 @@ export default function ConfigAssistantPage() {
             </TabsTrigger>
           </TabsList>
         </motion.div>
-
-        <TabsContent value="network" className="space-y-6">
-          <motion.div variants={itemVariants}>
-            <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
-              <CardContent className="p-8 space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Nom du Réseau (SSID)</Label>
-                    <Input defaultValue="TASCOWIFI_HOTSPOT" className="rounded-xl h-12 border-slate-100 font-bold" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Canal de Diffusion</Label>
-                    <Select defaultValue="auto">
-                      <SelectTrigger className="rounded-xl h-12 border-slate-100 font-bold">
-                        <SelectValue placeholder="Sélectionner un canal" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        <SelectItem value="auto">Automatique</SelectItem>
-                        <SelectItem value="1">Canal 1 (2.4GHz)</SelectItem>
-                        <SelectItem value="6">Canal 6 (2.4GHz)</SelectItem>
-                        <SelectItem value="11">Canal 11 (2.4GHz)</SelectItem>
-                        <SelectItem value="36">Canal 36 (5GHz)</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100">
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-slate-900">Isolation Client</p>
-                    <p className="text-xs text-slate-500 font-medium">Empêche les clients de communiquer entre eux.</p>
-                  </div>
-                  <Switch defaultChecked />
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
-        </TabsContent>
 
         <TabsContent value="vouchers" className="space-y-6">
           <motion.div variants={itemVariants}>
