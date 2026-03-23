@@ -99,11 +99,37 @@ export default function ApiDocsPage() {
   };
 
   const examples = {
-    curl: `curl -X POST ${apiEndpoint} \\
-  -H "Content-Type: application/json" \\
-  -d '{"code": "VOTRE-CODE"}'`,
+    html: `<!-- Formulaire de vérification simple -->
+<form id="voucherVerifyForm">
+  <input type="text" id="vCode" placeholder="Code Voucher">
+  <button type="submit">Vérifier</button>
+</form>
+
+<script>
+  document.getElementById('voucherVerifyForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const code = document.getElementById('vCode').value;
     
-    javascript: `// Utilisation avec Fetch API
+    try {
+      const response = await fetch('${apiEndpoint}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code })
+      });
+      const data = await response.json();
+      
+      if (data.valid) {
+        alert('Code Valide ! Forfait : ' + data.plan);
+      } else {
+        alert('Erreur : ' + data.error);
+      }
+    } catch (err) {
+      alert('Erreur de connexion au serveur');
+    }
+  };
+</script>`,
+
+    javascript: `// Utilisation avec Fetch API moderne
 async function verifyVoucher(code) {
   const response = await fetch('${apiEndpoint}', {
     method: 'POST',
@@ -155,7 +181,11 @@ $result = curl_exec($ch);
 curl_close($ch);
 
 echo $result;
-?>`
+?>`,
+
+    curl: `curl -X POST ${apiEndpoint} \\
+  -H "Content-Type: application/json" \\
+  -d '{"code": "VOTRE-CODE"}'`
   };
 
   return (
@@ -278,8 +308,9 @@ echo $result;
           <CardDescription className="font-medium">Implémentez la vérification dans votre langage préféré.</CardDescription>
         </CardHeader>
         <CardContent className="p-8">
-          <Tabs defaultValue="javascript" className="w-full">
-            <TabsList className="grid grid-cols-2 md:grid-cols-5 h-auto p-1 bg-slate-50 rounded-2xl mb-6">
+          <Tabs defaultValue="html" className="w-full">
+            <TabsList className="grid grid-cols-3 md:grid-cols-6 h-auto p-1 bg-slate-50 rounded-2xl mb-6">
+              <TabsTrigger value="html" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">HTML</TabsTrigger>
               <TabsTrigger value="javascript" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">JS (Fetch)</TabsTrigger>
               <TabsTrigger value="nodejs" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Node.js</TabsTrigger>
               <TabsTrigger value="python" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Python</TabsTrigger>
