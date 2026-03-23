@@ -30,7 +30,10 @@ import {
   KeyRound,
   Type as FontIcon,
   Play,
-  Maximize2
+  Maximize2,
+  Globe,
+  AppWindow,
+  Download as DownloadIcon
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -54,6 +57,13 @@ interface PaymentButton {
   id: string;
   label: string;
   url: string;
+}
+
+interface ExtraLink {
+  id: string;
+  label: string;
+  url: string;
+  type: 'web' | 'apple' | 'android';
 }
 
 type CardDesign = 'glass' | 'minimalist' | 'dark' | 'cyberpunk';
@@ -94,6 +104,8 @@ export default function PortalEditorPage() {
     { id: 'pay1', label: 'Payer par Mobile Money', url: '#' }
   ]);
 
+  const [extraLinks, setExtraLinks] = useState<ExtraLink[]>([]);
+
   const resetDesign = () => {
     setBrandName('TASCOWIFI');
     setPrimaryColor('#0ea5e9');
@@ -115,6 +127,7 @@ export default function PortalEditorPage() {
       { id: '2', label: '3 Heures', price: '200 FCFA' }
     ]);
     setPaymentButtons([{ id: 'pay1', label: 'Payer par Mobile Money', url: '#' }]);
+    setExtraLinks([]);
     toast({
       title: "Réinitialisé",
       description: "Les paramètres par défaut ont été restaurés.",
@@ -155,6 +168,19 @@ export default function PortalEditorPage() {
     setPaymentButtons(paymentButtons.map(p => p.id === id ? { ...p, [field]: value } : p));
   };
 
+  const addExtraLink = () => {
+    const newId = Math.random().toString(36).substr(2, 9);
+    setExtraLinks([...extraLinks, { id: newId, label: 'Site Web', url: '#', type: 'web' }]);
+  };
+
+  const removeExtraLink = (id: string) => {
+    setExtraLinks(extraLinks.filter(l => l.id !== id));
+  };
+
+  const updateExtraLink = (id: string, field: keyof ExtraLink, value: string) => {
+    setExtraLinks(extraLinks.map(l => l.id === id ? { ...l, [field]: value } : l));
+  };
+
   const captivePortalHtml = useMemo(() => {
     const isWide = cardWidth > 450;
     const plansHtml = displayPlans.map(plan => `
@@ -165,6 +191,11 @@ export default function PortalEditorPage() {
 
     const paymentsHtml = paymentButtons.map(btn => `
         <a href="${btn.url}" class="btn-payment">${btn.label}</a>`).join('');
+
+    const linksHtml = extraLinks.map(link => `
+        <a href="${link.url}" class="btn-extra-link">
+            <span>${link.label}</span>
+        </a>`).join('');
 
     const promoVideoHtml = promoVideoUrl ? `
         <div class="promo-video-wrapper" style="margin-top: 25px; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid rgba(128,128,128,0.1);">
@@ -335,7 +366,8 @@ export default function PortalEditorPage() {
             margin-bottom: 10px;
         }
         .btn:hover { opacity: 0.9; }
-        .payment-list { 
+        
+        .payment-list, .links-list { 
             margin-top: 20px; 
             border-top: 1px dashed rgba(128, 128, 128, 0.2); 
             padding-top: 20px; 
@@ -343,7 +375,8 @@ export default function PortalEditorPage() {
             grid-template-columns: ${isWide ? '1fr 1fr' : '1fr'}; 
             gap: 10px; 
         }
-        .btn-payment {
+        
+        .btn-payment, .btn-extra-link {
             display: block;
             background: transparent;
             color: var(--primary);
@@ -354,8 +387,10 @@ export default function PortalEditorPage() {
             text-decoration: none;
             font-size: 14px;
             transition: all 0.2s;
+            text-align: center;
         }
-        .btn-payment:hover { background: var(--primary); color: #fff; }
+        .btn-payment:hover, .btn-extra-link:hover { background: var(--primary); color: #fff; }
+        
         .footer { margin-top: 25px; font-size: 10px; opacity: 0.5; text-transform: uppercase; letter-spacing: 1px; width: 100%; grid-column: span ${isWide ? 2 : 1}; }
     </style>
 </head>
@@ -383,13 +418,17 @@ export default function PortalEditorPage() {
             ${paymentsHtml}
         </div>
 
+        <div class="links-list">
+            ${linksHtml}
+        </div>
+
         ${promoVideoHtml}
 
         <div class="footer">Powered by TASCOWIFI</div>
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl, cardWidth]);
+  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl, cardWidth, extraLinks]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -571,6 +610,25 @@ export default function PortalEditorPage() {
                             style={{ borderColor: primaryColor, color: primaryColor }}
                           >
                             {btn.label}
+                          </Button>
+                        ))}
+                      </div>
+
+                      <div className={cn(
+                        "mt-6 pt-6 border-t border-dashed border-white/10 grid gap-2",
+                        cardWidth > 450 ? "grid-cols-2" : "grid-cols-1"
+                      )}>
+                        {extraLinks.map((link) => (
+                          <Button 
+                            key={link.id}
+                            variant="outline"
+                            className="w-full h-10 rounded-xl font-bold border-2 text-[10px] bg-transparent flex items-center justify-center gap-2"
+                            style={{ borderColor: primaryColor, color: primaryColor }}
+                          >
+                            {link.type === 'web' && <Globe className="h-3 w-3" />}
+                            {link.type === 'apple' && <Smartphone className="h-3 w-3" />}
+                            {link.type === 'android' && <DownloadIcon className="h-3 w-3" />}
+                            {link.label}
                           </Button>
                         ))}
                       </div>
@@ -1000,6 +1058,82 @@ export default function PortalEditorPage() {
                     className="w-full rounded-2xl h-14 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-black text-[10px] uppercase tracking-widest"
                   >
                     <Plus className="mr-2 h-4 w-4" /> Ajouter un moyen de paiement
+                  </Button>
+                </div>
+              </div>
+
+              {/* SECTION LIENS & APPS */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-3">
+                   <Badge className="bg-sky-100 text-sky-600 border-none font-black px-3 py-1 rounded-full text-[9px] uppercase tracking-widest">
+                     <AppWindow className="h-3 w-3 mr-1.5" /> Liens & Applications
+                   </Badge>
+                   <div className="h-px flex-1 bg-slate-50" />
+                </div>
+                
+                <div className="space-y-3">
+                  <AnimatePresence mode="popLayout">
+                    {extraLinks.map((link) => (
+                      <motion.div 
+                        key={link.id}
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        className="p-5 bg-white rounded-[28px] border border-slate-100 space-y-4 shadow-sm"
+                      >
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Select 
+                              value={link.type} 
+                              onValueChange={(val: any) => updateExtraLink(link.id, 'type', val)}
+                            >
+                              <SelectTrigger className="h-7 w-24 rounded-lg text-[8px] font-black uppercase">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent className="rounded-xl">
+                                <SelectItem value="web" className="text-[10px] font-bold">SITE WEB</SelectItem>
+                                <SelectItem value="apple" className="text-[10px] font-bold">APP STORE</SelectItem>
+                                <SelectItem value="android" className="text-[10px] font-bold">PLAY STORE</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            onClick={() => removeExtraLink(link.id)}
+                            className="h-7 w-7 text-slate-300 hover:text-destructive"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                        <div className="space-y-3">
+                          <div className="space-y-1.5">
+                            <Label className="text-[9px] font-black uppercase text-slate-400 ml-1">Libellé du bouton</Label>
+                            <Input 
+                              value={link.label}
+                              onChange={(e) => updateExtraLink(link.id, 'label', e.target.value)}
+                              className="h-10 rounded-xl border-slate-100 bg-slate-50/50 font-bold text-xs"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[9px] font-black uppercase text-slate-400 ml-1">URL</Label>
+                            <Input 
+                              value={link.url}
+                              onChange={(e) => updateExtraLink(link.id, 'url', e.target.value)}
+                              className="h-10 rounded-xl border-slate-100 bg-slate-50/50 font-bold text-xs"
+                            />
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                  
+                  <Button 
+                    variant="outline" 
+                    onClick={addExtraLink}
+                    className="w-full rounded-2xl h-14 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-black text-[10px] uppercase tracking-widest"
+                  >
+                    <Plus className="mr-2 h-4 w-4" /> Ajouter un lien / application
                   </Button>
                 </div>
               </div>
