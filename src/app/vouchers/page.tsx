@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -5,13 +6,13 @@ import { motion } from 'framer-motion';
 import { 
   Zap, 
   QrCode,
-  Download,
   Trash2,
   Clock,
   Search,
   Filter,
   Printer,
-  Check
+  Check,
+  Banknote
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -49,13 +50,6 @@ const itemVariants = {
     opacity: 1,
     transition: { type: 'spring', stiffness: 100, damping: 12 }
   }
-};
-
-const PLAN_ORDER: Record<string, number> = {
-  '1 Heure': 1,
-  '3 Heures': 2,
-  '24 Heures': 3,
-  '7 Jours': 4,
 };
 
 export default function VouchersPage() {
@@ -126,8 +120,6 @@ export default function VouchersPage() {
     return acc;
   }, {} as Record<string, typeof unusedVouchers>);
 
-  const sortedPlanTypes = Object.keys(vouchersByPlan).sort((a, b) => (PLAN_ORDER[a] || 99) - (PLAN_ORDER[b] || 99));
-
   // Composant réutilisable pour le rendu d'un ticket lors de l'impression
   const TicketPrintView = ({ v }: { v: any }) => (
     <div className="border-r border-b border-dashed border-slate-400 p-3 flex flex-col items-center gap-1 break-inside-avoid bg-white h-32 justify-center relative overflow-hidden">
@@ -144,19 +136,19 @@ export default function VouchersPage() {
         </div>
       )}
 
-      <div className="w-full flex justify-between items-start mb-1">
+      <div className="w-full flex justify-between items-start mb-0.5">
         <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
-        <p className="text-[6px] font-bold text-sky-50 uppercase leading-none">{v.user}</p>
+        <p className="text-[6px] font-black text-sky-600 uppercase leading-none">{v.price || '0 FCFA'}</p>
       </div>
 
       <div className="text-center w-full py-1">
-        <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
-        <div className="text-sm font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1.5 rounded-sm border border-slate-100 shadow-sm">
+        <p className="text-[5px] font-black text-slate-300 uppercase tracking-widest mb-0.5">ACCÈS WIFI</p>
+        <div className="text-sm font-mono font-black text-slate-900 tracking-tight bg-slate-50 py-1 rounded-sm border border-slate-100 shadow-sm">
           {v.id}
         </div>
       </div>
 
-      <div className="text-center mt-1">
+      <div className="text-center mt-0.5">
         <p className="text-[5px] font-medium text-slate-400 leading-tight italic">
           Saisissez ce code sur <br/> la page de connexion.
         </p>
@@ -252,6 +244,10 @@ export default function VouchersPage() {
                         </div>
                         <div>
                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{v.plan}</p>
+                          <div className="flex items-center gap-1 mt-0.5">
+                            <Banknote className="h-3 w-3 text-sky-400" />
+                            <span className="text-[10px] font-black text-sky-500">{v.price || '0 FCFA'}</span>
+                          </div>
                         </div>
                       </div>
                       <Badge className={`shadow-none rounded-lg text-[10px] font-black px-2.5 py-1 ${
@@ -321,8 +317,8 @@ export default function VouchersPage() {
           </div>
         ) : printTarget === 'all' ? (
           /* Impression par lot */
-          sortedPlanTypes.map((plan, pIdx) => (
-            <div key={plan} className={cn("w-full mb-0", pIdx < sortedPlanTypes.length - 1 ? "break-after-page" : "")}>
+          Object.keys(vouchersByPlan).map((plan, pIdx) => (
+            <div key={plan} className={cn("w-full mb-0", pIdx < Object.keys(vouchersByPlan).length - 1 ? "break-after-page" : "")}>
               <div className="text-center py-6 border-b border-dashed border-slate-300">
                 <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase">TASCOWIFI - TICKETS {plan.toUpperCase()}</h1>
                 <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">

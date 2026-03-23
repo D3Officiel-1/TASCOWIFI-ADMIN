@@ -4,18 +4,17 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  Ticket, 
   Shield, 
   Save,
   RefreshCw,
   Type,
   Zap,
   Monitor,
-  Clock,
   Trash2,
   Lock,
   Plus,
-  Layers
+  Layers,
+  Banknote
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -49,6 +48,7 @@ const itemVariants = {
 interface Plan {
   id: string;
   label: string;
+  price: string;
 }
 
 export default function ConfigAssistantPage() {
@@ -67,10 +67,10 @@ export default function ConfigAssistantPage() {
   const [macAuthEnabled, setMacAuthEnabled] = useState(true);
   const [maxDevices, setMaxDevices] = useState('1');
   const [plans, setPlans] = useState<Plan[]>([
-    { id: '1h', label: '1 Heure' },
-    { id: '3h', label: '3 Heures' },
-    { id: '24h', label: '24 Heures' },
-    { id: '7d', label: '7 Jours' }
+    { id: '1h', label: '1 Heure', price: '100 FCFA' },
+    { id: '3h', label: '3 Heures', price: '200 FCFA' },
+    { id: '24h', label: '24 Heures', price: '500 FCFA' },
+    { id: '7d', label: '7 Jours', price: '2000 FCFA' }
   ]);
 
   // Mise à jour des states locaux quand les données Firestore arrivent
@@ -95,15 +95,15 @@ export default function ConfigAssistantPage() {
 
   const addPlan = () => {
     const newId = `plan-${Date.now()}`;
-    setPlans([...plans, { id: newId, label: 'Nouveau Forfait' }]);
+    setPlans([...plans, { id: newId, label: 'Nouveau Forfait', price: '0 FCFA' }]);
   };
 
   const removePlan = (id: string) => {
     setPlans(plans.filter(p => p.id !== id));
   };
 
-  const updatePlanLabel = (id: string, label: string) => {
-    setPlans(plans.map(p => p.id === id ? { ...p, label } : p));
+  const updatePlan = (id: string, field: keyof Plan, value: string) => {
+    setPlans(plans.map(p => p.id === id ? { ...p, [field]: value } : p));
   };
 
   const handleSave = () => {
@@ -155,14 +155,13 @@ export default function ConfigAssistantPage() {
       animate="visible"
       className="max-w-5xl mx-auto space-y-8"
     >
-      {/* Header Section */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
           <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
             Configuration <span className="text-sky-500">Système</span>
           </h1>
           <p className="text-sm md:text-base text-slate-500 font-medium mt-1">
-            Gérez les paramètres globaux et les forfaits de TASCOWIFI.
+            Gérez les paramètres globaux, les forfaits et les prix de TASCOWIFI.
           </p>
         </div>
         
@@ -180,7 +179,6 @@ export default function ConfigAssistantPage() {
         </Button>
       </motion.div>
 
-      {/* Main Configuration Content */}
       <motion.div variants={itemVariants}>
         <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
           <CardHeader className="p-8 border-b border-slate-50">
@@ -188,11 +186,10 @@ export default function ConfigAssistantPage() {
               <Monitor className="h-5 w-5 text-sky-500" />
               Paramètres Globaux
             </CardTitle>
-            <CardDescription>Définissez les règles de sécurité et de génération.</CardDescription>
+            <CardDescription>Définissez les règles de sécurité, de génération et de prix.</CardDescription>
           </CardHeader>
           <CardContent className="p-8 space-y-8">
             
-            {/* Sécurité Console */}
             <div className="space-y-6">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
                 <Lock className="h-4 w-4 text-sky-500" /> Sécurité Console
@@ -213,12 +210,11 @@ export default function ConfigAssistantPage() {
 
             <Separator className="bg-slate-50" />
 
-            {/* Forfaits personnalisés */}
             <div className="space-y-6">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                <Layers className="h-4 w-4 text-sky-500" /> Gestion des Forfaits
+                <Layers className="h-4 w-4 text-sky-500" /> Gestion des Forfaits & Prix
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-4">
                 <AnimatePresence mode="popLayout">
                   {plans.map((plan) => (
                     <motion.div 
@@ -226,28 +222,44 @@ export default function ConfigAssistantPage() {
                       initial={{ opacity: 0, scale: 0.9 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.9 }}
-                      className="flex items-center gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-100"
+                      className="grid grid-cols-1 md:grid-cols-3 items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100"
                     >
-                      <Input 
-                        value={plan.label}
-                        onChange={(e) => updatePlanLabel(plan.id, e.target.value)}
-                        className="rounded-xl h-10 border-white bg-white font-bold text-sm"
-                      />
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        onClick={() => removePlan(plan.id)}
-                        className="text-slate-400 hover:text-destructive hover:bg-destructive/5"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] font-black uppercase text-slate-400">Libellé</Label>
+                        <Input 
+                          value={plan.label}
+                          onChange={(e) => updatePlan(plan.id, 'label', e.target.value)}
+                          className="rounded-xl h-10 border-white bg-white font-bold text-sm"
+                        />
+                      </div>
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] font-black uppercase text-slate-400 flex items-center gap-1">
+                          <Banknote className="h-3 w-3" /> Prix
+                        </Label>
+                        <Input 
+                          value={plan.price}
+                          onChange={(e) => updatePlan(plan.id, 'price', e.target.value)}
+                          className="rounded-xl h-10 border-white bg-white font-bold text-sm"
+                          placeholder="Ex: 500 FCFA"
+                        />
+                      </div>
+                      <div className="flex justify-end pt-5 md:pt-0">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => removePlan(plan.id)}
+                          className="text-slate-400 hover:text-destructive hover:bg-destructive/5 rounded-xl"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </motion.div>
                   ))}
                 </AnimatePresence>
                 <Button 
                   variant="outline" 
                   onClick={addPlan}
-                  className="rounded-2xl h-16 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-bold"
+                  className="w-full rounded-2xl h-16 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-bold"
                 >
                   <Plus className="mr-2 h-5 w-5" /> Ajouter un forfait
                 </Button>
@@ -256,7 +268,6 @@ export default function ConfigAssistantPage() {
 
             <Separator className="bg-slate-50" />
 
-            {/* Génération de codes */}
             <div className="space-y-6">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
                 <Type className="h-4 w-4 text-sky-500" /> Structure des Codes
@@ -296,7 +307,6 @@ export default function ConfigAssistantPage() {
 
             <Separator className="bg-slate-50" />
 
-            {/* Mac Auth */}
             <div className="space-y-6">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
                 <Zap className="h-4 w-4 text-sky-500" /> Reconnexion Automatique

@@ -8,6 +8,7 @@
       "properties": {
         "id": { "type": "string", "description": "Code d'accès alphanumérique généré." },
         "plan": { "type": "string", "description": "Durée du forfait (ex: 1 Heure)." },
+        "price": { "type": "string", "description": "Prix de vente du ticket." },
         "status": { 
           "type": "string", 
           "enum": ["ACTIF", "EXPIRÉ", "EN ATTENTE"],
@@ -52,10 +53,11 @@
             "type": "object",
             "properties": {
               "id": { "type": "string" },
-              "label": { "type": "string" }
+              "label": { "type": "string" },
+              "price": { "type": "string" }
             }
           },
-          "description": "Liste des forfaits WiFi personnalisés."
+          "description": "Liste des forfaits WiFi personnalisés avec prix."
         },
         "lastUpdated": { "type": "string", "format": "date-time" }
       }

@@ -10,7 +10,8 @@ import {
   ShieldCheck,
   Cpu,
   ArrowRight,
-  RefreshCw
+  RefreshCw,
+  Banknote
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -47,10 +48,10 @@ export function CreateVoucherForm() {
       return config.plans;
     }
     return [
-      { id: '1h', label: '1 Heure' },
-      { id: '3h', label: '3 Heures' },
-      { id: '24h', label: '24 Heures' },
-      { id: '7d', label: '7 Jours' }
+      { id: '1h', label: '1 Heure', price: '100 FCFA' },
+      { id: '3h', label: '3 Heures', price: '200 FCFA' },
+      { id: '24h', label: '24 Heures', price: '500 FCFA' },
+      { id: '7d', label: '7 Jours', price: '2000 FCFA' }
     ];
   }, [config]);
 
@@ -74,6 +75,7 @@ export function CreateVoucherForm() {
       
       const selectedPlan = plans.find(p => p.id === selectedPlanId);
       const planLabel = selectedPlan ? selectedPlan.label : 'Forfait Inconnu';
+      const planPrice = selectedPlan ? (selectedPlan.price || '0 FCFA') : '0 FCFA';
 
       for (let i = 0; i < qty; i++) {
         const code = generateVoucherCode(length, prefix, chars);
@@ -82,6 +84,7 @@ export function CreateVoucherForm() {
         const voucherData = {
           id: code,
           plan: planLabel,
+          price: planPrice,
           status: 'ACTIF',
           user: 'CLIENT', 
           createdAt: new Date().toISOString(),
@@ -111,6 +114,8 @@ export function CreateVoucherForm() {
       }, 1000);
     }
   };
+
+  const currentPlan = plans.find(p => p.id === selectedPlanId);
 
   return (
     <Card className="border-none shadow-[0_30px_90px_rgba(14,165,233,0.15)] bg-white/40 backdrop-blur-[40px] rounded-[48px] overflow-hidden border border-white/60 relative group">
@@ -153,7 +158,10 @@ export function CreateVoucherForm() {
               <SelectContent className="rounded-[28px] border-white/60 shadow-2xl backdrop-blur-3xl bg-white/90 p-2 border-[1.5px]">
                 {plans.map((plan) => (
                   <SelectItem key={plan.id} value={plan.id} className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">
-                    {plan.label}
+                    <div className="flex flex-col">
+                      <span>{plan.label}</span>
+                      <span className="text-[10px] text-slate-400 font-bold">{plan.price}</span>
+                    </div>
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -175,6 +183,16 @@ export function CreateVoucherForm() {
             />
           </div>
         </div>
+
+        {currentPlan && (
+          <div className="flex items-center justify-between p-4 bg-sky-50/50 rounded-2xl border border-sky-100/50">
+            <div className="flex items-center gap-3">
+              <Banknote className="h-5 w-5 text-sky-500" />
+              <span className="text-sm font-bold text-slate-600">Prix unitaire</span>
+            </div>
+            <span className="text-lg font-black text-sky-600">{currentPlan.price || 'Gratuit'}</span>
+          </div>
+        )}
 
         <div className="pt-6">
           <Button 
