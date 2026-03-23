@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
@@ -71,6 +70,12 @@ export default function ConfigAssistantPage() {
       setMaxDevices(config.maxDevices?.toString() || '1');
     }
   }, [config]);
+
+  const handleAllowedCharsChange = (value: string) => {
+    // Filtrer les doublons en conservant l'ordre d'apparition
+    const uniqueChars = Array.from(new Set(value)).join('');
+    setAllowedChars(uniqueChars);
+  };
 
   const handleSave = () => {
     setIsSaving(true);
@@ -214,11 +219,11 @@ export default function ConfigAssistantPage() {
                 </Label>
                 <Input 
                   value={allowedChars}
-                  onChange={(e) => setAllowedChars(e.target.value)}
+                  onChange={(e) => handleAllowedCharsChange(e.target.value)}
                   placeholder="Ex: 0123456789ABCDEF" 
                   className="rounded-xl h-12 border-slate-100 font-bold" 
                 />
-                <p className="text-[10px] text-slate-400 font-medium italic">Saisissez les caractères à utiliser pour la génération des codes.</p>
+                <p className="text-[10px] text-slate-400 font-medium italic">Saisissez les caractères à utiliser pour la génération des codes (doublons interdits).</p>
               </div>
             </div>
 
