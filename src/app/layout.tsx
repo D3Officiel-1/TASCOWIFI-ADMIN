@@ -24,19 +24,15 @@ export default function RootLayout({
           children
         ) : (
           <div className="flex flex-col md:flex-row h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible">
-            {/* Tablet Sidebar (Visible only on md screens, hidden on lg and mobile) */}
-            <div className="hidden md:block lg:hidden print:hidden">
-              <BarreNavTablette />
-            </div>
+            {/* Barre latérale spécifique à la tablette (visible uniquement sur md) */}
+            <BarreNavTablette />
             
             <main className="flex-1 flex flex-col min-w-0 relative h-full print:block print:h-auto overflow-hidden">
-              {/* Desktop Horizontal Header (Top Navigation) */}
-              <div className="hidden lg:block print:hidden">
-                <BarreNavOrdinateur />
-              </div>
+              {/* Barre supérieure spécifique à l'ordinateur (visible uniquement sur lg+) */}
+              <BarreNavOrdinateur />
 
-              {/* Scrollable Content Area */}
-              <div className="flex-1 overflow-y-auto bg-slate-50/30 scroll-smooth h-full print:bg-white print:overflow-visible print:block print:h-auto">
+              {/* Zone de contenu défilante */}
+              <div className="flex-1 overflow-y-auto bg-slate-50/30 scroll-smooth print:bg-white print:overflow-visible print:block print:h-auto">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={pathname}
@@ -52,10 +48,8 @@ export default function RootLayout({
               </div>
             </main>
 
-            {/* Mobile Bottom Navigation */}
-            <div className="print:hidden">
-              <BarreNavMobile />
-            </div>
+            {/* Navigation Mobile (bas d'écran) */}
+            <BarreNavMobile />
           </div>
         )}
       </body>
