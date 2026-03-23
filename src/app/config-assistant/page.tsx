@@ -57,6 +57,8 @@ export default function ConfigAssistantPage() {
   const [codePrefix, setCodePrefix] = useState('');
   const [codeLength, setCodeLength] = useState('6');
   const [allowedChars, setAllowedChars] = useState('0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  const [macAuthEnabled, setMacAuthEnabled] = useState(true);
+  const [maxDevices, setMaxDevices] = useState('1');
 
   // Mise à jour des states locaux quand les données Firestore arrivent
   useEffect(() => {
@@ -65,6 +67,8 @@ export default function ConfigAssistantPage() {
       setCodePrefix(config.codePrefix || '');
       setCodeLength(config.codeLength?.toString() || '6');
       setAllowedChars(config.allowedChars || '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      setMacAuthEnabled(config.macAuthEnabled !== undefined ? config.macAuthEnabled : true);
+      setMaxDevices(config.maxDevices?.toString() || '1');
     }
   }, [config]);
 
@@ -76,6 +80,8 @@ export default function ConfigAssistantPage() {
       codePrefix: codePrefix,
       codeLength: parseInt(codeLength) || 6,
       allowedChars: allowedChars,
+      macAuthEnabled: macAuthEnabled,
+      maxDevices: parseInt(maxDevices) || 1,
       lastUpdated: serverTimestamp(),
     };
 
@@ -231,7 +237,10 @@ export default function ConfigAssistantPage() {
                     </p>
                     <p className="text-xs text-slate-500 font-medium">Mémorise l'appareil pour éviter de resaisir le code à chaque déconnexion.</p>
                   </div>
-                  <Switch defaultChecked />
+                  <Switch 
+                    checked={macAuthEnabled} 
+                    onCheckedChange={setMacAuthEnabled} 
+                  />
                 </div>
               </div>
             </div>
@@ -246,7 +255,13 @@ export default function ConfigAssistantPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Appareils simultanés autorisés</Label>
-                  <Input type="number" defaultValue="1" min="1" className="rounded-xl h-12 border-slate-100 font-bold" />
+                  <Input 
+                    type="number" 
+                    value={maxDevices}
+                    onChange={(e) => setMaxDevices(e.target.value)}
+                    min="1" 
+                    className="rounded-xl h-12 border-slate-100 font-bold" 
+                  />
                   <p className="text-[10px] text-slate-400 font-medium">Nombre maximal de périphériques connectés avec le même code.</p>
                 </div>
               </div>

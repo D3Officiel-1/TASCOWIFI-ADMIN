@@ -45,6 +45,8 @@
         "codePrefix": { "type": "string", "description": "Préfixe des codes vouchers (ex: TW-)." },
         "codeLength": { "type": "number", "description": "Longueur de la partie aléatoire du code." },
         "allowedChars": { "type": "string", "description": "Caractères autorisés pour la génération." },
+        "macAuthEnabled": { "type": "boolean", "description": "Activer la mémorisation des adresses MAC." },
+        "maxDevices": { "type": "number", "description": "Nombre maximal d'appareils par code." },
         "lastUpdated": { "type": "string", "format": "date-time" }
       }
     }
