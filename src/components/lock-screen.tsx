@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound, Fingerprint, Cpu } from 'lucide-react';
+import { Lock, Unlock, ShieldCheck, ArrowRight, KeyRound, Cpu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
@@ -230,12 +230,8 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
           </form>
 
           {/* Liens Discrets / Aide */}
-          <div className="mt-8 flex items-center justify-between w-full px-2">
+          <div className="mt-8 flex justify-center w-full px-2">
             <button className="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-sky-500 transition-colors">Mot de passe oublié ?</button>
-            <div className="flex items-center gap-2">
-              <Fingerprint className="h-4 w-4 text-slate-300" />
-              <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ID Tactile Prêt</span>
-            </div>
           </div>
         </CardContainer>
 
