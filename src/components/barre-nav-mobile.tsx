@@ -7,7 +7,8 @@ import {
   LayoutDashboard, 
   Ticket, 
   Palette, 
-  Settings
+  Settings,
+  Map
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Lottie from 'lottie-react';
@@ -47,6 +48,7 @@ const activeTabPulse = {
 const navItems = [
   { label: 'Accueil', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Vouchers', href: '/vouchers', icon: Ticket },
+  { label: 'Zones', href: '/zones', icon: Map },
   { label: 'Portail', href: '/portal-editor', icon: Palette },
   { label: 'Réglages', href: '/config-assistant', icon: Settings },
 ];
@@ -68,7 +70,7 @@ export function BarreNavMobile() {
         initial={{ y: 100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', damping: 25, stiffness: 120 }}
-        className="relative flex items-center w-full max-w-[340px] h-16 bg-sky-500/40 backdrop-blur-[12px] shadow-[0_20px_50px_rgba(14,165,233,0.3)] rounded-[40px] border border-white/30 overflow-hidden pointer-events-auto"
+        className="relative flex items-center w-full max-w-[400px] h-16 bg-sky-500/40 backdrop-blur-[12px] shadow-[0_20px_50px_rgba(14,165,233,0.3)] rounded-[40px] border border-white/30 overflow-hidden pointer-events-auto"
       >
         {/* Sélecteur Liquide Magnétique */}
         <motion.div 
