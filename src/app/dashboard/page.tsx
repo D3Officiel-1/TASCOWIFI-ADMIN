@@ -12,7 +12,8 @@ import {
   RefreshCcw,
   Clock,
   ArrowRight,
-  Signal
+  Signal,
+  Map
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -110,12 +111,19 @@ export default function DashboardPage() {
 
   const { data: recentVouchers, loading: loadingVouchers } = useCollection(recentVouchersQuery);
 
-  // Requête pour le total des vouchers (sans limite pour le compteur)
+  // Requête pour le total des vouchers
   const allVouchersQuery = useMemoFirebase(() => {
     return collection(db, 'vouchers');
   }, [db]);
 
   const { data: allVouchers } = useCollection(allVouchersQuery);
+
+  // Requête pour les zones
+  const zonesQuery = useMemoFirebase(() => {
+    return collection(db, 'zones');
+  }, [db]);
+
+  const { data: zones } = useCollection(zonesQuery);
 
   const stats = [
     {
@@ -135,10 +143,10 @@ export default function DashboardPage() {
       lightColor: 'bg-sky-50'
     },
     {
-      title: 'Bornes',
-      value: '24/25',
-      change: 'Stable',
-      icon: Wifi,
+      title: 'Zones',
+      value: zones?.length.toString() || '0',
+      change: 'Actives',
+      icon: Map,
       color: 'bg-sky-400',
       lightColor: 'bg-sky-50'
     },
@@ -178,7 +186,7 @@ export default function DashboardPage() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px] p-0 bg-transparent border-none shadow-none">
               <CreateVoucherForm />
-            </DialogContent>
+            </motion.div>
           </Dialog>
         </div>
       </motion.div>
