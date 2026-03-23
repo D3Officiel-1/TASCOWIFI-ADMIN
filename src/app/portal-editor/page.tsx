@@ -424,7 +424,7 @@ export default function PortalEditorPage() {
 
         ${promoVideoHtml}
 
-        <div class="footer">Powered by TASCOWIFI</div>
+        <div class="footer">Crée par D3 Officiel</div>
     </div>
 </body>
 </html>`;
@@ -650,7 +650,7 @@ export default function PortalEditorPage() {
                         "mt-6 text-[9px] font-black opacity-30 uppercase tracking-widest",
                         cardWidth > 450 && "col-span-2"
                       )}>
-                        Powered by TASCOWIFI
+                        Crée par D3 Officiel
                       </div>
                     </div>
                   </div>
