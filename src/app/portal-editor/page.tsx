@@ -423,78 +423,83 @@ export default function PortalEditorPage() {
               )}
             </div>
 
-            <TabsContent value="design" className="mt-0 flex-1 relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-100">
-              <div className={cn(
-                "mx-auto h-full transition-all duration-500 relative",
-                viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : viewMode === 'tablet' ? "max-w-[768px]" : "w-full"
-              )}>
-                {bgType === 'video' && videoUrl ? (
-                  <video 
-                    autoPlay 
-                    muted 
-                    loop 
-                    playsInline 
-                    className="absolute inset-0 w-full h-full object-cover z-0"
-                    key={videoUrl}
-                  >
-                    <source src={videoUrl} type="video/mp4" />
-                  </video>
-                ) : (
-                  <motion.div 
-                    className="absolute inset-0 z-0"
-                    animate={bgType === 'animated' ? {
-                      backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
-                    } : {}}
-                    transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
-                    style={currentBgStyle}
-                  />
+            <div className="flex-1 flex items-center justify-center overflow-hidden bg-slate-50/50 rounded-[48px] p-4">
+              <TabsContent 
+                value="design" 
+                className={cn(
+                  "mt-0 relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-100 transition-all duration-500 mx-auto",
+                  viewMode === 'mobile' ? "w-[375px] h-[667px]" : viewMode === 'tablet' ? "w-[768px] h-[1024px]" : "w-full h-full"
                 )}
-                
-                <div className="w-full h-full flex items-center justify-center p-4 md:p-8 overflow-y-auto relative z-10 scrollbar-hide">
-                  <div className={cn(
-                    "p-6 md:p-10 transition-all duration-300 w-[90%] max-w-[400px] text-center border relative",
-                    currentCardClasses
-                  )}>
-                    <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
-                    <h2 className="text-xl font-black mb-2">{brandName}</h2>
-                    <p className="opacity-70 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
-                    
-                    <div className="space-y-2 mb-6">
-                      {displayPlans.map((plan) => (
-                        <div key={plan.id} className="bg-white/10 p-3 rounded-xl border border-white/10 flex justify-between items-center">
-                            <span className="text-[9px] font-black uppercase opacity-60 tracking-widest">{plan.label}</span>
-                            <span className="text-xs font-black" style={{ color: primaryColor }}>{plan.price}</span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <Button 
-                      className="w-full h-12 rounded-xl font-black text-white shadow-lg mb-4"
-                      style={{ backgroundColor: primaryColor }}
+              >
+                <div className="w-full h-full relative overflow-hidden">
+                  {bgType === 'video' && videoUrl ? (
+                    <video 
+                      autoPlay 
+                      muted 
+                      loop 
+                      playsInline 
+                      className="absolute inset-0 w-full h-full object-cover z-0"
+                      key={videoUrl}
                     >
-                      {buttonText}
-                    </Button>
+                      <source src={videoUrl} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <motion.div 
+                      className="absolute inset-0 z-0"
+                      animate={bgType === 'animated' ? {
+                        backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+                      } : {}}
+                      transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
+                      style={currentBgStyle}
+                    />
+                  )}
+                  
+                  <div className="w-full h-full flex items-center justify-center p-4 md:p-8 overflow-y-auto relative z-10 scrollbar-hide">
+                    <div className={cn(
+                      "p-6 md:p-10 transition-all duration-300 w-[90%] max-w-[400px] text-center border relative",
+                      currentCardClasses
+                    )}>
+                      <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
+                      <h2 className="text-xl font-black mb-2">{brandName}</h2>
+                      <p className="opacity-70 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
+                      
+                      <div className="space-y-2 mb-6">
+                        {displayPlans.map((plan) => (
+                          <div key={plan.id} className="bg-white/10 p-3 rounded-xl border border-white/10 flex justify-between items-center">
+                              <span className="text-[9px] font-black uppercase opacity-60 tracking-widest">{plan.label}</span>
+                              <span className="text-xs font-black" style={{ color: primaryColor }}>{plan.price}</span>
+                          </div>
+                        ))}
+                      </div>
 
-                    <div className="space-y-2 border-t border-dashed border-white/20 pt-6">
-                      {paymentButtons.map((btn) => (
-                        <Button 
-                          key={btn.id}
-                          variant="outline"
-                          className="w-full h-10 rounded-xl font-bold border-2 text-xs bg-transparent"
-                          style={{ borderColor: primaryColor, color: primaryColor }}
-                        >
-                          {btn.label}
-                        </Button>
-                      ))}
-                    </div>
+                      <Button 
+                        className="w-full h-12 rounded-xl font-black text-white shadow-lg mb-4"
+                        style={{ backgroundColor: primaryColor }}
+                      >
+                        {buttonText}
+                      </Button>
 
-                    <div className="mt-6 text-[9px] font-black opacity-30 uppercase tracking-widest">
-                      Powered by TASCOWIFI
+                      <div className="space-y-2 border-t border-dashed border-white/20 pt-6">
+                        {paymentButtons.map((btn) => (
+                          <Button 
+                            key={btn.id}
+                            variant="outline"
+                            className="w-full h-10 rounded-xl font-bold border-2 text-xs bg-transparent"
+                            style={{ borderColor: primaryColor, color: primaryColor }}
+                          >
+                            {btn.label}
+                          </Button>
+                        ))}
+                      </div>
+
+                      <div className="mt-6 text-[9px] font-black opacity-30 uppercase tracking-widest">
+                        Powered by TASCOWIFI
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            </TabsContent>
+              </TabsContent>
+            </div>
 
             <TabsContent value="code" className="mt-0 flex-1 min-h-0">
               <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-slate-900 h-full flex flex-col">
