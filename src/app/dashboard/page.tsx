@@ -41,6 +41,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { EmojiOracle } from '@/components/emoji-oracle';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 const data = [
   { name: '00:00', value: 400, baseline: 300 },
