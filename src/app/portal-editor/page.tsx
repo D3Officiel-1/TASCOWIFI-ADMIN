@@ -15,7 +15,9 @@ import {
   RefreshCw,
   Image as ImageIcon,
   Type,
-  Check
+  Check,
+  Banknote,
+  Clock
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -37,6 +39,8 @@ export default function PortalEditorPage() {
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
+  const [planName, setPlanName] = useState('1 Heure');
+  const [planPrice, setPlanPrice] = useState('100 FCFA');
 
   const captivePortalHtml = useMemo(() => {
     return `<!DOCTYPE html>
@@ -67,7 +71,19 @@ export default function PortalEditorPage() {
         }
         .logo { width: 80px; margin-bottom: 20px; }
         h1 { font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
-        p { color: #64748b; font-size: 14px; margin-bottom: 30px; }
+        p { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+        .plan-box {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+        }
+        .plan-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .plan-value { font-size: 16px; font-weight: 800; color: var(--primary); }
         .btn {
             background: var(--primary);
             color: white;
@@ -88,6 +104,12 @@ export default function PortalEditorPage() {
         <img src="${logoUrl}" alt="Logo" class="logo">
         <h1>${brandName}</h1>
         <p>${welcomeMessage}</p>
+        
+        <div class="plan-box">
+            <span class="plan-label">${planName}</span>
+            <span class="plan-value">${planPrice}</span>
+        </div>
+
         <form action="$PORTAL_ACTION$" method="post">
             <input type="hidden" name="auth_user" value="guest">
             <input type="hidden" name="auth_pass" value="guest">
@@ -98,7 +120,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, welcomeMessage, buttonText, logoUrl]);
+  }, [brandName, primaryColor, welcomeMessage, buttonText, logoUrl, planName, planPrice]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -126,6 +148,8 @@ export default function PortalEditorPage() {
             setPrimaryColor('#0ea5e9');
             setWelcomeMessage('Accès Internet Gratuit');
             setButtonText('Se Connecter');
+            setPlanName('1 Heure');
+            setPlanPrice('100 FCFA');
           }}>
             <RefreshCw className="mr-2 h-4 w-4" /> Réinitialiser
           </Button>
@@ -202,6 +226,31 @@ export default function PortalEditorPage() {
                   />
                 </div>
 
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                      <Clock className="h-3 w-3" /> Forfait
+                    </Label>
+                    <Input 
+                      value={planName}
+                      onChange={(e) => setPlanName(e.target.value)}
+                      placeholder="Ex: 1 Heure"
+                      className="rounded-xl border-slate-100 font-bold"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                      <Banknote className="h-3 w-3" /> Prix
+                    </Label>
+                    <Input 
+                      value={planPrice}
+                      onChange={(e) => setPlanPrice(e.target.value)}
+                      placeholder="Ex: 100 FCFA"
+                      className="rounded-xl border-slate-100 font-bold"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
                     <Zap className="h-3 w-3" /> Texte du Bouton
@@ -261,7 +310,13 @@ export default function PortalEditorPage() {
                   <div className="bg-white p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-slate-100">
                     <img src={logoUrl} alt="Logo Preview" className="w-20 mx-auto mb-6" />
                     <h2 className="text-2xl font-black text-slate-900 mb-2">{brandName}</h2>
-                    <p className="text-slate-400 font-medium mb-8 text-sm">{welcomeMessage}</p>
+                    <p className="text-slate-400 font-medium mb-6 text-sm">{welcomeMessage}</p>
+                    
+                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-8 flex justify-between items-center">
+                        <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{planName}</span>
+                        <span className="text-sm font-black text-sky-500">{planPrice}</span>
+                    </div>
+
                     <Button 
                       className="w-full h-14 rounded-2xl font-black text-white shadow-lg shadow-sky-500/20"
                       style={{ backgroundColor: primaryColor }}
