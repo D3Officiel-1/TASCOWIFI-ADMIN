@@ -28,7 +28,8 @@ import {
   Sparkles,
   MousePointer2,
   KeyRound,
-  Type as FontIcon
+  Type as FontIcon,
+  Play
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -78,6 +79,9 @@ export default function PortalEditorPage() {
   const [voucherBorderRadius, setVoucherBorderRadius] = useState('12');
   const [voucherTextColor, setVoucherTextColor] = useState('#0f172a');
 
+  // État pour la vidéo promotionnelle en bas de carte
+  const [promoVideoUrl, setPromoVideoUrl] = useState('');
+
   const [displayPlans, setDisplayPlans] = useState<PlanDisplay[]>([
     { id: '1', label: '1 Heure', price: '100 FCFA' },
     { id: '2', label: '3 Heures', price: '200 FCFA' }
@@ -101,6 +105,7 @@ export default function PortalEditorPage() {
     setVoucherBgColor('#ffffff');
     setVoucherBorderRadius('12');
     setVoucherTextColor('#0f172a');
+    setPromoVideoUrl('');
     setDisplayPlans([
       { id: '1', label: '1 Heure', price: '100 FCFA' },
       { id: '2', label: '3 Heures', price: '200 FCFA' }
@@ -155,6 +160,11 @@ export default function PortalEditorPage() {
 
     const paymentsHtml = paymentButtons.map(btn => `
         <a href="${btn.url}" class="btn-payment">${btn.label}</a>`).join('');
+
+    const promoVideoHtml = promoVideoUrl ? `
+        <div class="promo-video-wrapper" style="margin-top: 25px; border-radius: 16px; overflow: hidden; background: #000; border: 1px solid rgba(128,128,128,0.1);">
+            <video src="${promoVideoUrl}" controls style="width: 100%; display: block;"></video>
+        </div>` : '';
 
     let backgroundStyle = '';
     let videoTag = '';
@@ -358,11 +368,13 @@ export default function PortalEditorPage() {
             ${paymentsHtml}
         </div>
 
+        ${promoVideoHtml}
+
         <div class="footer">Powered by TASCOWIFI</div>
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor]);
+  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor, promoVideoUrl]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -541,6 +553,16 @@ export default function PortalEditorPage() {
                           </Button>
                         ))}
                       </div>
+
+                      {promoVideoUrl && (
+                        <div className="mt-6 rounded-2xl overflow-hidden border border-white/10 shadow-lg bg-black">
+                          <video 
+                            src={promoVideoUrl} 
+                            controls 
+                            className="w-full block"
+                          />
+                        </div>
+                      )}
 
                       <div className="mt-6 text-[9px] font-black opacity-30 uppercase tracking-widest">
                         Powered by TASCOWIFI
@@ -934,6 +956,34 @@ export default function PortalEditorPage() {
                   >
                     <Plus className="mr-2 h-4 w-4" /> Ajouter un moyen de paiement
                   </Button>
+                </div>
+              </div>
+
+              {/* SECTION VIDÉO */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-3">
+                   <Badge className="bg-sky-100 text-sky-600 border-none font-black px-3 py-1 rounded-full text-[9px] uppercase tracking-widest">
+                     <Video className="h-3 w-3 mr-1.5" /> Vidéo du portail
+                   </Badge>
+                   <div className="h-px flex-1 bg-slate-50" />
+                </div>
+                
+                <div className="space-y-4 bg-slate-50/30 p-6 rounded-[28px] border border-slate-100">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">URL Vidéo Promo (.mp4)</Label>
+                    <div className="relative group">
+                      <Play className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-300 group-focus-within:text-sky-500 transition-colors" />
+                      <Input 
+                        placeholder="https://exemple.com/promo.mp4"
+                        value={promoVideoUrl}
+                        onChange={(e) => setPromoVideoUrl(e.target.value)}
+                        className="h-11 pl-10 rounded-xl border-slate-200 bg-white font-bold text-sm"
+                      />
+                    </div>
+                    <p className="text-[9px] text-slate-400 font-medium italic mt-1 px-1">
+                      Cette vidéo s'affichera en bas de la carte de connexion (facultatif).
+                    </p>
+                  </div>
                 </div>
               </div>
 
