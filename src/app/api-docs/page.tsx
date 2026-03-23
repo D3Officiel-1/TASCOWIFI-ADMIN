@@ -71,8 +71,26 @@ export default function ApiDocsPage() {
       });
       const data = await response.json();
       setTestResult(data);
+      
+      if (response.ok && data.valid) {
+        toast({
+          title: "Succès !",
+          description: "Le voucher est valide et actif.",
+        });
+      } else if (!response.ok) {
+        toast({
+          variant: "destructive",
+          title: "Erreur",
+          description: data.error || "Une erreur est survenue lors du test.",
+        });
+      }
     } catch (error: any) {
       setTestResult({ valid: false, error: "Erreur de connexion", details: error.message });
+      toast({
+        variant: "destructive",
+        title: "Erreur réseau",
+        description: "Impossible de contacter l'API.",
+      });
     } finally {
       setIsTesting(false);
     }
@@ -133,12 +151,11 @@ export default function ApiDocsPage() {
 
       <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex gap-3 text-amber-800 text-sm">
         <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
-        <p className="font-medium italic">
-          <strong>Note importante :</strong> L'API est configurée pour fonctionner sur cet environnement : <code className="bg-amber-100 px-2 rounded">{baseUrl}</code>. Utilisez cette base pour vos appels.
+        <p className="font-medium">
+          <strong>Note de développement :</strong> L'API est actuellement accessible sur votre instance locale : <code className="bg-amber-100 px-2 rounded font-mono font-bold text-amber-900">{baseUrl}</code>. Utilisez cette URL pour vos tests externes.
         </p>
       </div>
 
-      {/* WIDGET DE TEST EN TEMPS RÉEL */}
       <Card className="border-none shadow-xl rounded-[40px] overflow-hidden bg-white border border-sky-100/50">
         <CardHeader className="p-8 bg-slate-900 text-white relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-[80px] -mr-32 -mt-32" />
@@ -191,7 +208,7 @@ export default function ApiDocsPage() {
                     "rounded-lg font-black text-[9px]",
                     testResult.valid ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-destructive/5 text-destructive border-destructive/10"
                   )}>
-                    {testResult.valid ? "200 OK" : testResult.error ? "ERREUR" : "RÉSULTAT"}
+                    {testResult.valid ? "200 OK" : "ERREUR"}
                   </Badge>
                 </div>
                 <div className="relative group">

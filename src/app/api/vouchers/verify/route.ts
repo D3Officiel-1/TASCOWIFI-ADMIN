@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
-import { initializeFirebase } from '@/firebase';
-import { doc, getDoc, Timestamp } from 'firebase/firestore';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getFirestore, doc, getDoc, Timestamp } from 'firebase/firestore';
+import { firebaseConfig } from '@/firebase/config';
+
+/**
+ * Initialisation sécurisée pour le serveur (API Route)
+ */
+function getDb() {
+  const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
+  return getFirestore(app);
+}
 
 /**
  * Endpoint de vérification de voucher.
@@ -8,19 +17,27 @@ import { doc, getDoc, Timestamp } from 'firebase/firestore';
  */
 export async function POST(request: Request) {
   try {
+    // Vérification du type de contenu
+    const contentType = request.headers.get('content-type');
+    if (!contentType || !contentType.includes('application/json')) {
+      return NextResponse.json({ 
+        valid: false, 
+        error: 'Le corps de la requête doit être au format JSON' 
+      }, { status: 400 });
+    }
+
     const body = await request.json();
     const { code } = body;
 
     if (!code) {
       return NextResponse.json({ 
         valid: false, 
-        error: 'Code requis' 
+        error: 'Le champ "code" est requis dans le JSON' 
       }, { status: 400 });
     }
 
-    // Initialisation de Firebase
-    const { firestore } = initializeFirebase();
-    const voucherRef = doc(firestore, 'vouchers', code);
+    const db = getDb();
+    const voucherRef = doc(db, 'vouchers', code);
     const voucherSnap = await getDoc(voucherRef);
 
     if (!voucherSnap.exists()) {
@@ -32,11 +49,10 @@ export async function POST(request: Request) {
 
     const data = voucherSnap.data();
 
-    // Transformation des données pour la sérialisation JSON (Timestamps -> ISO String)
+    // Transformation des données pour la sérialisation JSON
     const sanitizedData = {
       ...data,
       timestamp: data.timestamp instanceof Timestamp ? data.timestamp.toDate().toISOString() : data.timestamp,
-      createdAt: data.createdAt // Déjà une chaîne ISO normalement
     };
 
     // Vérification de l'état
@@ -59,10 +75,10 @@ export async function POST(request: Request) {
     });
 
   } catch (error: any) {
-    console.error('API Error:', error);
+    console.error('Erreur API Vouchers:', error);
     return NextResponse.json({ 
       valid: false,
-      error: 'Erreur interne', 
+      error: 'Erreur interne du serveur', 
       details: error.message 
     }, { status: 500 });
   }
