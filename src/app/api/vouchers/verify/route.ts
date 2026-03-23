@@ -12,6 +12,17 @@ function getDb() {
 }
 
 /**
+ * Gestionnaire GET pour fournir des instructions d'utilisation.
+ */
+export async function GET() {
+  return NextResponse.json({ 
+    message: 'Système de vérification TASCOWIFI actif.',
+    instruction: 'Utilisez la méthode POST avec un corps JSON pour vérifier un voucher.',
+    exemple_payload: { code: 'TW-XXXXXX' }
+  }, { status: 405 });
+}
+
+/**
  * Endpoint de vérification de voucher.
  * Reçoit un code et vérifie s'il existe et s'il est encore actif.
  */

@@ -96,6 +96,10 @@ export default function ApiDocsPage() {
     }
   };
 
+  const curlExample = `curl -X POST ${apiEndpoint} \\
+     -H "Content-Type: application/json" \\
+     -d '{"code": "${testCode || 'VOTRE-CODE'}"}'`;
+
   const htmlExample = `<!DOCTYPE html>
 <html>
 <head>
@@ -252,21 +256,19 @@ export default function ApiDocsPage() {
 
             <div className="space-y-3">
               <h3 className="text-sm font-black text-slate-900 flex items-center gap-2 uppercase tracking-widest">
-                <Terminal className="h-4 w-4 text-sky-500" /> Payload de la Requête
+                <Terminal className="h-4 w-4 text-sky-500" /> Exemple cURL
               </h3>
               <div className="relative group">
-                <pre className="p-4 bg-slate-50 rounded-2xl text-xs font-mono text-slate-600 border border-slate-100">
-{`{
-  "code": "TW-ABCD12"
-}`}
+                <pre className="p-6 bg-slate-50 rounded-2xl text-xs font-mono text-slate-600 border border-slate-100 overflow-x-auto">
+{curlExample}
                 </pre>
                 <Button 
                   variant="ghost" 
                   size="icon" 
-                  onClick={() => copyToClipboard('{\n  "code": "TW-ABCD12"\n}')} 
-                  className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+                  onClick={() => copyToClipboard(curlExample)} 
+                  className="absolute top-4 right-4 text-slate-400 hover:text-sky-500"
                 >
-                  <Copy className="h-3 w-3" />
+                  <Copy className="h-4 w-4" />
                 </Button>
               </div>
             </div>
