@@ -237,10 +237,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
           transition={{ delay: 1 }}
           className="mt-12 flex flex-col items-center gap-4"
         >
-          <div className="flex items-center gap-3 text-[10px] font-black text-slate-400 uppercase tracking-[0.3em]">
-            <ShieldCheck className="h-4 w-4 text-sky-500" />
-            <span>Tascowifi Core Security v2.5</span>
-          </div>
           <div className="flex gap-4">
             <div className="h-1 w-8 bg-sky-100 rounded-full" />
             <div className="h-1 w-8 bg-sky-500 rounded-full" />
