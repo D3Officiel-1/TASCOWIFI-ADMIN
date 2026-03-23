@@ -132,11 +132,17 @@ export default function DashboardPage() {
     return zones.reduce((acc, zone: any) => acc + (zone.distributorsCount || 0), 0);
   }, [zones]);
 
+  // Calcul du nombre total d'utilisateurs dans chaque zone
+  const totalClients = useMemo(() => {
+    if (!zones) return 0;
+    return zones.reduce((acc, zone: any) => acc + (zone.clients || 0), 0);
+  }, [zones]);
+
   const stats = [
     {
-      title: 'Clients',
-      value: '1,284',
-      change: '+12%',
+      title: 'Utilisateurs',
+      value: totalClients.toLocaleString(),
+      change: 'Total',
       icon: Users,
       color: 'bg-sky-500',
       lightColor: 'bg-sky-50'
