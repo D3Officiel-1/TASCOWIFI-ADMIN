@@ -1,10 +1,8 @@
-
 'use client';
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
-  Settings, 
   Wifi, 
   Ticket, 
   User, 
@@ -110,13 +108,6 @@ export default function ConfigAssistantPage() {
         <TabsContent value="network" className="space-y-6">
           <motion.div variants={itemVariants}>
             <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
-              <CardHeader className="p-8 border-b border-slate-50">
-                <CardTitle className="text-xl font-black flex items-center gap-2">
-                  <Wifi className="h-5 w-5 text-sky-500" />
-                  Paramètres Wi-Fi
-                </CardTitle>
-                <CardDescription>Configurez le nom du réseau et les protocoles de sécurité.</CardDescription>
-              </CardHeader>
               <CardContent className="p-8 space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
