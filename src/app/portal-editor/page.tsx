@@ -380,9 +380,9 @@ export default function PortalEditorPage() {
   return (
     <div className="max-w-[1600px] mx-auto lg:h-[calc(100vh-100px)] overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
-        {/* COLONNE GAUCHE : PROTOTYPE (HAUTEUR FIXE) */}
-        <div className="lg:col-span-7 flex flex-col gap-6 overflow-hidden">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col">
+        {/* COLONNE GAUCHE : PROTOTYPE (FIXE) */}
+        <div className="lg:col-span-7 flex flex-col gap-6 h-full overflow-hidden">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
             <div className="flex items-center justify-between mb-4 px-2 shrink-0">
               <TabsList className="bg-slate-100/50 rounded-2xl p-1 h-12 backdrop-blur-sm border border-slate-200/50">
                 <TabsTrigger value="design" className="rounded-xl font-black px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-sky-500">
@@ -504,7 +504,7 @@ export default function PortalEditorPage() {
               </TabsContent>
 
               <TabsContent value="code" className="mt-0 h-[700px] relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-900 w-full max-h-full">
-                <Card className="border-none shadow-none rounded-none bg-transparent h-full flex flex-col">
+                <Card className="border-none shadow-none rounded-none bg-transparent h-full flex flex-col overflow-hidden">
                   <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/50 backdrop-blur-md shrink-0">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-slate-800 rounded-lg">
@@ -521,7 +521,7 @@ export default function PortalEditorPage() {
                       </Button>
                     </div>
                   </div>
-                  <pre className="flex-1 p-8 text-xs font-mono text-emerald-400/90 overflow-y-auto leading-relaxed scrollbar-hide">
+                  <pre className="flex-1 p-8 text-xs font-mono text-emerald-400/90 overflow-y-auto leading-relaxed scrollbar-thin scrollbar-thumb-slate-800">
                     {captivePortalHtml}
                   </pre>
                 </Card>
@@ -554,7 +554,7 @@ export default function PortalEditorPage() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="p-8 space-y-10 flex-1 overflow-y-auto scrollbar-hide pb-20">
+            <CardContent className="flex-1 overflow-y-auto p-8 space-y-10 pb-20 custom-scrollbar">
               
               {/* SECTION APPARENCE */}
               <div className="space-y-6">
@@ -835,6 +835,19 @@ export default function PortalEditorPage() {
       <style jsx global>{`
         .cyberpunk-clip {
           clip-path: polygon(0 0, 95% 0, 100% 5%, 100% 100%, 5% 100%, 0 95%);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: #e2e8f0;
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: #cbd5e1;
         }
         .scrollbar-hide::-webkit-scrollbar {
           display: none;
