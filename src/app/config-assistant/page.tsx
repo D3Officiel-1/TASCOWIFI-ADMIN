@@ -18,7 +18,8 @@ import {
   Monitor,
   Clock,
   Trash2,
-  CalendarDays
+  CalendarDays,
+  MessageSquare
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,7 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -157,41 +159,23 @@ export default function ConfigAssistantPage() {
 
                 <Separator className="bg-slate-50" />
 
-                {/* Gestion des Quotas et Validité */}
+                {/* Redirection et Expérience */}
                 <div className="space-y-6">
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <Database className="h-4 w-4 text-sky-500" /> Quotas et Validité par Défaut
+                    <Globe className="h-4 w-4 text-sky-500" /> Redirection & Expérience de Connexion
                   </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="grid grid-cols-1 gap-6">
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Quota de données max</Label>
-                      <div className="flex gap-2">
-                        <Input type="number" defaultValue="500" className="rounded-xl h-12 border-slate-100 font-bold" />
-                        <Select defaultValue="MB">
-                          <SelectTrigger className="w-24 h-12 rounded-xl border-slate-100 font-bold">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent className="rounded-xl">
-                            <SelectItem value="MB">MB</SelectItem>
-                            <SelectItem value="GB">GB</SelectItem>
-                            <SelectItem value="unlimited">∞ Illimité</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">URL de Redirection (après login)</Label>
+                      <Input placeholder="https://www.google.com" className="rounded-xl h-12 border-slate-100 font-bold" />
+                      <p className="text-[10px] text-slate-400 font-medium">Page vers laquelle le client est envoyé automatiquement après avoir saisi son code.</p>
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                        <CalendarDays className="h-3 w-3" /> Déclenchement du Chrono
-                      </Label>
-                      <Select defaultValue="first-login">
-                        <SelectTrigger className="h-12 rounded-xl border-slate-100 font-bold">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="rounded-xl">
-                          <SelectItem value="first-login">Dès la première connexion</SelectItem>
-                          <SelectItem value="generation">Dès la création du ticket</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Message de Bienvenue personnalisé</Label>
+                      <Textarea 
+                        placeholder="Bienvenue sur le réseau TASCOWIFI ! Profitez de votre connexion." 
+                        className="rounded-xl border-slate-100 font-bold min-h-[100px] resize-none" 
+                      />
                     </div>
                   </div>
                 </div>
