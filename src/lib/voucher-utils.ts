@@ -1,10 +1,10 @@
-
 /**
  * Utilitaires pour la gestion des vouchers TASCOWIFI.
  */
 
 /**
  * Génère un code alphanumérique aléatoire avec un préfixe optionnel.
+ * Un tiret est inséré entre le préfixe et le code si un préfixe est présent.
  * @param length Longueur de la partie aléatoire.
  * @param prefix Préfixe à ajouter au début du code.
  * @param chars Jeu de caractères à utiliser (défaut alphanumérique).
@@ -19,7 +19,9 @@ export function generateVoucherCode(
   for (let i = 0; i < length; i++) {
     randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return `${prefix}${randomPart}`;
+  
+  // Ajoute un tiret si un préfixe est défini
+  return prefix ? `${prefix}-${randomPart}` : randomPart;
 }
 
 /**
