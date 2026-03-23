@@ -228,11 +228,6 @@ export function LockScreen({ onUnlock }: LockScreenProps) {
               />
             </Button>
           </form>
-
-          {/* Liens Discrets / Aide */}
-          <div className="mt-8 flex justify-center w-full px-2">
-            <button className="text-[10px] font-black text-slate-400 uppercase tracking-widest hover:text-sky-500 transition-colors">Mot de passe oublié ?</button>
-          </div>
         </CardContainer>
 
         {/* Footer Info */}
