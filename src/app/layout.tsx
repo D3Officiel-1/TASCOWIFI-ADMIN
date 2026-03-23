@@ -23,18 +23,19 @@ export default function RootLayout({
         {isSplash ? (
           children
         ) : (
-          <div className="flex h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible">
-            <div className="print:hidden">
+          <div className="flex flex-col lg:flex-row h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible">
+            {/* Tablet Sidebar (Visible only on md screens, hidden on lg and mobile) */}
+            <div className="hidden md:block lg:hidden print:hidden">
               <BarreNavTablette />
             </div>
             
-            <main className="flex-1 flex flex-col min-w-0 relative h-full print:block print:h-auto">
-              {/* Header fixe pour ordinateur */}
-              <div className="hidden lg:block bg-slate-50/30 px-8 pt-8 shrink-0 z-50 print:hidden">
+            <main className="flex-1 flex flex-col min-w-0 relative h-full print:block print:h-auto overflow-hidden">
+              {/* Desktop Horizontal Header (Top Navigation) */}
+              <div className="hidden lg:block print:hidden">
                 <BarreNavOrdinateur />
               </div>
 
-              {/* Zone de contenu défilante */}
+              {/* Scrollable Content Area */}
               <div className="flex-1 overflow-y-auto bg-slate-50/30 scroll-smooth h-full print:bg-white print:overflow-visible print:block print:h-auto">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -51,6 +52,7 @@ export default function RootLayout({
               </div>
             </main>
 
+            {/* Mobile Bottom Navigation */}
             <div className="print:hidden">
               <BarreNavMobile />
             </div>
