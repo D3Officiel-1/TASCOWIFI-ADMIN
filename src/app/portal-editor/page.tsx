@@ -76,6 +76,27 @@ export default function PortalEditorPage() {
     { id: 'pay1', label: 'Payer par Mobile Money', url: '#' }
   ]);
 
+  const resetDesign = () => {
+    setBrandName('TASCOWIFI');
+    setPrimaryColor('#0ea5e9');
+    setSecondaryColor('#6366f1');
+    setBgType('solid');
+    setCardDesign('glass');
+    setVideoUrl('');
+    setWelcomeMessage('Accès Internet Gratuit');
+    setButtonText('Se Connecter');
+    setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
+    setDisplayPlans([
+      { id: '1', label: '1 Heure', price: '100 FCFA' },
+      { id: '2', label: '3 Heures', price: '200 FCFA' }
+    ]);
+    setPaymentButtons([{ id: 'pay1', label: 'Payer par Mobile Money', url: '#' }]);
+    toast({
+      title: "Réinitialisé",
+      description: "Les paramètres par défaut ont été restaurés.",
+    });
+  };
+
   const addDisplayPlan = () => {
     const newId = Math.random().toString(36).substr(2, 9);
     setDisplayPlans([...displayPlans, { id: newId, label: 'Nouveau Forfait', price: '0 FCFA' }]);
@@ -364,27 +385,6 @@ export default function PortalEditorPage() {
             Personnalisez votre page de connexion pour pfSense, MikroTik ou OpenWRT.
           </p>
         </div>
-        
-        <div className="flex items-center gap-3">
-          <Button variant="outline" className="rounded-2xl h-12 border-slate-100 font-bold" onClick={() => {
-            setBrandName('TASCOWIFI');
-            setPrimaryColor('#0ea5e9');
-            setSecondaryColor('#6366f1');
-            setBgType('solid');
-            setCardDesign('glass');
-            setVideoUrl('');
-            setWelcomeMessage('Accès Internet Gratuit');
-            setButtonText('Se Connecter');
-            setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
-            setDisplayPlans([
-              { id: '1', label: '1 Heure', price: '100 FCFA' },
-              { id: '2', label: '3 Heures', price: '200 FCFA' }
-            ]);
-            setPaymentButtons([{ id: 'pay1', label: 'Payer par Mobile Money', url: '#' }]);
-          }}>
-            <RefreshCw className="mr-2 h-4 w-4" /> Réinitialiser
-          </Button>
-        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-160px)] px-4">
@@ -537,11 +537,21 @@ export default function PortalEditorPage() {
         <div className="lg:col-span-5 h-full overflow-y-auto pr-2 pb-10 scrollbar-hide">
           <Card className="border-none shadow-sm rounded-[32px] bg-white overflow-hidden">
             <CardHeader className="p-8 border-b border-slate-50">
-              <CardTitle className="flex items-center gap-3 text-xl font-black">
-                <Settings2 className="h-6 w-6 text-sky-500" />
-                Configuration
-              </CardTitle>
-              <CardDescription>Ajustez l'apparence et le contenu de votre portail.</CardDescription>
+              <div className="flex items-center justify-between">
+                <CardTitle className="flex items-center gap-3 text-xl font-black">
+                  <Settings2 className="h-6 w-6 text-sky-500" />
+                  Configuration
+                </CardTitle>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="rounded-xl border-slate-100 font-bold text-xs" 
+                  onClick={resetDesign}
+                >
+                  <RefreshCw className="mr-2 h-3 w-3" /> Réinitialiser
+                </Button>
+              </div>
+              <CardDescription className="mt-1">Ajustez l'apparence et le contenu de votre portail.</CardDescription>
             </CardHeader>
             <CardContent className="p-8 space-y-8">
               <div className="space-y-6">
