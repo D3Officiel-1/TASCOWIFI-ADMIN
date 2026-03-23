@@ -35,7 +35,7 @@ export default function ApiDocsPage() {
   const [testCode, setTestCode] = useState('');
   const [testResult, setTestResult] = useState<any>(null);
   const [isTesting, setIsTesting] = useState(false);
-  const [baseUrl, setBaseUrl] = useState('https://tascowifi.app');
+  const [baseUrl, setBaseUrl] = useState('');
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -83,9 +83,13 @@ export default function ApiDocsPage() {
     try {
       const response = await fetch('/api/vouchers/verify', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
         body: JSON.stringify({ code: testCode })
       });
+      
       const data = await response.json();
       setTestResult(data);
       
@@ -100,13 +104,19 @@ export default function ApiDocsPage() {
           title: "Erreur",
           description: data.error || "Une erreur est survenue lors du test.",
         });
+      } else if (data.message) {
+        toast({
+          variant: "destructive",
+          title: "Code Invalide",
+          description: data.message,
+        });
       }
     } catch (error: any) {
       setTestResult({ valid: false, error: "Erreur de connexion", details: error.message });
       toast({
         variant: "destructive",
         title: "Erreur réseau",
-        description: "Impossible de contacter l'API.",
+        description: "Impossible de contacter l'API. Vérifiez que le serveur est actif.",
       });
     } finally {
       setIsTesting(false);
@@ -115,15 +125,24 @@ export default function ApiDocsPage() {
 
   const examples = {
     html: `<!-- Formulaire de vérification simple -->
-<form id="voucherVerifyForm">
-  <input type="text" id="vCode" placeholder="Code Voucher">
-  <button type="submit">Vérifier</button>
-</form>
+<div style="font-family: sans-serif; max-width: 400px; margin: 20px auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+  <h3 style="margin-top:0">Vérifier mon Voucher</h3>
+  <form id="voucherVerifyForm">
+    <input type="text" id="vCode" placeholder="Code Voucher (ex: TW-ABCD12)" style="width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:5px;">
+    <button type="submit" style="width:100%; padding:10px; background:#0ea5e9; color:white; border:none; border-radius:5px; cursor:pointer;">Vérifier</button>
+  </form>
+  <div id="result" style="margin-top:15px; font-size:14px; padding:10px; border-radius:5px; display:none;"></div>
+</div>
 
 <script>
   document.getElementById('voucherVerifyForm').onsubmit = async (e) => {
     e.preventDefault();
     const code = document.getElementById('vCode').value;
+    const resultDiv = document.getElementById('result');
+    
+    resultDiv.style.display = 'block';
+    resultDiv.style.background = '#f8fafc';
+    resultDiv.innerText = 'Vérification en cours...';
     
     try {
       const response = await fetch('${apiEndpoint}', {
@@ -134,26 +153,36 @@ export default function ApiDocsPage() {
       const data = await response.json();
       
       if (data.valid) {
-        alert('Code Valide ! Forfait : ' + data.plan);
+        resultDiv.style.background = '#f0fdf4';
+        resultDiv.style.color = '#166534';
+        resultDiv.innerText = '✅ Code Valide ! Forfait : ' + data.plan + ' (' + data.price + ')';
       } else {
-        alert('Erreur : ' + data.error);
+        resultDiv.style.background = '#fef2f2';
+        resultDiv.style.color = '#991b1b';
+        resultDiv.innerText = '❌ Erreur : ' + (data.error || data.message || 'Code invalide');
       }
     } catch (err) {
-      alert('Erreur de connexion au serveur');
+      resultDiv.style.background = '#fef2f2';
+      resultDiv.style.color = '#991b1b';
+      resultDiv.innerText = '⚠️ Erreur de connexion au serveur : ' + err.message;
     }
   };
 </script>`,
 
     javascript: `// Utilisation avec Fetch API moderne
 async function verifyVoucher(code) {
-  const response = await fetch('${apiEndpoint}', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ code: code })
-  });
-  const data = await response.json();
-  console.log(data);
-  return data;
+  try {
+    const response = await fetch('${apiEndpoint}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    });
+    const data = await response.json();
+    console.log(data);
+    return data;
+  } catch (error) {
+    console.error('Erreur réseau:', error);
+  }
 }`,
 
     nodejs: `const fetch = require('node-fetch');
@@ -179,8 +208,11 @@ url = "${apiEndpoint}"
 payload = {"code": "VOTRE-CODE"}
 headers = {"Content-Type": "application/json"}
 
-response = requests.post(url, data=json.dumps(payload), headers=headers)
-print(response.json())`,
+try:
+    response = requests.post(url, data=json.dumps(payload), headers=headers)
+    print(response.json())
+except Exception as e:
+    print(f"Erreur: {e}")`,
 
     php: `<?php
 $url = "${apiEndpoint}";
@@ -193,9 +225,12 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 
 $result = curl_exec($ch);
+if(curl_errno($ch)) {
+    echo 'Erreur :' . curl_error($ch);
+} else {
+    echo $result;
+}
 curl_close($ch);
-
-echo $result;
 ?>`,
 
     curl: `curl -X POST ${apiEndpoint} \\
@@ -234,7 +269,7 @@ echo $result;
       <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex gap-3 text-amber-800 text-sm">
         <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
         <p className="font-medium">
-          <strong>Note de développement :</strong> L'API est actuellement accessible sur votre instance locale : <code className="bg-amber-100 px-2 rounded font-mono font-bold text-amber-900">{baseUrl}</code>.
+          <strong>Note CORS :</strong> L'API autorise maintenant les requêtes cross-origin (`*`). L'URL actuelle est : <code className="bg-amber-100 px-2 rounded font-mono font-bold text-amber-900">{baseUrl}</code>.
         </p>
       </div>
 
@@ -291,7 +326,7 @@ echo $result;
                     "rounded-lg font-black text-[9px]",
                     testResult.valid ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-destructive/5 text-destructive border-destructive/10"
                   )}>
-                    {testResult.valid ? "200 OK" : "ERREUR"}
+                    {testResult.valid ? "200 OK" : "INFO/ERREUR"}
                   </Badge>
                 </div>
                 <div className="relative group">
@@ -409,13 +444,14 @@ echo $result;
             </div>
             <div className="space-y-4">
               <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                <Badge className="bg-destructive/5 text-destructive border-none font-black text-[9px]">403 / 404</Badge> Erreur
+                <Badge className="bg-destructive/5 text-destructive border-none font-black text-[9px]">200 / 404</Badge> Info / Erreur
               </h3>
               <pre className="p-4 bg-red-50 rounded-2xl text-[11px] font-mono text-red-700 border border-red-100">
 {`{
   "valid": false,
-  "error": "Voucher inexistant",
-  "status": "EXPIRÉ" (optionnel)
+  "error": "Voucher inexistant"
+  // OU
+  "message": "Ce code est déjà utilisé ou expiré"
 }`}
               </pre>
             </div>

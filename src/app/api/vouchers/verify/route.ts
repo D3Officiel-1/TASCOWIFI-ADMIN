@@ -11,18 +11,21 @@ function getDb() {
   return getFirestore(app);
 }
 
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  'Access-Control-Max-Age': '86400',
+};
+
 /**
  * Gestionnaire OPTIONS pour les requêtes de pré-vérification (CORS Preflight)
+ * Indispensable pour que le navigateur autorise le POST depuis un autre domaine.
  */
 export async function OPTIONS() {
   return new NextResponse(null, {
     status: 204,
-    headers: {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-      'Access-Control-Max-Age': '86400',
-    },
+    headers: corsHeaders,
   });
 }
 
@@ -35,8 +38,8 @@ export async function GET() {
     instruction: 'Utilisez la méthode POST avec un corps JSON pour vérifier un voucher.',
     exemple_payload: { code: 'TW-XXXXXX' }
   }, { 
-    status: 405,
-    headers: { 'Access-Control-Allow-Origin': '*' }
+    status: 200,
+    headers: corsHeaders 
   });
 }
 
@@ -45,12 +48,6 @@ export async function GET() {
  * Reçoit un code et vérifie s'il existe et s'il est encore actif.
  */
 export async function POST(request: Request) {
-  const corsHeaders = {
-    'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-  };
-
   try {
     // Vérification du type de contenu
     const contentType = request.headers.get('content-type');
@@ -97,7 +94,7 @@ export async function POST(request: Request) {
         message: 'Ce code est déjà utilisé ou expiré',
         status: sanitizedData.status,
         plan: sanitizedData.plan
-      }, { status: 403, headers: corsHeaders });
+      }, { status: 200, headers: corsHeaders });
     }
 
     // Le voucher est valide
@@ -107,7 +104,7 @@ export async function POST(request: Request) {
       price: sanitizedData.price,
       createdAt: sanitizedData.createdAt,
       user: sanitizedData.user
-    }, { headers: corsHeaders });
+    }, { status: 200, headers: corsHeaders });
 
   } catch (error: any) {
     console.error('Erreur API Vouchers:', error);
