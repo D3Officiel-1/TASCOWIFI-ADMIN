@@ -284,10 +284,6 @@ export default function ZonesPage() {
                     </h3>
                     <div className="p-5 bg-slate-50 rounded-[28px] space-y-4">
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Trafic Instantané</span>
-                        <span className="text-xl font-black text-emerald-500">{detailZone.traffic || '0 Mbps'}</span>
-                      </div>
-                      <div className="flex flex-col">
                         <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Distributeurs</span>
                         <span className="text-xl font-black text-slate-900">{detailZone.distributorsCount || 1}</span>
                       </div>
