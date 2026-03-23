@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   FileText, 
   Code, 
@@ -12,15 +12,23 @@ import {
   Zap, 
   Info,
   Server,
-  Layout
+  Layout,
+  Play,
+  RefreshCw,
+  Search
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 export default function ApiDocsPage() {
   const { toast } = useToast();
+  const [testCode, setTestCode] = useState('');
+  const [testResult, setTestResult] = useState<any>(null);
+  const [isTesting, setIsTesting] = useState(false);
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -28,6 +36,34 @@ export default function ApiDocsPage() {
       title: "Copié !",
       description: "Le texte a été copié dans le presse-papier.",
     });
+  };
+
+  const handleTestApi = async () => {
+    if (!testCode) {
+      toast({
+        variant: "destructive",
+        title: "Code requis",
+        description: "Veuillez entrer un code voucher à tester.",
+      });
+      return;
+    }
+
+    setIsTesting(true);
+    setTestResult(null);
+
+    try {
+      const response = await fetch('/api/vouchers/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: testCode })
+      });
+      const data = await response.json();
+      setTestResult(data);
+    } catch (error: any) {
+      setTestResult({ error: "Erreur de connexion", details: error.message });
+    } finally {
+      setIsTesting(false);
+    }
   };
 
   const htmlExample = `<!DOCTYPE html>
@@ -74,6 +110,81 @@ export default function ApiDocsPage() {
           </p>
         </div>
       </div>
+
+      {/* WIDGET DE TEST EN TEMPS RÉEL */}
+      <Card className="border-none shadow-xl rounded-[40px] overflow-hidden bg-white border border-sky-100/50">
+        <CardHeader className="p-8 bg-slate-900 text-white relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-[80px] -mr-32 -mt-32" />
+          <CardTitle className="flex items-center gap-3 text-xl font-black relative z-10">
+            <Zap className="h-6 w-6 text-sky-400" />
+            Testeur d'API en Direct
+          </CardTitle>
+          <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px] relative z-10">
+            Simulez une requête de vérification en temps réel
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-8 space-y-6">
+          <div className="flex flex-col md:flex-row gap-4">
+            <div className="flex-1 relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+              <Input 
+                placeholder="Entrez un code voucher (ex: TW-ABCD12)"
+                value={testCode}
+                onChange={(e) => setTestCode(e.target.value)}
+                className="h-14 pl-12 rounded-2xl border-slate-100 bg-slate-50/50 font-bold focus-visible:ring-sky-500/20"
+                onKeyDown={(e) => e.key === 'Enter' && handleTestApi()}
+              />
+            </div>
+            <Button 
+              onClick={handleTestApi}
+              disabled={isTesting}
+              className="h-14 px-8 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black shadow-lg shadow-sky-500/20 active:scale-95 transition-all"
+            >
+              {isTesting ? (
+                <RefreshCw className="h-5 w-5 animate-spin" />
+              ) : (
+                <>
+                  <Play className="h-4 w-4 mr-2" /> TESTER L'API
+                </>
+              )}
+            </Button>
+          </div>
+
+          <AnimatePresence>
+            {testResult && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                className="space-y-3"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Réponse du Serveur</h3>
+                  <Badge className={cn(
+                    "rounded-lg font-black text-[9px]",
+                    testResult.valid ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-destructive/5 text-destructive border-destructive/10"
+                  )}>
+                    {testResult.valid ? "200 OK" : testResult.error ? "ERREUR" : "RÉSULTAT"}
+                  </Badge>
+                </div>
+                <div className="relative group">
+                  <pre className="p-6 bg-slate-900 rounded-[28px] text-xs font-mono text-sky-400 border border-slate-800 overflow-x-auto leading-relaxed shadow-inner">
+                    {JSON.stringify(testResult, null, 2)}
+                  </pre>
+                  <Button 
+                    variant="ghost" 
+                    size="icon" 
+                    onClick={() => copyToClipboard(JSON.stringify(testResult, null, 2))} 
+                    className="absolute top-4 right-4 text-slate-500 hover:text-white"
+                  >
+                    <Copy className="h-4 w-4" />
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </CardContent>
+      </Card>
 
       <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
         <CardHeader className="p-8 border-b border-slate-50">
