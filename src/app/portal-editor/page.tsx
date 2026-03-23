@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Palette, 
   Layout, 
@@ -17,7 +17,9 @@ import {
   Type,
   Check,
   Banknote,
-  Clock
+  Clock,
+  Plus,
+  Trash2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -27,6 +29,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
 import { cn } from '@/lib/utils';
+
+interface PlanDisplay {
+  id: string;
+  label: string;
+  price: string;
+}
 
 export default function PortalEditorPage() {
   const { toast } = useToast();
@@ -39,10 +47,40 @@ export default function PortalEditorPage() {
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
-  const [planName, setPlanName] = useState('1 Heure');
-  const [planPrice, setPlanPrice] = useState('100 FCFA');
+  
+  const [displayPlans, setDisplayPlans] = useState<PlanDisplay[]>([
+    { id: '1', label: '1 Heure', price: '100 FCFA' },
+    { id: '2', label: '3 Heures', price: '200 FCFA' }
+  ]);
+
+  const addDisplayPlan = () => {
+    const newId = Math.random().toString(36).substr(2, 9);
+    setDisplayPlans([...displayPlans, { id: newId, label: 'Nouveau Forfait', price: '0 FCFA' }]);
+  };
+
+  const removeDisplayPlan = (id: string) => {
+    if (displayPlans.length > 1) {
+      setDisplayPlans(displayPlans.filter(p => p.id !== id));
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Opération impossible",
+        description: "Vous devez garder au moins un forfait affiché.",
+      });
+    }
+  };
+
+  const updateDisplayPlan = (id: string, field: keyof PlanDisplay, value: string) => {
+    setDisplayPlans(displayPlans.map(p => p.id === id ? { ...p, [field]: value } : p));
+  };
 
   const captivePortalHtml = useMemo(() => {
+    const plansHtml = displayPlans.map(plan => `
+        <div class="plan-box">
+            <span class="plan-label">${plan.label}</span>
+            <span class="plan-value">${plan.price}</span>
+        </div>`).join('');
+
     return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -59,6 +97,8 @@ export default function PortalEditorPage() {
             align-items: center; 
             justify-content: center; 
             min-height: 100vh;
+            padding: 20px;
+            box-sizing: border-box;
         }
         .card {
             background: white;
@@ -66,24 +106,25 @@ export default function PortalEditorPage() {
             border-radius: 24px;
             box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
             width: 100%;
-            max-width: 360px;
+            max-width: 380px;
             text-align: center;
         }
         .logo { width: 80px; margin-bottom: 20px; }
         h1 { font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
-        p { color: #64748b; font-size: 14px; margin-bottom: 20px; }
+        p { color: #64748b; font-size: 14px; margin-bottom: 25px; }
+        .plans-list { margin-bottom: 30px; }
         .plan-box {
             background: #f1f5f9;
-            padding: 15px;
+            padding: 12px 15px;
             border-radius: 16px;
-            margin-bottom: 25px;
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border: 1px solid #e2e8f0;
         }
-        .plan-label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
-        .plan-value { font-size: 16px; font-weight: 800; color: var(--primary); }
+        .plan-label { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        .plan-value { font-size: 14px; font-weight: 800; color: var(--primary); }
         .btn {
             background: var(--primary);
             color: white;
@@ -94,9 +135,10 @@ export default function PortalEditorPage() {
             width: 100%;
             cursor: pointer;
             transition: opacity 0.2s;
+            font-size: 16px;
         }
         .btn:hover { opacity: 0.9; }
-        .footer { margin-top: 20px; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+        .footer { margin-top: 25px; font-size: 10px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
     </style>
 </head>
 <body>
@@ -105,9 +147,8 @@ export default function PortalEditorPage() {
         <h1>${brandName}</h1>
         <p>${welcomeMessage}</p>
         
-        <div class="plan-box">
-            <span class="plan-label">${planName}</span>
-            <span class="plan-value">${planPrice}</span>
+        <div class="plans-list">
+            ${plansHtml}
         </div>
 
         <form action="$PORTAL_ACTION$" method="post">
@@ -120,7 +161,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, welcomeMessage, buttonText, logoUrl, planName, planPrice]);
+  }, [brandName, primaryColor, welcomeMessage, buttonText, logoUrl, displayPlans]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -148,8 +189,10 @@ export default function PortalEditorPage() {
             setPrimaryColor('#0ea5e9');
             setWelcomeMessage('Accès Internet Gratuit');
             setButtonText('Se Connecter');
-            setPlanName('1 Heure');
-            setPlanPrice('100 FCFA');
+            setDisplayPlans([
+              { id: '1', label: '1 Heure', price: '100 FCFA' },
+              { id: '2', label: '3 Heures', price: '200 FCFA' }
+            ]);
           }}>
             <RefreshCw className="mr-2 h-4 w-4" /> Réinitialiser
           </Button>
@@ -161,7 +204,7 @@ export default function PortalEditorPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Panneau de configuration */}
-        <div className="lg:col-span-4 space-y-6">
+        <div className="lg:col-span-5 space-y-6">
           <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
             <CardHeader className="p-8 border-b border-slate-50">
               <CardTitle className="flex items-center gap-3 text-xl font-black">
@@ -170,7 +213,7 @@ export default function PortalEditorPage() {
               </CardTitle>
               <CardDescription>Ajustez le style de votre portail.</CardDescription>
             </CardHeader>
-            <CardContent className="p-8 space-y-6">
+            <CardContent className="p-8 space-y-8">
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
@@ -226,29 +269,53 @@ export default function PortalEditorPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                      <Clock className="h-3 w-3" /> Forfait
-                    </Label>
-                    <Input 
-                      value={planName}
-                      onChange={(e) => setPlanName(e.target.value)}
-                      placeholder="Ex: 1 Heure"
-                      className="rounded-xl border-slate-100 font-bold"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
-                      <Banknote className="h-3 w-3" /> Prix
-                    </Label>
-                    <Input 
-                      value={planPrice}
-                      onChange={(e) => setPlanPrice(e.target.value)}
-                      placeholder="Ex: 100 FCFA"
-                      className="rounded-xl border-slate-100 font-bold"
-                    />
-                  </div>
+                <div className="space-y-4">
+                  <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                    <Clock className="h-3 w-3" /> Forfaits & Prix Affichés
+                  </Label>
+                  <AnimatePresence mode="popLayout">
+                    {displayPlans.map((plan) => (
+                      <motion.div 
+                        key={plan.id}
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 20 }}
+                        className="grid grid-cols-[1fr_1fr_auto] items-end gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-100"
+                      >
+                        <div className="space-y-1.5">
+                          <Label className="text-[10px] font-black uppercase text-slate-400">Libellé</Label>
+                          <Input 
+                            value={plan.label}
+                            onChange={(e) => updateDisplayPlan(plan.id, 'label', e.target.value)}
+                            className="h-9 rounded-lg border-white bg-white font-bold text-xs"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-[10px] font-black uppercase text-slate-400">Prix</Label>
+                          <Input 
+                            value={plan.price}
+                            onChange={(e) => updateDisplayPlan(plan.id, 'price', e.target.value)}
+                            className="h-9 rounded-lg border-white bg-white font-bold text-xs"
+                          />
+                        </div>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          onClick={() => removeDisplayPlan(plan.id)}
+                          className="h-9 w-9 text-slate-400 hover:text-destructive hover:bg-destructive/5"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                  <Button 
+                    variant="outline" 
+                    onClick={addDisplayPlan}
+                    className="w-full rounded-xl h-12 border-dashed border-slate-200 text-slate-400 hover:text-sky-500 hover:border-sky-500 hover:bg-sky-50 transition-all font-bold"
+                  >
+                    <Plus className="mr-2 h-4 w-4" /> Ajouter un forfait
+                  </Button>
                 </div>
 
                 <div className="space-y-2">
@@ -267,7 +334,7 @@ export default function PortalEditorPage() {
         </div>
 
         {/* Prévisualisation et Code */}
-        <div className="lg:col-span-8">
+        <div className="lg:col-span-7">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
             <div className="flex items-center justify-between">
               <TabsList className="bg-slate-100 rounded-2xl p-1 h-12">
@@ -308,22 +375,26 @@ export default function PortalEditorPage() {
               )}>
                 <div className="w-full h-full bg-[#f8fafc] flex items-center justify-center p-8 overflow-y-auto">
                   <div className="bg-white p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-slate-100">
-                    <img src={logoUrl} alt="Logo Preview" className="w-20 mx-auto mb-6" />
-                    <h2 className="text-2xl font-black text-slate-900 mb-2">{brandName}</h2>
-                    <p className="text-slate-400 font-medium mb-6 text-sm">{welcomeMessage}</p>
+                    <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
+                    <h2 className="text-xl font-black text-slate-900 mb-2">{brandName}</h2>
+                    <p className="text-slate-400 font-medium mb-6 text-[12px]">{welcomeMessage}</p>
                     
-                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 mb-8 flex justify-between items-center">
-                        <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{planName}</span>
-                        <span className="text-sm font-black text-sky-500">{planPrice}</span>
+                    <div className="space-y-2 mb-8">
+                      {displayPlans.map((plan) => (
+                        <div key={plan.id} className="bg-slate-50 p-3 rounded-xl border border-slate-100 flex justify-between items-center">
+                            <span className="text-[9px] font-black uppercase text-slate-400 tracking-widest">{plan.label}</span>
+                            <span className="text-xs font-black text-sky-500">{plan.price}</span>
+                        </div>
+                      ))}
                     </div>
 
                     <Button 
-                      className="w-full h-14 rounded-2xl font-black text-white shadow-lg shadow-sky-500/20"
+                      className="w-full h-12 rounded-xl font-black text-white shadow-lg shadow-sky-500/20"
                       style={{ backgroundColor: primaryColor }}
                     >
                       {buttonText}
                     </Button>
-                    <div className="mt-6 text-[10px] font-black text-slate-300 uppercase tracking-widest">
+                    <div className="mt-6 text-[9px] font-black text-slate-300 uppercase tracking-widest">
                       Powered by TASCOWIFI
                     </div>
                   </div>
