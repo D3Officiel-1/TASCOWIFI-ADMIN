@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Map, 
   Plus, 
@@ -12,7 +12,12 @@ import {
   Activity,
   ArrowUpRight,
   MoreVertical,
-  RefreshCw
+  RefreshCw,
+  Copy,
+  Check,
+  Shield,
+  Info,
+  Signal
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -34,6 +39,7 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { CreateZoneForm } from '@/components/create-zone-form';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from '@/hooks/use-toast';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -54,7 +60,10 @@ const itemVariants = {
 
 export default function ZonesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [detailZone, setDetailZone] = useState<any>(null);
+  const [copiedKey, setCopiedKey] = useState(false);
   const db = useFirestore();
+  const { toast } = useToast();
   
   const zonesQuery = useMemoFirebase(() => collection(db, 'zones'), [db]);
   const { data: zones, loading: loadingZones } = useCollection(zonesQuery);
@@ -68,6 +77,16 @@ export default function ZonesPage() {
       });
       errorEmitter.emit('permission-error', permissionError);
     });
+  };
+
+  const copyToClipboard = (text: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(true);
+    toast({
+      title: "Clé API copiée",
+      description: "La clé a été enregistrée dans le presse-papier.",
+    });
+    setTimeout(() => setCopiedKey(false), 2000);
   };
 
   const isLoading = loadingZones;
@@ -137,11 +156,11 @@ export default function ZonesPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="rounded-2xl w-48 p-2 border-slate-100 shadow-xl bg-white/95 backdrop-blur-md">
-                        <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
-                          Configurer la zone
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
-                          Voir les distributeurs
+                        <DropdownMenuItem 
+                          onClick={() => setDetailZone(zone)}
+                          className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer"
+                        >
+                          <Info className="h-4 w-4 mr-2" /> Voir Détails
                         </DropdownMenuItem>
                         <DropdownMenuItem 
                           onClick={() => handleDeleteZone(zone.id)}
@@ -179,7 +198,12 @@ export default function ZonesPage() {
                         <Zap className="h-4 w-4 text-emerald-500" />
                         <span className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Trafic : {zone.traffic || '0 Mbps'}</span>
                       </div>
-                      <Button variant="ghost" size="sm" className="h-8 rounded-lg text-xs font-black text-sky-500 hover:bg-sky-50 group">
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="h-8 rounded-lg text-xs font-black text-sky-500 hover:bg-sky-50 group"
+                        onClick={() => setDetailZone(zone)}
+                      >
                         Détails <ArrowUpRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </Button>
                     </div>
@@ -195,6 +219,101 @@ export default function ZonesPage() {
           )}
         </div>
       )}
+
+      {/* Modal de Détails de la Zone */}
+      <Dialog open={!!detailZone} onOpenChange={(open) => !open && setDetailZone(null)}>
+        <DialogContent className="sm:max-w-[500px] p-0 bg-transparent border-none shadow-none">
+          {detailZone && (
+            <Card className="border-none shadow-2xl bg-white rounded-[40px] overflow-hidden border border-white/40">
+              <CardHeader className="p-8 bg-slate-900 text-white relative">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-sky-500/10 rounded-full blur-[40px] -mr-16 -mt-16" />
+                <CardTitle className="text-2xl font-black flex items-center gap-3 relative z-10">
+                  <Map className="h-6 w-6 text-sky-400" />
+                  {detailZone.name}
+                </CardTitle>
+                <CardDescription className="text-slate-400 font-bold uppercase tracking-widest text-[10px] relative z-10">
+                  Configuration Complète de la Zone
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-8 space-y-8">
+                <div className="space-y-4">
+                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                    <Shield className="h-4 w-4 text-sky-500" /> Clé d'Authentification
+                  </h3>
+                  <div className="flex items-center gap-2 p-4 bg-slate-50 rounded-2xl border border-slate-100 group relative">
+                    <code className="text-[10px] md:text-xs font-mono font-black text-sky-600 break-all flex-1">
+                      {detailZone.apiKey}
+                    </code>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => copyToClipboard(detailZone.apiKey)}
+                      className="h-10 w-10 shrink-0 rounded-xl hover:bg-white hover:shadow-sm text-slate-400 hover:text-sky-500"
+                    >
+                      {copiedKey ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                    </Button>
+                  </div>
+                  <p className="text-[9px] font-bold text-slate-400 px-1 italic">
+                    Utilisez cette clé pour configurer vos routeurs et antennes dans ce secteur.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                      <Users className="h-4 w-4 text-sky-500" /> Usage Actuel
+                    </h3>
+                    <div className="p-5 bg-slate-50 rounded-[28px] space-y-4">
+                      <div className="flex flex-col">
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Clients Connectés</span>
+                        <span className="text-xl font-black text-slate-900">{detailZone.clients || 0}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Charge Secteur</span>
+                        <div className="flex items-center gap-3 mt-1">
+                          <span className="text-sm font-black text-sky-500">{detailZone.load || '0%'}</span>
+                          <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div 
+                              className="h-full bg-sky-500" 
+                              style={{ width: detailZone.load || '0%' }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                      <Signal className="h-4 w-4 text-sky-500" /> Réseau
+                    </h3>
+                    <div className="p-5 bg-slate-50 rounded-[28px] space-y-4">
+                      <div className="flex flex-col">
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Trafic Instantané</span>
+                        <span className="text-xl font-black text-emerald-500">{detailZone.traffic || '0 Mbps'}</span>
+                      </div>
+                      <div className="flex flex-col">
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Distributeurs</span>
+                        <span className="text-xl font-black text-slate-900">{detailZone.distributorsCount || 1}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <Button 
+                    variant="outline" 
+                    className="w-full rounded-2xl h-12 font-bold border-slate-100 text-slate-400 hover:bg-slate-50"
+                    onClick={() => setDetailZone(null)}
+                  >
+                    Fermer les détails
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <motion.div variants={itemVariants} className="pt-4">
         <Card className="border-none bg-slate-900 text-white rounded-[32px] p-8 shadow-2xl overflow-hidden relative">
