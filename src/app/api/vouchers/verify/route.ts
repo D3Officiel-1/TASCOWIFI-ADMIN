@@ -1,14 +1,10 @@
-
 import { NextResponse } from 'next/server';
 import { initializeFirebase } from '@/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, Timestamp } from 'firebase/firestore';
 
 /**
  * Endpoint de vérification de voucher.
  * Reçoit un code et vérifie s'il existe et s'il est encore actif.
- * 
- * @param {Request} request - Objet de la requête contenant le code en JSON.
- * @returns {NextResponse} - Réponse JSON avec l'état de validité.
  */
 export async function POST(request: Request) {
   try {
@@ -22,7 +18,7 @@ export async function POST(request: Request) {
       }, { status: 400 });
     }
 
-    // Initialisation de Firebase côté serveur (uniquement via le SDK client comme requis)
+    // Initialisation de Firebase
     const { firestore } = initializeFirebase();
     const voucherRef = doc(firestore, 'vouchers', code);
     const voucherSnap = await getDoc(voucherRef);
@@ -34,29 +30,39 @@ export async function POST(request: Request) {
       }, { status: 404 });
     }
 
-    const voucherData = voucherSnap.data();
+    const data = voucherSnap.data();
+
+    // Transformation des données pour la sérialisation JSON (Timestamps -> ISO String)
+    const sanitizedData = {
+      ...data,
+      timestamp: data.timestamp instanceof Timestamp ? data.timestamp.toDate().toISOString() : data.timestamp,
+      createdAt: data.createdAt // Déjà une chaîne ISO normalement
+    };
 
     // Vérification de l'état
-    if (voucherData.status !== 'ACTIF') {
+    if (sanitizedData.status !== 'ACTIF') {
       return NextResponse.json({ 
         valid: false, 
         message: 'Ce code est déjà utilisé ou expiré',
-        status: voucherData.status 
+        status: sanitizedData.status,
+        plan: sanitizedData.plan
       }, { status: 403 });
     }
 
     // Le voucher est valide
     return NextResponse.json({
       valid: true,
-      plan: voucherData.plan,
-      price: voucherData.price,
-      createdAt: voucherData.createdAt
+      plan: sanitizedData.plan,
+      price: sanitizedData.price,
+      createdAt: sanitizedData.createdAt,
+      user: sanitizedData.user
     });
 
   } catch (error: any) {
     console.error('API Error:', error);
     return NextResponse.json({ 
-      error: 'Erreur lors de la vérification', 
+      valid: false,
+      error: 'Erreur interne', 
       details: error.message 
     }, { status: 500 });
   }

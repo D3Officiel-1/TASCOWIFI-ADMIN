@@ -15,7 +15,8 @@ import {
   Layout,
   Play,
   RefreshCw,
-  Search
+  Search,
+  AlertCircle
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import Link from 'next/link';
 
 export default function ApiDocsPage() {
   const { toast } = useToast();
@@ -60,7 +62,7 @@ export default function ApiDocsPage() {
       const data = await response.json();
       setTestResult(data);
     } catch (error: any) {
-      setTestResult({ error: "Erreur de connexion", details: error.message });
+      setTestResult({ valid: false, error: "Erreur de connexion", details: error.message });
     } finally {
       setIsTesting(false);
     }
@@ -97,18 +99,33 @@ export default function ApiDocsPage() {
       animate={{ opacity: 1, y: 0 }}
       className="max-w-4xl mx-auto space-y-8 pb-12"
     >
-      <div className="flex items-center gap-4">
-        <div className="p-3 bg-sky-500 rounded-2xl shadow-lg shadow-sky-500/20">
-          <Server className="h-8 w-8 text-white" />
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="flex items-center gap-4">
+          <div className="p-3 bg-sky-500 rounded-2xl shadow-lg shadow-sky-500/20">
+            <Server className="h-8 w-8 text-white" />
+          </div>
+          <div>
+            <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight">
+              Documentation <span className="text-sky-500">API</span>
+            </h1>
+            <p className="text-slate-500 font-medium mt-1">
+              Guide d'intégration pour portails captifs et systèmes tiers.
+            </p>
+          </div>
         </div>
-        <div>
-          <h1 className="text-3xl md:text-5xl font-black text-slate-900 tracking-tight">
-            Documentation <span className="text-sky-500">API</span>
-          </h1>
-          <p className="text-slate-500 font-medium mt-1">
-            Guide d'intégration pour portails captifs et systèmes tiers.
-          </p>
-        </div>
+        
+        <Link href="/dashboard">
+          <Button variant="outline" className="rounded-xl font-bold border-slate-200">
+            Retour au Dashboard
+          </Button>
+        </Link>
+      </div>
+
+      <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex gap-3 text-amber-800 text-sm">
+        <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
+        <p className="font-medium italic">
+          <strong>Note :</strong> Avant de tester l'API, assurez-vous d'avoir généré au moins un voucher dans votre <Link href="/dashboard" className="underline font-black">Tableau de Bord</Link>.
+        </p>
       </div>
 
       {/* WIDGET DE TEST EN TEMPS RÉEL */}
@@ -266,73 +283,6 @@ export default function ApiDocsPage() {
             >
               <Copy className="h-4 w-4" />
             </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
-        <CardHeader className="p-8 border-b border-slate-50">
-          <CardTitle className="flex items-center gap-3 text-xl font-black">
-            <Shield className="h-6 w-6 text-sky-500" />
-            Authentification & Clés API
-          </CardTitle>
-          <CardDescription className="font-medium">Utilisation des clés générées par Zone.</CardDescription>
-        </CardHeader>
-        <CardContent className="p-8 space-y-6">
-          <div className="space-y-4 text-slate-600 text-sm leading-relaxed">
-            <p className="font-medium">
-              Chaque <span className="text-sky-500 font-bold">Zone</span> dispose d'une clé API unique. Bien que l'endpoint de vérification actuel ne l'exige pas encore strictement, il est recommandé de l'inclure dans vos en-têtes pour préparer les futures mises à jour de sécurité.
-            </p>
-            
-            <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-black uppercase text-slate-400">En-tête Recommandé</span>
-                <Badge variant="outline" className="border-slate-200 text-[10px]">Header</Badge>
-              </div>
-              <div className="flex items-center justify-between font-mono text-xs">
-                <code className="text-slate-900 font-bold">X-Zone-API-Key</code>
-                <code className="text-sky-500 font-black">VOTRE_CLE_API</code>
-              </div>
-            </div>
-
-            <div className="p-4 bg-sky-50 border border-sky-100 rounded-2xl text-sky-800 flex gap-3 italic text-xs">
-              <Info className="h-5 w-5 shrink-0 text-sky-500" />
-              <p>
-                Vous pouvez trouver et configurer vos clés API directement dans la section <strong>"Zones"</strong> de votre console d'administration.
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
-        <CardHeader className="p-8 border-b border-slate-50">
-          <CardTitle className="flex items-center gap-3 text-xl font-black">
-            <Code className="h-6 w-6 text-sky-500" />
-            Exemple d'Intégration cURL
-          </CardTitle>
-          <CardDescription className="font-medium">Testez rapidement votre intégration.</CardDescription>
-        </CardHeader>
-        <CardContent className="p-8">
-          <div className="relative group">
-            <pre className="p-6 bg-slate-900 rounded-2xl text-xs font-mono text-sky-400 border border-slate-800 overflow-x-auto whitespace-pre leading-loose">
-{`curl -X POST https://tascowifi.app/api/vouchers/verify \\
-  -H "Content-Type: application/json" \\
-  -H "X-Zone-API-Key: CLÉ_DE_VOTRE_ZONE" \\
-  -d '{"code": "VOTRE_CODE_VOUCHER"}'`}
-            </pre>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => copyToClipboard('curl -X POST https://tascowifi.app/api/vouchers/verify \\\n  -H "Content-Type: application/json" \\\n  -H "X-Zone-API-Key: CLÉ_DE_VOTRE_ZONE" \\\n  -d \'{"code": "VOTRE_CODE_VOUCHER"}\'')} 
-              className="absolute top-4 right-4 text-slate-400 hover:text-white"
-            >
-              <Copy className="h-4 w-4" />
-            </Button>
-          </div>
-          <div className="mt-4 flex items-center gap-2 px-4 py-2 bg-slate-50 rounded-xl border border-slate-100">
-            <Zap className="h-4 w-4 text-sky-500" />
-            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Temps de réponse moyen : &lt; 200ms</span>
           </div>
         </CardContent>
       </Card>
