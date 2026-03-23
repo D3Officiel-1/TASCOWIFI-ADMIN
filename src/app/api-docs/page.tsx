@@ -9,6 +9,7 @@ import {
   Globe, 
   Terminal, 
   Copy, 
+  Download,
   Zap, 
   Info,
   Server,
@@ -49,6 +50,20 @@ export default function ApiDocsPage() {
     toast({
       title: "Copié !",
       description: "Le code a été copié dans le presse-papier.",
+    });
+  };
+
+  const downloadToFile = (content: string, filename: string) => {
+    const element = document.createElement("a");
+    const file = new Blob([content], {type: 'text/plain'});
+    element.href = URL.createObjectURL(file);
+    element.download = filename;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+    toast({
+      title: "Téléchargé !",
+      description: `Le fichier ${filename} a été enregistré.`,
     });
   };
 
@@ -283,14 +298,26 @@ echo $result;
                   <pre className="p-6 bg-slate-900 rounded-[28px] text-xs font-mono text-sky-400 border border-slate-800 overflow-x-auto leading-relaxed shadow-inner">
                     {JSON.stringify(testResult, null, 2)}
                   </pre>
-                  <Button 
-                    variant="ghost" 
-                    size="icon" 
-                    onClick={() => copyToClipboard(JSON.stringify(testResult, null, 2))} 
-                    className="absolute top-4 right-4 text-slate-500 hover:text-white"
-                  >
-                    <Copy className="h-4 w-4" />
-                  </Button>
+                  <div className="absolute top-4 right-4 flex gap-2">
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => copyToClipboard(JSON.stringify(testResult, null, 2))} 
+                      className="text-slate-500 hover:text-white"
+                      title="Copier"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => downloadToFile(JSON.stringify(testResult, null, 2), "api-response.json")} 
+                      className="text-slate-500 hover:text-white"
+                      title="Télécharger"
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
               </motion.div>
             )}
@@ -325,14 +352,26 @@ echo $result;
                     <pre className="p-6 bg-slate-900 rounded-[24px] text-xs font-mono text-sky-300 border border-slate-800 overflow-x-auto leading-relaxed shadow-inner min-h-[200px]">
                       {code}
                     </pre>
-                    <Button 
-                      variant="ghost" 
-                      size="icon" 
-                      onClick={() => copyToClipboard(code)} 
-                      className="absolute top-4 right-4 text-slate-500 hover:text-white"
-                    >
-                      <Copy className="h-4 w-4" />
-                    </Button>
+                    <div className="absolute top-4 right-4 flex gap-2">
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => copyToClipboard(code)} 
+                        className="text-slate-500 hover:text-white"
+                        title="Copier"
+                      >
+                        <Copy className="h-4 w-4" />
+                      </Button>
+                      <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        onClick={() => downloadToFile(code, `integration-example.${key === 'curl' ? 'sh' : key === 'nodejs' || key === 'javascript' ? 'js' : key}`)} 
+                        className="text-slate-500 hover:text-white"
+                        title="Télécharger"
+                      >
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    </div>
                     <div className="absolute bottom-4 right-4 text-[9px] font-black text-slate-600 uppercase tracking-widest opacity-50">
                       {key.toUpperCase()} Example
                     </div>
