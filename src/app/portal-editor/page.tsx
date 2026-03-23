@@ -26,7 +26,9 @@ import {
   Box,
   Settings2,
   Sparkles,
-  MousePointer2
+  MousePointer2,
+  KeyRound,
+  Type as FontIcon
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -59,7 +61,7 @@ export default function PortalEditorPage() {
   const [activeTab, setActiveTab] = useState('design');
   const [viewMode, setViewMode] = useState<ViewMode>('desktop');
 
-  // État de personnalisation
+  // État de personnalisation de base
   const [brandName, setBrandName] = useState('TASCOWIFI');
   const [primaryColor, setPrimaryColor] = useState('#0ea5e9');
   const [secondaryColor, setSecondaryColor] = useState('#6366f1');
@@ -70,6 +72,12 @@ export default function PortalEditorPage() {
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
   
+  // Nouveaux états pour le champ Voucher
+  const [voucherPlaceholder, setVoucherPlaceholder] = useState('Entrez votre code');
+  const [voucherBgColor, setVoucherBgColor] = useState('rgba(255, 255, 255, 0.1)');
+  const [voucherBorderRadius, setVoucherBorderRadius] = useState('12');
+  const [voucherTextColor, setVoucherTextColor] = useState('#0f172a');
+
   const [displayPlans, setDisplayPlans] = useState<PlanDisplay[]>([
     { id: '1', label: '1 Heure', price: '100 FCFA' },
     { id: '2', label: '3 Heures', price: '200 FCFA' }
@@ -89,6 +97,10 @@ export default function PortalEditorPage() {
     setWelcomeMessage('Accès Internet Gratuit');
     setButtonText('Se Connecter');
     setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
+    setVoucherPlaceholder('Entrez votre code');
+    setVoucherBgColor('rgba(255, 255, 255, 0.1)');
+    setVoucherBorderRadius('12');
+    setVoucherTextColor('#0f172a');
     setDisplayPlans([
       { id: '1', label: '1 Heure', price: '100 FCFA' },
       { id: '2', label: '3 Heures', price: '200 FCFA' }
@@ -166,6 +178,8 @@ export default function PortalEditorPage() {
     }
 
     let cardCss = '';
+    let finalVoucherTextColor = voucherTextColor;
+
     if (cardDesign === 'glass') {
       cardCss = `
             background: rgba(255, 255, 255, 0.4);
@@ -190,6 +204,7 @@ export default function PortalEditorPage() {
             border: 1px solid #1e293b;
             box-shadow: 0 20px 40px rgba(0,0,0,0.4);
             color: #ffffff;
+            finalVoucherTextColor = '#ffffff';
       `;
     } else if (cardDesign === 'cyberpunk') {
       cardCss = `
@@ -199,6 +214,7 @@ export default function PortalEditorPage() {
             box-shadow: 0 0 20px ${primaryColor};
             color: #ffffff;
             clip-path: polygon(0 0, 95% 0, 100% 5%, 100% 100%, 5% 100%, 0 95%);
+            finalVoucherTextColor = '#ffffff';
       `;
     }
 
@@ -267,6 +283,26 @@ export default function PortalEditorPage() {
         }
         .plan-label { font-size: 11px; font-weight: 700; opacity: 0.6; text-transform: uppercase; }
         .plan-value { font-size: 14px; font-weight: 800; color: var(--primary); }
+        
+        .voucher-container { margin-bottom: 15px; }
+        .input-voucher {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 16px;
+            border-radius: ${voucherBorderRadius}px;
+            border: 2px solid rgba(128, 128, 128, 0.1);
+            background: ${voucherBgColor};
+            color: ${voucherTextColor};
+            font-weight: 700;
+            font-size: 16px;
+            text-align: center;
+            margin-bottom: 10px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .input-voucher:focus { border-color: var(--primary); }
+        .input-voucher::placeholder { color: ${voucherTextColor}; opacity: 0.4; }
+
         .btn {
             background: var(--primary);
             color: white;
@@ -313,9 +349,11 @@ export default function PortalEditorPage() {
         </div>
 
         <form action="$PORTAL_ACTION$" method="post">
-            <input type="hidden" name="auth_user" value="guest">
-            <input type="hidden" name="auth_pass" value="guest">
-            <input type="hidden" name="redirurl" value="$PORTAL_REDIRURL$">
+            <div class="voucher-container">
+                <input type="text" name="auth_user" class="input-voucher" placeholder="${voucherPlaceholder}" required>
+                <input type="hidden" name="auth_pass" value="guest">
+                <input type="hidden" name="redirurl" value="$PORTAL_REDIRURL$">
+            </div>
             <button type="submit" class="btn">${buttonText}</button>
         </form>
 
@@ -327,7 +365,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign]);
+  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons, cardDesign, voucherPlaceholder, voucherBgColor, voucherBorderRadius, voucherTextColor]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -380,7 +418,7 @@ export default function PortalEditorPage() {
   return (
     <div className="max-w-[1600px] mx-auto lg:h-[calc(100vh-100px)] overflow-hidden">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 h-full">
-        {/* COLONNE GAUCHE : PROTOTYPE (FIXE) */}
+        {/* COLONNE GAUCHE : PROTOTYPE */}
         <div className="lg:col-span-7 flex flex-col gap-6 h-full overflow-hidden">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col overflow-hidden">
             <div className="flex items-center justify-between mb-4 px-2 shrink-0">
@@ -475,12 +513,24 @@ export default function PortalEditorPage() {
                         ))}
                       </div>
 
-                      <Button 
-                        className="w-full h-12 rounded-xl font-black text-white shadow-lg mb-4"
-                        style={{ backgroundColor: primaryColor }}
-                      >
-                        {buttonText}
-                      </Button>
+                      <div className="space-y-3 mb-4">
+                        <Input 
+                          placeholder={voucherPlaceholder}
+                          style={{ 
+                            backgroundColor: voucherBgColor, 
+                            color: voucherTextColor,
+                            borderRadius: `${voucherBorderRadius}px`
+                          }}
+                          className="h-12 text-center font-bold border-white/10 placeholder:opacity-40"
+                          readOnly
+                        />
+                        <Button 
+                          className="w-full h-12 rounded-xl font-black text-white shadow-lg"
+                          style={{ backgroundColor: primaryColor }}
+                        >
+                          {buttonText}
+                        </Button>
+                      </div>
 
                       <div className="space-y-2 border-t border-dashed border-white/20 pt-6">
                         {paymentButtons.map((btn) => (
@@ -530,7 +580,7 @@ export default function PortalEditorPage() {
           </Tabs>
         </div>
 
-        {/* COLONNE DROITE : CONFIGURATION (PLEINEMENT SCROLLABLE) */}
+        {/* COLONNE DROITE : CONFIGURATION */}
         <div className="lg:col-span-5 h-full overflow-hidden">
           <Card className="border-none shadow-[0_8px_40px_rgba(0,0,0,0.03)] rounded-[40px] bg-white h-full flex flex-col overflow-hidden border border-slate-100">
             <CardHeader className="p-8 border-b border-slate-50 shrink-0 bg-slate-50/20">
@@ -697,6 +747,70 @@ export default function PortalEditorPage() {
                         className="flex-1 rounded-xl border-slate-200 bg-white font-bold h-11"
                       />
                     </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SECTION CHAMPS VOUCHER */}
+              <div className="space-y-6">
+                <div className="flex items-center gap-3">
+                   <Badge className="bg-sky-100 text-sky-600 border-none font-black px-3 py-1 rounded-full text-[9px] uppercase tracking-widest">
+                     <KeyRound className="h-3 w-3 mr-1.5" /> Champs Voucher
+                   </Badge>
+                   <div className="h-px flex-1 bg-slate-50" />
+                </div>
+                
+                <div className="space-y-4 bg-slate-50/30 p-6 rounded-[28px] border border-slate-100">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Texte d'aide (Placeholder)</Label>
+                    <Input 
+                      value={voucherPlaceholder}
+                      onChange={(e) => setVoucherPlaceholder(e.target.value)}
+                      className="rounded-xl border-slate-200 bg-white font-bold h-11"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Fond Champ</Label>
+                      <Input 
+                        value={voucherBgColor}
+                        onChange={(e) => setVoucherBgColor(e.target.value)}
+                        placeholder="rgba(255,255,255,0.1)"
+                        className="rounded-xl border-slate-200 bg-white font-bold h-11"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Couleur Texte</Label>
+                      <div className="flex gap-2">
+                        <Input 
+                          type="color"
+                          value={voucherTextColor}
+                          onChange={(e) => setVoucherTextColor(e.target.value)}
+                          className="w-12 h-11 p-1 rounded-xl border-slate-200 cursor-pointer bg-white"
+                        />
+                        <Input 
+                          value={voucherTextColor}
+                          onChange={(e) => setVoucherTextColor(e.target.value)}
+                          className="flex-1 h-11 rounded-xl border-slate-200 font-mono text-xs font-bold"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Arrondis (px)</Label>
+                      <span className="text-[10px] font-black text-sky-500">{voucherBorderRadius}px</span>
+                    </div>
+                    <Input 
+                      type="range"
+                      min="0"
+                      max="40"
+                      value={voucherBorderRadius}
+                      onChange={(e) => setVoucherBorderRadius(e.target.value)}
+                      className="h-11 accent-sky-500"
+                    />
                   </div>
                 </div>
               </div>
