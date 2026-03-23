@@ -62,11 +62,24 @@ export default function VouchersPage() {
   const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('TOUS');
+  const [printTarget, setPrintTarget] = useState<any | 'all'>(null);
+  
   const db = useFirestore();
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Gestion du déclenchement de l'impression après mise à jour du DOM par React
+  useEffect(() => {
+    if (printTarget) {
+      const timer = setTimeout(() => {
+        window.print();
+        setPrintTarget(null);
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [printTarget]);
 
   const vouchersQuery = useMemoFirebase(() => {
     return query(collection(db, 'vouchers'), orderBy('timestamp', 'desc'));
@@ -74,8 +87,12 @@ export default function VouchersPage() {
 
   const { data: vouchers, loading } = useCollection(vouchersQuery);
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrintAll = () => {
+    setPrintTarget('all');
+  };
+
+  const handlePrintSingle = (voucher: any) => {
+    setPrintTarget(voucher);
   };
 
   const handleDelete = (voucherId: string) => {
@@ -112,6 +129,42 @@ export default function VouchersPage() {
 
   const sortedPlanTypes = Object.keys(vouchersByPlan).sort((a, b) => (PLAN_ORDER[a] || 99) - (PLAN_ORDER[b] || 99));
 
+  // Composant réutilisable pour le rendu d'un ticket lors de l'impression
+  const TicketPrintView = ({ v }: { v: any }) => (
+    <div className="border-r border-b border-dashed border-slate-400 p-3 flex flex-col items-center gap-1 break-inside-avoid bg-white h-32 justify-center relative overflow-hidden">
+      {logoImage && (
+        <div className="mb-1 shrink-0">
+          <img
+            src={logoImage.imageUrl}
+            alt="Logo"
+            width="24"
+            height="24"
+            className="object-contain"
+            crossOrigin="anonymous"
+          />
+        </div>
+      )}
+
+      <div className="w-full flex justify-between items-start mb-1">
+        <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
+        <p className="text-[6px] font-bold text-sky-50 uppercase leading-none">{v.user}</p>
+      </div>
+
+      <div className="text-center w-full py-1">
+        <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
+        <div className="text-sm font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1.5 rounded-sm border border-slate-100 shadow-sm">
+          {v.id}
+        </div>
+      </div>
+
+      <div className="text-center mt-1">
+        <p className="text-[5px] font-medium text-slate-400 leading-tight italic">
+          Saisissez ce code sur <br/> la page de connexion.
+        </p>
+      </div>
+    </div>
+  );
+
   return (
     <div className="max-w-7xl mx-auto">
       <motion.div
@@ -141,11 +194,11 @@ export default function VouchersPage() {
               />
             </div>
             <Button 
-              onClick={handlePrint}
+              onClick={handlePrintAll}
               disabled={unusedVouchers.length === 0}
               className="rounded-2xl h-11 bg-sky-500 hover:bg-sky-600 text-white font-bold shadow-lg shadow-sky-500/20 active:scale-95 transition-all disabled:opacity-50"
             >
-              <Printer className="mr-2 h-4 w-4" /> Imprimer ({unusedVouchers.length})
+              <Printer className="mr-2 h-4 w-4" /> Imprimer Tout ({unusedVouchers.length})
             </Button>
             
             <DropdownMenu>
@@ -227,8 +280,13 @@ export default function VouchersPage() {
                         </div>
                         
                         <div className="flex items-center gap-3 pt-2">
-                          <Button variant="ghost" size="sm" onClick={handlePrint} className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-sky-500 hover:bg-sky-50 border border-transparent hover:border-sky-100 transition-all">
-                            <Download className="mr-2 h-3.5 w-3.5" /> Imprimer
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => handlePrintSingle(v)} 
+                            className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-sky-500 hover:bg-sky-50 border border-transparent hover:border-sky-100 transition-all"
+                          >
+                            <Printer className="mr-2 h-3.5 w-3.5" /> Imprimer
                           </Button>
                           <Button variant="ghost" size="sm" onClick={() => handleDelete(v.id)} className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-destructive hover:bg-destructive/5 border border-transparent hover:border-destructive/10 transition-all">
                             <Trash2 className="mr-2 h-3.5 w-3.5" /> Supprimer
@@ -254,54 +312,34 @@ export default function VouchersPage() {
         </motion.div>
       </motion.div>
 
+      {/* Vue d'impression */}
       <div className="hidden print:block p-0 bg-white">
-        {sortedPlanTypes.map((plan, pIdx) => (
-          <div key={plan} className={cn("w-full mb-0", pIdx < sortedPlanTypes.length - 1 ? "break-after-page" : "")}>
-            <div className="text-center py-6 border-b border-dashed border-slate-300">
-              <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase">TASCOWIFI - TICKETS {plan.toUpperCase()}</h1>
-              <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">
-                Généré le : {mounted ? new Date().toLocaleDateString() : ''} • Page {pIdx + 1}
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-5 gap-0 border-l border-t border-dashed border-slate-400">
-              {vouchersByPlan[plan].map((v, i) => (
-                <div key={i} className="border-r border-b border-dashed border-slate-400 p-3 flex flex-col items-center gap-1 break-inside-avoid bg-white h-32 justify-center relative overflow-hidden">
-                  {logoImage && (
-                    <div className="mb-1 shrink-0">
-                      <img
-                        src={logoImage.imageUrl}
-                        alt="Logo"
-                        width="24"
-                        height="24"
-                        className="object-contain"
-                        crossOrigin="anonymous"
-                      />
-                    </div>
-                  )}
-
-                  <div className="w-full flex justify-between items-start mb-1">
-                    <p className="text-[6px] font-black text-slate-400 uppercase leading-none">{v.plan}</p>
-                    <p className="text-[6px] font-bold text-sky-500 uppercase leading-none">{v.user}</p>
-                  </div>
-
-                  <div className="text-center w-full py-1">
-                    <p className="text-[5px] font-black text-slate-400 uppercase tracking-widest mb-1">ACCÈS WIFI</p>
-                    <div className="text-sm font-mono font-black text-sky-600 tracking-tight bg-slate-50 py-1.5 rounded-sm border border-slate-100 shadow-sm">
-                      {v.id}
-                    </div>
-                  </div>
-
-                  <div className="text-center mt-1">
-                    <p className="text-[5px] font-medium text-slate-400 leading-tight italic">
-                      Saisissez ce code sur <br/> la page de connexion.
-                    </p>
-                  </div>
-                </div>
-              ))}
+        {printTarget && printTarget !== 'all' ? (
+          /* Impression d'un seul ticket centré sur la page */
+          <div className="flex items-center justify-center min-h-screen">
+            <div className="border border-dashed border-slate-400 p-0 w-64">
+               <TicketPrintView v={printTarget} />
             </div>
           </div>
-        ))}
+        ) : printTarget === 'all' ? (
+          /* Impression par lot */
+          sortedPlanTypes.map((plan, pIdx) => (
+            <div key={plan} className={cn("w-full mb-0", pIdx < sortedPlanTypes.length - 1 ? "break-after-page" : "")}>
+              <div className="text-center py-6 border-b border-dashed border-slate-300">
+                <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase">TASCOWIFI - TICKETS {plan.toUpperCase()}</h1>
+                <p className="text-[8px] font-bold text-slate-500 mt-1 uppercase tracking-[0.2em]">
+                  Généré le : {mounted ? new Date().toLocaleDateString() : ''} • Page {pIdx + 1}
+                </p>
+              </div>
+              
+              <div className="grid grid-cols-5 gap-0 border-l border-t border-dashed border-slate-400">
+                {vouchersByPlan[plan].map((v, i) => (
+                  <TicketPrintView key={i} v={v} />
+                ))}
+              </div>
+            </div>
+          ))
+        ) : null}
       </div>
     </div>
   );
