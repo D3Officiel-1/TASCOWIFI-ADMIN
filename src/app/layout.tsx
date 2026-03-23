@@ -7,7 +7,7 @@ import { BarreNavTablette } from '@/components/barre-nav-tablette';
 import { BarreNavOrdinateur } from '@/components/barre-nav-ordinateur';
 import { BarreNavMobile } from '@/components/barre-nav-mobile';
 import { LockScreen } from '@/components/lock-screen';
-import { AnimatePresence, motion } from 'framer-motion';
+import { cn } from '@/lib/utils';
 
 export default function RootLayout({
   children,
@@ -43,18 +43,9 @@ export default function RootLayout({
 
                 {/* Zone de contenu défilante */}
                 <div className="flex-1 overflow-y-auto bg-slate-50/30 scroll-smooth print:bg-white print:overflow-visible print:block print:h-auto">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={pathname}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.3 }}
-                      className="p-4 md:p-8 pb-24 md:pb-8 print:p-0 print:block"
-                    >
-                      {children}
-                    </motion.div>
-                  </AnimatePresence>
+                  <div className="p-4 md:p-8 pb-24 md:pb-8 print:p-0 print:block">
+                    {children}
+                  </div>
                 </div>
               </main>
 
@@ -67,5 +58,3 @@ export default function RootLayout({
     </html>
   );
 }
-
-import { cn } from '@/lib/utils';
