@@ -11,7 +11,8 @@ import {
   Copy, 
   Zap, 
   Info,
-  Server
+  Server,
+  Layout
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,6 +29,31 @@ export default function ApiDocsPage() {
       description: "Le texte a été copié dans le presse-papier.",
     });
   };
+
+  const htmlExample = `<!DOCTYPE html>
+<html>
+<head>
+    <title>Test TASCOWIFI</title>
+</head>
+<body>
+    <input type="text" id="voucherCode" placeholder="Code Voucher">
+    <button onclick="verifyVoucher()">Vérifier</button>
+    <div id="result"></div>
+
+    <script>
+        async function verifyVoucher() {
+            const code = document.getElementById('voucherCode').value;
+            const response = await fetch('/api/vouchers/verify', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code: code })
+            });
+            const data = await response.json();
+            document.getElementById('result').innerText = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>`;
 
   return (
     <motion.div 
@@ -101,6 +127,34 @@ export default function ApiDocsPage() {
 }`}
               </pre>
             </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
+        <CardHeader className="p-8 border-b border-slate-50">
+          <CardTitle className="flex items-center gap-3 text-xl font-black">
+            <Layout className="h-6 w-6 text-sky-500" />
+            Exemple d'Intégration HTML/JS
+          </CardTitle>
+          <CardDescription className="font-medium">Testez la vérification directement dans une page Web.</CardDescription>
+        </CardHeader>
+        <CardContent className="p-8 space-y-4">
+          <p className="text-sm text-slate-500 font-medium">
+            Copiez ce code dans un fichier <code className="text-sky-500 font-bold">test.html</code> pour simuler un formulaire de connexion :
+          </p>
+          <div className="relative group">
+            <pre className="p-6 bg-slate-900 rounded-2xl text-xs font-mono text-emerald-400 border border-slate-800 overflow-x-auto leading-relaxed">
+{htmlExample}
+            </pre>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={() => copyToClipboard(htmlExample)} 
+              className="absolute top-4 right-4 text-slate-400 hover:text-white"
+            >
+              <Copy className="h-4 w-4" />
+            </Button>
           </div>
         </CardContent>
       </Card>
