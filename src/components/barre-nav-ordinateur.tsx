@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -9,10 +8,8 @@ import {
   Ticket, 
   Map, 
   Settings,
-  Bell, 
   Globe,
   Monitor,
-  Search,
   ChevronDown
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -24,7 +21,6 @@ import {
   DropdownMenuSeparator, 
   DropdownMenuTrigger 
 } from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -85,14 +81,8 @@ export function BarreNavOrdinateur() {
         </nav>
       </div>
 
-      {/* Right Side: Status, Profile */}
+      {/* Right Side: Profile */}
       <div className="flex items-center gap-6">
-        {/* Network Status */}
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 rounded-full border border-emerald-100">
-          <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Réseau Actif</span>
-        </div>
-
         {/* User Profile */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
