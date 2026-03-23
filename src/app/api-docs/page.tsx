@@ -16,12 +16,15 @@ import {
   Play,
   RefreshCw,
   Search,
-  AlertCircle
+  AlertCircle,
+  Cpu,
+  Coffee
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
@@ -33,7 +36,6 @@ export default function ApiDocsPage() {
   const [isTesting, setIsTesting] = useState(false);
   const [baseUrl, setBaseUrl] = useState('https://tascowifi.app');
 
-  // Détection de l'URL de base pour l'environnement actuel
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setBaseUrl(window.location.origin);
@@ -46,7 +48,7 @@ export default function ApiDocsPage() {
     navigator.clipboard.writeText(text);
     toast({
       title: "Copié !",
-      description: "Le texte a été copié dans le presse-papier.",
+      description: "Le code a été copié dans le presse-papier.",
     });
   };
 
@@ -96,34 +98,65 @@ export default function ApiDocsPage() {
     }
   };
 
-  const curlExample = `curl -X POST ${apiEndpoint} \\
-     -H "Content-Type: application/json" \\
-     -d '{"code": "${testCode || 'VOTRE-CODE'}"}'`;
+  const examples = {
+    curl: `curl -X POST ${apiEndpoint} \\
+  -H "Content-Type: application/json" \\
+  -d '{"code": "VOTRE-CODE"}'`,
+    
+    javascript: `// Utilisation avec Fetch API
+async function verifyVoucher(code) {
+  const response = await fetch('${apiEndpoint}', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: code })
+  });
+  const data = await response.json();
+  console.log(data);
+  return data;
+}`,
 
-  const htmlExample = `<!DOCTYPE html>
-<html>
-<head>
-    <title>Test TASCOWIFI</title>
-</head>
-<body>
-    <input type="text" id="voucherCode" placeholder="Code Voucher">
-    <button onclick="verifyVoucher()">Vérifier</button>
-    <div id="result"></div>
+    nodejs: `const fetch = require('node-fetch');
 
-    <script>
-        async function verifyVoucher() {
-            const code = document.getElementById('voucherCode').value;
-            const response = await fetch('${apiEndpoint}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ code: code })
-            });
-            const data = await response.json();
-            document.getElementById('result').innerText = JSON.stringify(data, null, 2);
-        }
-    </script>
-</body>
-</html>`;
+async function verifyVoucher(code) {
+  try {
+    const response = await fetch('${apiEndpoint}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: code })
+    });
+    const data = await response.json();
+    console.log(data);
+  } catch (error) {
+    console.error('Erreur:', error);
+  }
+}`,
+
+    python: `import requests
+import json
+
+url = "${apiEndpoint}"
+payload = {"code": "VOTRE-CODE"}
+headers = {"Content-Type": "application/json"}
+
+response = requests.post(url, data=json.dumps(payload), headers=headers)
+print(response.json())`,
+
+    php: `<?php
+$url = "${apiEndpoint}";
+$data = array("code" => "VOTRE-CODE");
+$payload = json_encode($data);
+
+$ch = curl_init($url);
+curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+curl_setopt($ch, CURLOPT_HTTPHEADER, array('Content-Type:application/json'));
+curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+
+$result = curl_exec($ch);
+curl_close($ch);
+
+echo $result;
+?>`
+  };
 
   return (
     <motion.div 
@@ -156,10 +189,11 @@ export default function ApiDocsPage() {
       <div className="p-4 bg-amber-50 border border-amber-100 rounded-2xl flex gap-3 text-amber-800 text-sm">
         <AlertCircle className="h-5 w-5 shrink-0 text-amber-500" />
         <p className="font-medium">
-          <strong>Note de développement :</strong> L'API est actuellement accessible sur votre instance locale : <code className="bg-amber-100 px-2 rounded font-mono font-bold text-amber-900">{baseUrl}</code>. Utilisez cette URL pour vos tests externes.
+          <strong>Note de développement :</strong> L'API est actuellement accessible sur votre instance locale : <code className="bg-amber-100 px-2 rounded font-mono font-bold text-amber-900">{baseUrl}</code>.
         </p>
       </div>
 
+      {/* Testeur d'API */}
       <Card className="border-none shadow-xl rounded-[40px] overflow-hidden bg-white border border-sky-100/50">
         <CardHeader className="p-8 bg-slate-900 text-white relative overflow-hidden">
           <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-[80px] -mr-32 -mt-32" />
@@ -234,57 +268,48 @@ export default function ApiDocsPage() {
         </CardContent>
       </Card>
 
+      {/* Onglets d'Intégration */}
       <Card className="border-none shadow-sm rounded-[32px] overflow-hidden bg-white">
         <CardHeader className="p-8 border-b border-slate-50">
           <CardTitle className="flex items-center gap-3 text-xl font-black">
-            <Globe className="h-6 w-6 text-sky-500" />
-            Vérification de Voucher
+            <Code className="h-6 w-6 text-sky-500" />
+            Exemples d'Intégration Multi-langages
           </CardTitle>
-          <CardDescription className="font-medium">Validez les codes d'accès WiFi en temps réel.</CardDescription>
+          <CardDescription className="font-medium">Implémentez la vérification dans votre langage préféré.</CardDescription>
         </CardHeader>
-        <CardContent className="p-8 space-y-6">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 bg-slate-900 rounded-2xl text-white font-mono text-sm overflow-x-auto">
-              <span className="flex items-center gap-3">
-                <Badge className="bg-sky-500 hover:bg-sky-500 text-white border-none font-black px-2 py-0.5">POST</Badge>
-                <code className="text-sky-300">{apiEndpoint}</code>
-              </span>
-              <Button variant="ghost" size="icon" onClick={() => copyToClipboard(apiEndpoint)} className="text-slate-400 hover:text-white">
-                <Copy className="h-4 w-4" />
-              </Button>
-            </div>
+        <CardContent className="p-8">
+          <Tabs defaultValue="javascript" className="w-full">
+            <TabsList className="grid grid-cols-2 md:grid-cols-5 h-auto p-1 bg-slate-50 rounded-2xl mb-6">
+              <TabsTrigger value="javascript" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">JS (Fetch)</TabsTrigger>
+              <TabsTrigger value="nodejs" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Node.js</TabsTrigger>
+              <TabsTrigger value="python" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">Python</TabsTrigger>
+              <TabsTrigger value="php" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">PHP</TabsTrigger>
+              <TabsTrigger value="curl" className="rounded-xl font-bold py-2.5 data-[state=active]:bg-white data-[state=active]:shadow-sm">cURL</TabsTrigger>
+            </TabsList>
 
-            <div className="space-y-3">
-              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2 uppercase tracking-widest">
-                <Terminal className="h-4 w-4 text-sky-500" /> Exemple cURL
-              </h3>
-              <div className="relative group">
-                <pre className="p-6 bg-slate-50 rounded-2xl text-xs font-mono text-slate-600 border border-slate-100 overflow-x-auto">
-{curlExample}
-                </pre>
-                <Button 
-                  variant="ghost" 
-                  size="icon" 
-                  onClick={() => copyToClipboard(curlExample)} 
-                  className="absolute top-4 right-4 text-slate-400 hover:text-sky-500"
-                >
-                  <Copy className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-3 pt-2">
-              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest">Réponse (Succès)</h3>
-              <pre className="p-4 bg-emerald-50 rounded-2xl text-xs font-mono text-emerald-700 border border-emerald-100">
-{`{
-  "valid": true,
-  "plan": "1 Heure",
-  "price": "100 FCFA",
-  "createdAt": "2023-10-27T10:00:00Z"
-}`}
-              </pre>
-            </div>
-          </div>
+            <AnimatePresence mode="wait">
+              {Object.entries(examples).map(([key, code]) => (
+                <TabsContent key={key} value={key} className="mt-0 focus-visible:ring-0">
+                  <div className="relative group">
+                    <pre className="p-6 bg-slate-900 rounded-[24px] text-xs font-mono text-sky-300 border border-slate-800 overflow-x-auto leading-relaxed shadow-inner min-h-[200px]">
+                      {code}
+                    </pre>
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={() => copyToClipboard(code)} 
+                      className="absolute top-4 right-4 text-slate-500 hover:text-white"
+                    >
+                      <Copy className="h-4 w-4" />
+                    </Button>
+                    <div className="absolute bottom-4 right-4 text-[9px] font-black text-slate-600 uppercase tracking-widest opacity-50">
+                      {key.toUpperCase()} Example
+                    </div>
+                  </div>
+                </TabsContent>
+              ))}
+            </AnimatePresence>
+          </Tabs>
         </CardContent>
       </Card>
 
@@ -292,26 +317,38 @@ export default function ApiDocsPage() {
         <CardHeader className="p-8 border-b border-slate-50">
           <CardTitle className="flex items-center gap-3 text-xl font-black">
             <Layout className="h-6 w-6 text-sky-500" />
-            Exemple d'Intégration HTML/JS
+            Structure de la Réponse
           </CardTitle>
-          <CardDescription className="font-medium">Testez la vérification directement dans une page Web.</CardDescription>
+          <CardDescription className="font-medium">Détails des champs renvoyés par l'API.</CardDescription>
         </CardHeader>
-        <CardContent className="p-8 space-y-4">
-          <p className="text-sm text-slate-500 font-medium">
-            Copiez ce code dans un fichier <code className="text-sky-500 font-bold">test.html</code> pour simuler un formulaire de connexion :
-          </p>
-          <div className="relative group">
-            <pre className="p-6 bg-slate-900 rounded-2xl text-xs font-mono text-emerald-400 border border-slate-800 overflow-x-auto leading-relaxed">
-{htmlExample}
-            </pre>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={() => copyToClipboard(htmlExample)} 
-              className="absolute top-4 right-4 text-slate-400 hover:text-white"
-            >
-              <Copy className="h-4 w-4" />
-            </Button>
+        <CardContent className="p-8 space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                <Badge className="bg-emerald-50 text-emerald-600 border-none font-black text-[9px]">200 OK</Badge> Succès
+              </h3>
+              <pre className="p-4 bg-emerald-50 rounded-2xl text-[11px] font-mono text-emerald-700 border border-emerald-100">
+{`{
+  "valid": true,
+  "plan": "1 Heure",
+  "price": "100 FCFA",
+  "user": "CLIENT",
+  "createdAt": "2023-10-27T..."
+}`}
+              </pre>
+            </div>
+            <div className="space-y-4">
+              <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                <Badge className="bg-destructive/5 text-destructive border-none font-black text-[9px]">403 / 404</Badge> Erreur
+              </h3>
+              <pre className="p-4 bg-red-50 rounded-2xl text-[11px] font-mono text-red-700 border border-red-100">
+{`{
+  "valid": false,
+  "error": "Voucher inexistant",
+  "status": "EXPIRÉ" (optionnel)
+}`}
+              </pre>
+            </div>
           </div>
         </CardContent>
       </Card>
