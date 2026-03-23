@@ -23,6 +23,12 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
+import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirestore } from '@/firebase';
+import { generateVoucherCode, PLAN_MAPPING, TYPE_MAPPING } from '@/lib/voucher-utils';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
+import { useToast } from '@/hooks/use-toast';
 
 const ZONES = [
   { id: 'anani', name: 'Anani' },
@@ -35,9 +41,12 @@ const ZONES = [
 export function CreateVoucherForm() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [selectedZone, setSelectedZone] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState('1h');
   const [attribution, setAttribution] = useState('');
+  const [quantity, setQuantity] = useState(1);
+  const db = useFirestore();
+  const { toast } = useToast();
 
-  // Met à jour l'attribution automatiquement quand la zone change
   useEffect(() => {
     if (selectedZone) {
       const zoneName = ZONES.find(z => z.id === selectedZone)?.name || '';
@@ -45,20 +54,59 @@ export function CreateVoucherForm() {
     }
   }, [selectedZone]);
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
+    if (!selectedZone || !attribution) return;
+    
     setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
-    }, 2500);
+    
+    try {
+      const qty = Math.max(1, Math.min(quantity, 50)); // Limite par lot
+      
+      for (let i = 0; i < qty; i++) {
+        const code = generateVoucherCode(6);
+        const voucherRef = doc(db, 'vouchers', code);
+        
+        const voucherData = {
+          id: code,
+          plan: PLAN_MAPPING[selectedPlan],
+          type: TYPE_MAPPING[selectedPlan],
+          status: 'ACTIF',
+          user: attribution,
+          zoneId: selectedZone,
+          createdAt: new Date().toISOString(),
+          timestamp: serverTimestamp(),
+        };
+
+        // Création sans await pour la réactivité, avec catch pour l'erreur de permission
+        setDoc(voucherRef, voucherData).catch(async (error) => {
+          const permissionError = new FirestorePermissionError({
+            path: voucherRef.path,
+            operation: 'create',
+            requestResourceData: voucherData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
+        });
+      }
+
+      toast({
+        title: "Succès !",
+        description: `${qty} voucher(s) généré(s) avec succès.`,
+      });
+      
+    } catch (err) {
+      console.error(err);
+    } finally {
+      // Simulation visuelle du délai de déploiement
+      setTimeout(() => {
+        setIsGenerating(false);
+      }, 1000);
+    }
   };
 
   return (
     <Card className="border-none shadow-[0_30px_90px_rgba(14,165,233,0.15)] bg-white/40 backdrop-blur-[40px] rounded-[48px] overflow-hidden border border-white/60 relative group">
-      {/* Effets de lumière cristalline en arrière-plan */}
       <div className="absolute -top-24 -left-24 w-64 h-64 bg-sky-400/20 rounded-full blur-[80px] pointer-events-none group-hover:bg-sky-400/30 transition-colors duration-700" />
       <div className="absolute -bottom-24 -right-24 w-64 h-64 bg-indigo-400/10 rounded-full blur-[80px] pointer-events-none" />
-      
-      {/* Bordure de surbrillance supérieure ultra-fine */}
       <div className="absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/90 to-transparent z-20" />
       
       <CardHeader className="p-10 pb-6 relative z-10">
@@ -86,12 +134,7 @@ export function CreateVoucherForm() {
 
       <CardContent className="p-10 pt-4 space-y-8 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Zone Selector */}
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-3"
-          >
+          <div className="space-y-3">
             <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
               <MapPin className="h-3 w-3" /> Zone de Déploiement
             </Label>
@@ -107,17 +150,13 @@ export function CreateVoucherForm() {
                 ))}
               </SelectContent>
             </Select>
-          </motion.div>
+          </div>
 
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            className="space-y-3"
-          >
+          <div className="space-y-3">
             <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
               <Cpu className="h-3 w-3" /> Type de Forfait
             </Label>
-            <Select defaultValue="1h">
+            <Select defaultValue="1h" onValueChange={setSelectedPlan} value={selectedPlan}>
               <SelectTrigger className="h-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]">
                 <SelectValue placeholder="Sélectionner un plan" />
               </SelectTrigger>
@@ -128,15 +167,11 @@ export function CreateVoucherForm() {
                 <SelectItem value="7d" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">7 Jours <span className="text-[10px] text-sky-400 ml-2">EXECUTIVE</span></SelectItem>
               </SelectContent>
             </Select>
-          </motion.div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="md:col-span-2 space-y-3"
-          >
+          <div className="md:col-span-2 space-y-3">
             <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
               <Users className="h-3 w-3" /> Attribution (Nom Utilisateur)
             </Label>
@@ -151,29 +186,28 @@ export function CreateVoucherForm() {
                 className="h-16 pl-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]"
               />
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="space-y-3"
-          >
+          <div className="space-y-3">
             <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 flex items-center gap-2 ml-1">
               <Zap className="h-3 w-3" /> Quantité
             </Label>
             <Input 
               type="number" 
               placeholder="Ex: 5" 
-              defaultValue="1"
+              value={quantity}
+              onChange={(e) => setQuantity(parseInt(e.target.value) || 1)}
+              min="1"
+              max="50"
               className="h-16 rounded-[22px] bg-white/50 border-white/80 backdrop-blur-md font-bold text-slate-700 focus:ring-sky-500/20 shadow-sm transition-all hover:bg-white/80 border-[1.5px]"
             />
-          </motion.div>
+          </div>
         </div>
 
         <div className="pt-6">
           <Button 
             onClick={handleGenerate}
-            disabled={isGenerating || !selectedZone}
+            disabled={isGenerating || !selectedZone || !attribution}
             className="w-full h-20 rounded-[32px] text-xl font-black shadow-[0_20px_50px_rgba(14,165,233,0.4)] bg-sky-500/90 backdrop-blur-xl hover:bg-sky-600 border border-white/40 transition-all active:scale-[0.97] group relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <AnimatePresence mode="wait">
@@ -209,7 +243,6 @@ export function CreateVoucherForm() {
               )}
             </AnimatePresence>
             
-            {/* Effet de balayage lumineux cristallin */}
             <motion.div
               animate={{
                 left: ['-100%', '200%']
@@ -225,7 +258,6 @@ export function CreateVoucherForm() {
           </Button>
         </div>
 
-        {/* Footer info badge */}
         <div className="flex items-center justify-center gap-2 pt-2">
           <ShieldCheck className="h-4 w-4 text-emerald-500" />
           <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Encrypté & Sécurisé par TASCOWIFI CORE</span>

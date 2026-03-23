@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useEffect } from 'react';
@@ -34,6 +33,10 @@ import {
   DialogTrigger 
 } from '@/components/ui/dialog';
 import { CreateVoucherForm } from '@/components/create-voucher-form';
+import { collection, query, orderBy, limit } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { formatDistanceToNow } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 const data = [
   { name: '00:00', value: 400, baseline: 300 },
@@ -43,13 +46,6 @@ const data = [
   { name: '16:00', value: 1500, baseline: 1100 },
   { name: '20:00', value: 1100, baseline: 900 },
   { name: '23:59', value: 800, baseline: 500 },
-];
-
-const recentVouchers = [
-  { id: 'TW-8291', user: 'Jean Dupont', plan: '1 Heure', status: 'Actif', time: 'Il y a 2 min' },
-  { id: 'TW-4432', user: 'Marie Curie', plan: 'Libre', status: 'Expiré', time: 'Il y a 15 min' },
-  { id: 'TW-9021', user: 'Paul Valéry', plan: '24 Heures', status: 'Actif', time: 'Il y a 45 min' },
-  { id: 'TW-1102', user: 'Sarah B.', plan: 'Hebdomadaire', status: 'En attente', time: 'Il y a 1h' },
 ];
 
 const accessPoints = [
@@ -95,6 +91,7 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export default function DashboardPage() {
   const [greeting, setGreeting] = useState({ text: 'Bonjour', emoji: '☀️' });
+  const db = useFirestore();
 
   useEffect(() => {
     const hours = new Date().getHours();
@@ -104,6 +101,12 @@ export default function DashboardPage() {
       setGreeting({ text: 'Bonsoir', emoji: '🌙' });
     }
   }, []);
+
+  const recentVouchersQuery = useMemoFirebase(() => {
+    return query(collection(db, 'vouchers'), orderBy('timestamp', 'desc'), limit(5));
+  }, [db]);
+
+  const { data: recentVouchers, loading: loadingVouchers } = useCollection(recentVouchersQuery);
 
   const stats = [
     {
@@ -116,8 +119,8 @@ export default function DashboardPage() {
     },
     {
       title: 'Vouchers',
-      value: '452',
-      change: '+5.4%',
+      value: recentVouchers?.length.toString() || '0',
+      change: 'Réel',
       icon: Ticket,
       color: 'bg-primary',
       lightColor: 'bg-sky-50'
@@ -147,7 +150,6 @@ export default function DashboardPage() {
       animate="visible"
       className="max-w-7xl mx-auto space-y-6 md:space-y-8"
     >
-      {/* Header Section */}
       <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
@@ -171,7 +173,6 @@ export default function DashboardPage() {
         </div>
       </motion.div>
 
-      {/* Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
         {stats.map((stat, idx) => (
           <motion.div key={idx} variants={itemVariants} whileHover={{ y: -5 }}>
@@ -195,7 +196,6 @@ export default function DashboardPage() {
         ))}
       </div>
 
-      {/* Charts & Status Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
         <motion.div variants={itemVariants} className="lg:col-span-2">
           <Card className="border-none shadow-[0_20px_60px_rgba(14,165,233,0.05)] bg-white rounded-[40px] h-full overflow-hidden">
@@ -299,7 +299,6 @@ export default function DashboardPage() {
         </motion.div>
       </div>
 
-      {/* Recent Vouchers Table */}
       <motion.div variants={itemVariants}>
         <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-3xl overflow-hidden">
           <CardHeader className="p-6 md:p-8 flex flex-row items-center justify-between">
@@ -327,13 +326,19 @@ export default function DashboardPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {recentVouchers.map((v, i) => (
-                    <TableRow key={i} className="group hover:bg-slate-50/50 border-none transition-colors">
+                  {loadingVouchers ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-10">
+                        <Zap className="h-6 w-6 text-sky-500 animate-pulse mx-auto" />
+                      </TableCell>
+                    </TableRow>
+                  ) : recentVouchers?.map((v) => (
+                    <TableRow key={v.id} className="group hover:bg-slate-50/50 border-none transition-colors">
                       <TableCell className="px-8 py-4 font-black text-slate-900 font-mono text-sm">{v.id}</TableCell>
                       <TableCell className="py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-sky-50 flex items-center justify-center text-sky-500 text-[10px] font-black">
-                            {v.user.split(' ').map(n => n[0]).join('')}
+                            {v.user.substring(0, 2).toUpperCase()}
                           </div>
                           <span className="text-sm font-bold text-slate-700">{v.user}</span>
                         </div>
@@ -341,8 +346,8 @@ export default function DashboardPage() {
                       <TableCell className="py-4 text-sm font-medium text-slate-500">{v.plan}</TableCell>
                       <TableCell className="py-4">
                         <Badge className={`rounded-full px-2.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${
-                          v.status === 'Actif' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                          v.status === 'Expiré' ? 'bg-slate-100 text-slate-500 border-slate-200' :
+                          v.status === 'ACTIF' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                          v.status === 'EXPIRÉ' ? 'bg-slate-100 text-slate-500 border-slate-200' :
                           'bg-sky-50 text-sky-600 border-sky-100'
                         } border shadow-none`}>
                           {v.status}
@@ -351,11 +356,18 @@ export default function DashboardPage() {
                       <TableCell className="py-4">
                         <div className="flex items-center gap-2 text-slate-400">
                           <Clock className="h-3 w-3" />
-                          <span className="text-xs font-bold">{v.time}</span>
+                          <span className="text-xs font-bold">{v.timestamp ? formatDistanceToNow(v.timestamp.toDate(), { addSuffix: true, locale: fr }) : 'À l\'instant'}</span>
                         </div>
                       </TableCell>
                     </TableRow>
                   ))}
+                  {!loadingVouchers && recentVouchers?.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-10 text-slate-400 font-bold uppercase tracking-widest">
+                        Aucun voucher émis.
+                      </TableCell>
+                    </TableRow>
+                  )}
                 </TableBody>
               </Table>
             </div>

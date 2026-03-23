@@ -26,8 +26,13 @@ import {
   DropdownMenuSeparator
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import Image from 'next/image';
+import { collection, query, orderBy, deleteDoc, doc } from 'firebase/firestore';
+import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { formatDistanceToNow } from 'date-fns';
+import { fr } from 'date-fns/locale';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -46,7 +51,6 @@ const itemVariants = {
   }
 };
 
-// Ordre de tri pour les forfaits
 const PLAN_ORDER: Record<string, number> = {
   '1 Heure': 1,
   '3 Heures': 2,
@@ -54,62 +58,40 @@ const PLAN_ORDER: Record<string, number> = {
   '7 Jours': 4,
 };
 
-// Mock data updated with 6-character alphanumeric codes (0-9, A-Z)
-const VOUCHERS_DATA = [
-  { id: 'XJ792P', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'LK81MW', plan: '3 Heures', type: 'PREMIUM', status: 'ACTIF', user: 'Jean Marc' },
-  { id: 'PQ29ZM', plan: '24 Heures', type: 'FULL ACCESS', status: 'ACTIF', user: 'Sophie L.' },
-  { id: 'TR55QX', plan: '1 Heure', type: 'STANDARD', status: 'EXPIRÉ', user: 'Chambre 105' },
-  { id: 'BK12YY', plan: '7 Jours', type: 'EXECUTIVE', status: 'ACTIF', user: 'Direction' },
-  { id: 'NS90KK', plan: '3 Heures', type: 'PREMIUM', status: 'EN ATTENTE', user: 'Restaurant' },
-  { id: 'AZ09WP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'MK82LP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'PL93HJ', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'BV11XC', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'ER44RT', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'YU77IO', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'OP99KL', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'QW22AS', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'DF55GH', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'CV88BN', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'ZX33SD', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'WE11XC', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'TY99BN', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'UI44OP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'JK55LM', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'NB12VX', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'QZ00PA', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'WS88ED', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'RF33TG', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'YH77UJ', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'IK99OL', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'PL11KM', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'MN33BV', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'CX55ZA', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'QW11AS', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'DE99FR', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'GT55HY', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'JU33KI', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-  { id: 'LO11PP', plan: '1 Heure', type: 'STANDARD', status: 'ACTIF', user: 'Anani' },
-];
-
 export default function VouchersPage() {
   const [mounted, setMounted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('TOUS');
+  const db = useFirestore();
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  const vouchersQuery = useMemoFirebase(() => {
+    return query(collection(db, 'vouchers'), orderBy('timestamp', 'desc'));
+  }, [db]);
+
+  const { data: vouchers, loading } = useCollection(vouchersQuery);
+
   const handlePrint = () => {
     window.print();
   };
 
+  const handleDelete = (voucherId: string) => {
+    const voucherRef = doc(db, 'vouchers', voucherId);
+    deleteDoc(voucherRef).catch(async (error) => {
+      const permissionError = new FirestorePermissionError({
+        path: voucherRef.path,
+        operation: 'delete',
+      });
+      errorEmitter.emit('permission-error', permissionError);
+    });
+  };
+
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
-  // Filtrage dynamique en fonction de la recherche et du statut
-  const filteredVouchers = VOUCHERS_DATA.filter(v => {
+  const filteredVouchers = (vouchers || []).filter(v => {
     const matchesSearch = v.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       v.user.toLowerCase().includes(searchQuery.toLowerCase()) ||
       v.plan.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -120,29 +102,24 @@ export default function VouchersPage() {
     return matchesSearch && matchesStatus;
   });
 
-  // Filtrage des vouchers non utilisés (pour l'impression) - Basé sur les résultats filtrés
   const unusedVouchers = filteredVouchers.filter(v => v.status === 'ACTIF' || v.status === 'EN ATTENTE');
 
-  // Groupement par forfait pour gérer les sauts de page à l'impression
   const vouchersByPlan = unusedVouchers.reduce((acc, v) => {
     if (!acc[v.plan]) acc[v.plan] = [];
     acc[v.plan].push(v);
     return acc;
   }, {} as Record<string, typeof unusedVouchers>);
 
-  // Tri des types de forfaits pour l'impression
   const sortedPlanTypes = Object.keys(vouchersByPlan).sort((a, b) => (PLAN_ORDER[a] || 99) - (PLAN_ORDER[b] || 99));
 
   return (
     <div className="max-w-7xl mx-auto">
-      {/* Contenu visible à l'écran */}
       <motion.div
         variants={containerVariants}
         initial="hidden"
         animate="visible"
         className="space-y-8 print:hidden"
       >
-        {/* Header Section */}
         <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
@@ -196,7 +173,6 @@ export default function VouchersPage() {
           </div>
         </motion.div>
 
-        {/* Liste de Vouchers */}
         <motion.div variants={itemVariants} className="space-y-6">
           <div className="flex items-center justify-between px-2">
             <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
@@ -208,10 +184,14 @@ export default function VouchersPage() {
             </Badge>
           </div>
 
-          {filteredVouchers.length > 0 ? (
+          {loading ? (
+             <div className="flex justify-center py-20">
+               <Zap className="h-10 w-10 text-sky-500 animate-pulse" />
+             </div>
+          ) : filteredVouchers.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredVouchers.map((v, i) => (
-                <Card key={i} className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-[32px] overflow-hidden group hover:scale-[1.02] transition-all duration-300">
+              {filteredVouchers.map((v) => (
+                <Card key={v.id} className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-[32px] overflow-hidden group hover:scale-[1.02] transition-all duration-300">
                   <CardContent className="p-0">
                     <div className="p-6 border-b border-dashed border-slate-100 flex justify-between items-center bg-slate-50/40">
                       <div className="flex items-center gap-3">
@@ -250,7 +230,7 @@ export default function VouchersPage() {
                           <Button variant="ghost" size="sm" onClick={handlePrint} className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-sky-500 hover:bg-sky-50 border border-transparent hover:border-sky-100 transition-all">
                             <Download className="mr-2 h-3.5 w-3.5" /> Imprimer
                           </Button>
-                          <Button variant="ghost" size="sm" className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-destructive hover:bg-destructive/5 border border-transparent hover:border-destructive/10 transition-all">
+                          <Button variant="ghost" size="sm" onClick={() => handleDelete(v.id)} className="flex-1 h-11 rounded-xl text-[10px] font-black uppercase text-slate-400 hover:text-destructive hover:bg-destructive/5 border border-transparent hover:border-destructive/10 transition-all">
                             <Trash2 className="mr-2 h-3.5 w-3.5" /> Supprimer
                           </Button>
                         </div>
@@ -259,7 +239,7 @@ export default function VouchersPage() {
 
                     <div className="bg-slate-50/40 p-3 flex justify-center border-t border-slate-100/50">
                        <div className="flex items-center gap-2 text-[9px] font-bold text-slate-400 uppercase tracking-widest">
-                         <Clock className="h-3 w-3" /> Émis il y a 2 heures
+                         <Clock className="h-3 w-3" /> {v.timestamp ? formatDistanceToNow(v.timestamp.toDate(), { addSuffix: true, locale: fr }) : 'À l\'instant'}
                        </div>
                     </div>
                   </CardContent>
@@ -268,13 +248,12 @@ export default function VouchersPage() {
             </div>
           ) : (
             <div className="text-center py-20 bg-white rounded-[32px] shadow-sm border border-dashed border-slate-200">
-              <p className="text-slate-400 font-bold tracking-widest uppercase">Aucun voucher ne correspond à vos critères.</p>
+              <p className="text-slate-400 font-bold tracking-widest uppercase">Aucun voucher trouvé.</p>
             </div>
           )}
         </motion.div>
       </motion.div>
 
-      {/* Zone d'impression multi-pages ultra-optimisée avec guides de coupe */}
       <div className="hidden print:block p-0 bg-white">
         {sortedPlanTypes.map((plan, pIdx) => (
           <div key={plan} className={cn("w-full mb-0", pIdx < sortedPlanTypes.length - 1 ? "break-after-page" : "")}>
@@ -288,7 +267,6 @@ export default function VouchersPage() {
             <div className="grid grid-cols-5 gap-0 border-l border-t border-dashed border-slate-400">
               {vouchersByPlan[plan].map((v, i) => (
                 <div key={i} className="border-r border-b border-dashed border-slate-400 p-3 flex flex-col items-center gap-1 break-inside-avoid bg-white h-32 justify-center relative overflow-hidden">
-                  {/* Utilisation d'une balise img standard pour une compatibilité d'impression maximale */}
                   {logoImage && (
                     <div className="mb-1 shrink-0">
                       <img
@@ -324,12 +302,6 @@ export default function VouchersPage() {
             </div>
           </div>
         ))}
-
-        {unusedVouchers.length === 0 && (
-          <div className="text-center py-20">
-            <p className="text-xl font-black text-slate-300 uppercase tracking-widest">Aucun voucher actif à imprimer.</p>
-          </div>
-        )}
       </div>
     </div>
   );
