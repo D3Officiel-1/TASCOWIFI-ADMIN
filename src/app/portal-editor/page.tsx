@@ -60,7 +60,7 @@ export default function PortalEditorPage() {
   const [brandName, setBrandName] = useState('TASCOWIFI');
   const [primaryColor, setPrimaryColor] = useState('#0ea5e9');
   const [secondaryColor, setSecondaryColor] = useState('#6366f1');
-  const [bgType, setBgType] = useState<BgType>('solid');
+  const [bgType, setBgType] = useState('solid');
   const [cardDesign, setCardDesign] = useState<CardDesign>('glass');
   const [videoUrl, setVideoUrl] = useState('');
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
@@ -144,8 +144,8 @@ export default function PortalEditorPage() {
     let cardCss = '';
     if (cardDesign === 'glass') {
       cardCss = `
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(15px);
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
             border-radius: 32px;
             box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
             border: 1px solid rgba(255,255,255,0.4);
@@ -326,7 +326,7 @@ export default function PortalEditorPage() {
   const currentCardClasses = useMemo(() => {
     switch (cardDesign) {
       case 'glass':
-        return "bg-white/95 backdrop-blur-xl border-white/40 shadow-xl rounded-[32px] text-slate-900";
+        return "bg-white/40 backdrop-blur-[10px] border-white/40 shadow-xl rounded-[32px] text-slate-900";
       case 'minimalist':
         return "bg-white border-slate-200 shadow-none rounded-lg text-slate-900";
       case 'dark':
@@ -395,7 +395,7 @@ export default function PortalEditorPage() {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Arrière-plan</Label>
-                      <Select value={bgType} onValueChange={(val: BgType) => setBgType(val)}>
+                      <Select value={bgType} onValueChange={(val: any) => setBgType(val)}>
                         <SelectTrigger className="rounded-xl border-slate-100 font-bold">
                           <SelectValue />
                         </SelectTrigger>
