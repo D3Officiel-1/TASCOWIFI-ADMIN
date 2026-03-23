@@ -186,7 +186,7 @@ export default function DashboardPage() {
             </DialogTrigger>
             <DialogContent className="sm:max-w-[600px] p-0 bg-transparent border-none shadow-none">
               <CreateVoucherForm />
-            </motion.div>
+            </DialogContent>
           </Dialog>
         </div>
       </motion.div>
