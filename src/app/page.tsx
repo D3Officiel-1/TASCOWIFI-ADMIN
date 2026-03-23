@@ -90,7 +90,7 @@ export default function SplashPage() {
     }, intervalTime);
 
     const timer = setTimeout(() => {
-      router.push('/dashboard');
+      router.push('/lock');
     }, duration + 500);
 
     return () => {

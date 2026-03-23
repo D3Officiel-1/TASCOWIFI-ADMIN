@@ -1,4 +1,3 @@
-
 'use client';
 
 import type { Metadata } from 'next';
@@ -15,12 +14,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
-  const isSplash = pathname === '/';
+  // On masque la navigation sur le splash screen (/) et sur l'écran de verrouillage (/lock)
+  const isFullScreenPage = pathname === '/' || pathname === '/lock';
 
   return (
     <html lang="fr">
       <body className="antialiased min-h-screen bg-white">
-        {isSplash ? (
+        {isFullScreenPage ? (
           children
         ) : (
           <div className="flex flex-col md:flex-row h-screen overflow-hidden bg-white print:block print:h-auto print:overflow-visible">
