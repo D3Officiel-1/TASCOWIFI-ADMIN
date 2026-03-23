@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useMemo } from 'react';
@@ -7,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, 
   Ticket, 
-  ShieldCheck, 
+  Map, 
   Settings
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -48,7 +47,7 @@ const activeTabPulse = {
 const navItems = [
   { label: 'Accueil', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Vouchers', href: '/vouchers', icon: Ticket },
-  { label: 'Sécurité', href: '/policies', icon: ShieldCheck },
+  { label: 'Zones', href: '/zones', icon: Map },
   { label: 'Réglages', href: '/config-assistant', icon: Settings },
 ];
 

@@ -1,0 +1,245 @@
+'use client';
+
+import React from 'react';
+import { motion } from 'framer-motion';
+import { 
+  Map, 
+  Plus, 
+  Signal, 
+  Users, 
+  Zap, 
+  Activity,
+  ArrowUpRight,
+  MoreVertical,
+  CheckCircle2,
+  AlertCircle
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+};
+
+const itemVariants = {
+  hidden: { y: 20, opacity: 0 },
+  visible: {
+    y: 0,
+    opacity: 1,
+    transition: { type: 'spring', stiffness: 100, damping: 12 }
+  }
+};
+
+const ZONES_DATA = [
+  { 
+    id: 'anani', 
+    name: 'Anani', 
+    status: 'online', 
+    clients: 452, 
+    aps: 8, 
+    load: '65%', 
+    traffic: '240 Mbps',
+    description: 'Zone résidentielle sud'
+  },
+  { 
+    id: 'riviera', 
+    name: 'Riviera', 
+    status: 'online', 
+    clients: 128, 
+    aps: 4, 
+    load: '28%', 
+    traffic: '85 Mbps',
+    description: 'Quartier d\'affaires'
+  },
+  { 
+    id: 'cocody', 
+    name: 'Cocody', 
+    status: 'warning', 
+    clients: 310, 
+    aps: 6, 
+    load: '82%', 
+    traffic: '190 Mbps',
+    description: 'Zone universitaire'
+  },
+  { 
+    id: 'plateau', 
+    name: 'Plateau', 
+    status: 'online', 
+    clients: 215, 
+    aps: 5, 
+    load: '40%', 
+    traffic: '110 Mbps',
+    description: 'Centre administratif'
+  },
+];
+
+export default function ZonesPage() {
+  return (
+    <motion.div
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      className="max-w-7xl mx-auto space-y-8"
+    >
+      {/* Header Section */}
+      <motion.div variants={itemVariants} className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div>
+          <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tight">
+            Gestion des <span className="text-sky-500">Zones</span>
+          </h1>
+          <p className="text-sm md:text-base text-slate-500 font-medium mt-1">
+            Surveillance et configuration des secteurs réseau TASCOWIFI.
+          </p>
+        </div>
+        
+        <Button className="rounded-2xl h-12 px-6 shadow-lg shadow-sky-500/20 bg-sky-500 hover:bg-sky-600 font-bold text-white transition-all active:scale-95">
+          <Plus className="mr-2 h-5 w-5" /> Ajouter une Zone
+        </Button>
+      </motion.div>
+
+      {/* Zones Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {ZONES_DATA.map((zone) => (
+          <motion.div key={zone.id} variants={itemVariants}>
+            <Card className="border-none shadow-[0_8px_30px_rgb(0,0,0,0.04)] bg-white rounded-[32px] overflow-hidden group hover:shadow-[0_20px_50px_rgba(14,165,233,0.1)] transition-all duration-500">
+              <CardHeader className="p-8 pb-4">
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className={cn(
+                      "p-3 rounded-2xl transition-colors",
+                      zone.status === 'online' ? "bg-emerald-50 text-emerald-500" : "bg-amber-50 text-amber-500"
+                    )}>
+                      <Map className="h-6 w-6" />
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <CardTitle className="text-xl font-black text-slate-900">{zone.name}</CardTitle>
+                        <Badge className={cn(
+                          "rounded-full px-2 py-0 text-[8px] font-black uppercase tracking-wider shadow-none border",
+                          zone.status === 'online' ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-amber-50 text-amber-600 border-amber-100"
+                        )}>
+                          {zone.status === 'online' ? 'OPÉRATIONNEL' : 'ALERTE CHARGE'}
+                        </Badge>
+                      </div>
+                      <CardDescription className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">
+                        {zone.description}
+                      </CardDescription>
+                    </div>
+                  </div>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="ghost" size="icon" className="rounded-xl hover:bg-slate-50">
+                        <MoreVertical className="h-5 w-5 text-slate-400" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="rounded-2xl w-48 p-2 border-slate-100 shadow-xl bg-white/95 backdrop-blur-md">
+                      <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
+                        Configurer la zone
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer">
+                        Voir les bornes
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="rounded-xl px-3 py-2.5 font-bold text-destructive focus:bg-destructive/5 focus:text-destructive cursor-pointer">
+                        Désactiver la zone
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </CardHeader>
+              
+              <CardContent className="p-8 pt-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="p-4 rounded-2xl bg-slate-50/50 border border-slate-100/50">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Users className="h-3.5 w-3.5 text-sky-500" />
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Clients Actifs</span>
+                    </div>
+                    <div className="text-2xl font-black text-slate-900">{zone.clients}</div>
+                  </div>
+                  
+                  <div className="p-4 rounded-2xl bg-slate-50/50 border border-slate-100/50">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Signal className="h-3.5 w-3.5 text-sky-500" />
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Bornes AP</span>
+                    </div>
+                    <div className="text-2xl font-black text-slate-900">{zone.aps}</div>
+                  </div>
+                </div>
+
+                <div className="mt-6 space-y-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-bold text-slate-400 uppercase tracking-widest">Charge Réseau</span>
+                    <span className={cn(
+                      "font-black",
+                      parseInt(zone.load) > 80 ? "text-amber-500" : "text-sky-500"
+                    )}>{zone.load}</span>
+                  </div>
+                  <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: zone.load }}
+                      className={cn(
+                        "h-full rounded-full transition-all duration-1000",
+                        parseInt(zone.load) > 80 ? "bg-amber-500" : "bg-sky-500"
+                      )}
+                    />
+                  </div>
+                  
+                  <div className="flex items-center justify-between pt-2 border-t border-dashed border-slate-100">
+                    <div className="flex items-center gap-2">
+                      <Zap className="h-4 w-4 text-emerald-500" />
+                      <span className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Trafic : {zone.traffic}</span>
+                    </div>
+                    <Button variant="ghost" size="sm" className="h-8 rounded-lg text-xs font-black text-sky-500 hover:bg-sky-50 group">
+                      Détails <ArrowUpRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Global Status Footer */}
+      <motion.div variants={itemVariants} className="pt-4">
+        <Card className="border-none bg-slate-900 text-white rounded-[32px] p-8 shadow-2xl overflow-hidden relative">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-sky-500/10 rounded-full blur-[80px] -mr-32 -mt-32" />
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div className="flex items-center gap-6">
+              <div className="h-16 w-16 rounded-2xl bg-white/10 flex items-center justify-center">
+                <Activity className="h-8 w-8 text-sky-400" />
+              </div>
+              <div>
+                <h3 className="text-xl font-black">État Global de l'Infrastructure</h3>
+                <p className="text-slate-400 text-sm font-medium">Toutes les zones sont synchronisées avec le serveur central.</p>
+              </div>
+            </div>
+            <div className="flex gap-4">
+              <div className="text-center px-6 border-r border-white/10">
+                <p className="text-[10px] font-black text-sky-400 uppercase tracking-[0.2em] mb-1">Total Bornes</p>
+                <p className="text-3xl font-black">23</p>
+              </div>
+              <div className="text-center px-6">
+                <p className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em] mb-1">Disponibilité</p>
+                <p className="text-3xl font-black">99.8%</p>
+              </div>
+            </div>
+          </div>
+        </Card>
+      </motion.div>
+    </motion.div>
+  );
+}

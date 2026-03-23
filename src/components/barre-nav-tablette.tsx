@@ -7,7 +7,7 @@ import { motion } from 'framer-motion';
 import { 
   LayoutDashboard, 
   Ticket, 
-  ShieldCheck, 
+  Map, 
   Settings,
   ChevronRight
 } from 'lucide-react';
@@ -27,9 +27,9 @@ const navItems = [
     icon: Ticket,
   },
   {
-    label: 'Politiques Sécurité',
-    href: '/policies',
-    icon: ShieldCheck,
+    label: 'Gestion des Zones',
+    href: '/zones',
+    icon: Map,
   },
   {
     label: 'Configuration',
