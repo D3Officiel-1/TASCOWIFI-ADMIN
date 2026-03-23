@@ -20,13 +20,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 
 const containerVariants = {
@@ -119,16 +112,14 @@ export default function ConfigAssistantPage() {
                   </div>
                   <div className="space-y-2">
                     <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Longueur du code</Label>
-                    <Select defaultValue="6">
-                      <SelectTrigger className="rounded-xl h-12 border-slate-100 font-bold">
-                        <SelectValue placeholder="Longueur" />
-                      </SelectTrigger>
-                      <SelectContent className="rounded-xl">
-                        <SelectItem value="4">4 Caractères</SelectItem>
-                        <SelectItem value="6">6 Caractères</SelectItem>
-                        <SelectItem value="8">8 Caractères</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Input 
+                      type="number" 
+                      defaultValue="6" 
+                      min="4" 
+                      max="12"
+                      placeholder="Nombre de caractères" 
+                      className="rounded-xl h-12 border-slate-100 font-bold" 
+                    />
                   </div>
                 </div>
 
