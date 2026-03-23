@@ -375,12 +375,12 @@ export default function PortalEditorPage() {
   }, [cardDesign]);
 
   return (
-    <div className="max-w-[1600px] mx-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-80px)] px-4">
-        {/* COLONNE GAUCHE : PROTOTYPE (FIXE SUR LG) */}
-        <div className="lg:col-span-7 lg:sticky lg:top-0 lg:h-full flex flex-col gap-6">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
-            <div className="flex items-center justify-between mb-4">
+    <div className="max-w-[1600px] mx-auto h-full">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-100px)]">
+        {/* COLONNE GAUCHE : PROTOTYPE (FIXE) */}
+        <div className="lg:col-span-7 flex flex-col gap-6">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full flex flex-col">
+            <div className="flex items-center justify-between mb-4 px-2">
               <TabsList className="bg-slate-100 rounded-2xl p-1 h-12">
                 <TabsTrigger value="design" className="rounded-xl font-bold px-6 data-[state=active]:bg-white data-[state=active]:shadow-sm">
                   <Eye className="mr-2 h-4 w-4" /> Prévisualisation
@@ -423,12 +423,12 @@ export default function PortalEditorPage() {
               )}
             </div>
 
-            <div className="flex-1 flex items-center justify-center overflow-hidden bg-slate-50/50 rounded-[48px] p-4">
+            <div className="flex-1 min-h-0 bg-slate-50/50 rounded-[48px] p-4 flex items-center justify-center">
               <TabsContent 
                 value="design" 
                 className={cn(
-                  "mt-0 relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-100 transition-all duration-500 mx-auto max-w-full max-h-full",
-                  viewMode === 'mobile' ? "w-[375px] h-full max-h-[667px]" : viewMode === 'tablet' ? "w-[768px] h-full max-h-[1024px]" : "w-full h-full"
+                  "mt-0 h-[700px] relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-100 transition-all duration-500",
+                  viewMode === 'mobile' ? "w-[375px]" : viewMode === 'tablet' ? "w-[768px]" : "w-full"
                 )}
               >
                 <div className="w-full h-full relative overflow-hidden">
@@ -454,9 +454,9 @@ export default function PortalEditorPage() {
                     />
                   )}
                   
-                  <div className="w-full h-full flex items-center justify-center p-4 md:p-8 overflow-y-auto relative z-10 scrollbar-hide">
+                  <div className="w-full h-full flex items-center justify-center p-8 overflow-y-auto relative z-10 scrollbar-hide">
                     <div className={cn(
-                      "p-6 md:p-10 transition-all duration-300 w-[90%] max-w-[400px] text-center border relative",
+                      "p-10 transition-all duration-300 w-[90%] max-w-[400px] text-center border relative",
                       currentCardClasses
                     )}>
                       <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
@@ -500,7 +500,7 @@ export default function PortalEditorPage() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="code" className="mt-0 flex-1 relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-900 mx-auto w-full max-h-full">
+              <TabsContent value="code" className="mt-0 h-[700px] relative overflow-hidden rounded-[48px] border-[12px] border-slate-900 shadow-2xl bg-slate-900 w-full">
                 <Card className="border-none shadow-none rounded-none bg-transparent h-full flex flex-col">
                   <div className="p-4 border-b border-slate-800 flex items-center justify-between bg-slate-900/50 backdrop-blur-md">
                     <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-4">index.html (pfsense-ready)</span>
@@ -522,8 +522,8 @@ export default function PortalEditorPage() {
           </Tabs>
         </div>
 
-        {/* COLONNE DROITE : CONFIGURATION (SCROLLABLE SUR LG) */}
-        <div className="lg:col-span-5 h-full relative overflow-hidden">
+        {/* COLONNE DROITE : CONFIGURATION (SCROLLABLE) */}
+        <div className="lg:col-span-5 h-full overflow-hidden">
           <div className="h-full overflow-y-auto pr-2 pb-10 scrollbar-hide">
             <Card className="border-none shadow-sm rounded-[32px] bg-white overflow-hidden">
               <CardHeader className="p-8 border-b border-slate-50">
