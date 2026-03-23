@@ -37,7 +37,7 @@ export function BarreNavOrdinateur() {
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
   return (
-    <header className="hidden lg:flex items-center px-8 h-20 bg-white border-b border-slate-100 z-50 w-full shadow-sm">
+    <header className="hidden lg:flex items-center px-8 h-20 bg-white border-b border-slate-100 z-50 w-full shadow-sm print:hidden">
       {/* Logo & Brand - Aligné à gauche */}
       <div className="flex-1 flex items-center">
         <Link href="/dashboard" className="flex items-center gap-3 group">

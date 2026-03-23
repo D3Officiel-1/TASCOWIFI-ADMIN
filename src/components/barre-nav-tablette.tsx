@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -44,7 +43,7 @@ export function BarreNavTablette() {
   const logoImage = PlaceHolderImages.find((img) => img.id === 'app-logo');
 
   return (
-    <aside className="hidden md:flex lg:hidden flex-col w-72 h-screen bg-white border-r border-slate-100 sticky top-0 z-40 overflow-hidden shadow-[10px_0_30px_rgba(186,230,253,0.1)]">
+    <aside className="hidden md:flex lg:hidden flex-col w-72 h-screen bg-white border-r border-slate-100 sticky top-0 z-40 overflow-hidden shadow-[10px_0_30px_rgba(186,230,253,0.1)] print:hidden">
       {/* Header avec Logo */}
       <div className="p-8 flex items-center gap-4">
         <div className="relative w-12 h-12 p-2 bg-sky-50 rounded-xl flex items-center justify-center border border-sky-100 overflow-hidden">
@@ -120,7 +119,7 @@ export function BarreNavTablette() {
 
       {/* Footer / User Profile Area */}
       <div className="p-6 border-t border-slate-50 bg-slate-50/30">
-        <div className="flex items-center gap-3 p-3 rounded-2xl bg-white shadow-sm border border-slate-100 hover:border-sky-200 transition-colors cursor-pointer group">
+        <div className="flex items-center gap-3 p-3 rounded-2xl bg-white shadow-sm border border-slate-100 hover:border-sky-200 transition-colors duration-300 cursor-pointer group">
           <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-primary font-bold text-xs border border-sky-200 group-hover:bg-primary group-hover:text-white transition-colors duration-300">
             AD
           </div>
