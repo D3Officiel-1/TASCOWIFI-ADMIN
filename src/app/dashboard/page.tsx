@@ -40,6 +40,7 @@ import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { EmojiOracle } from '@/components/emoji-oracle';
+import Link from 'next/link';
 
 const data = [
   { name: '00:00', value: 400, baseline: 300 },
@@ -49,12 +50,6 @@ const data = [
   { name: '16:00', value: 1500, baseline: 1100 },
   { name: '20:00', value: 1100, baseline: 900 },
   { name: '23:59', value: 800, baseline: 500 },
-];
-
-const accessPoints = [
-  { name: 'Hall Principal', status: 'online', clients: 45, load: '24%' },
-  { name: 'Cafétéria', status: 'online', clients: 12, load: '8%' },
-  { name: 'Zone B - Bureau', status: 'warning', clients: 0, load: '0%' },
 ];
 
 const containerVariants = {
@@ -105,7 +100,7 @@ export default function DashboardPage() {
     }
   }, []);
 
-  // Requête pour les vouchers récents (limité à 5 pour le tableau)
+  // Requête pour les vouchers récents
   const recentVouchersQuery = useMemoFirebase(() => {
     return query(collection(db, 'vouchers'), orderBy('timestamp', 'desc'), limit(5));
   }, [db]);
@@ -132,10 +127,18 @@ export default function DashboardPage() {
     return zones.reduce((acc, zone: any) => acc + (zone.distributorsCount || 0), 0);
   }, [zones]);
 
-  // Calcul du nombre total d'utilisateurs dans chaque zone
+  // Calcul du nombre total d'utilisateurs
   const totalClients = useMemo(() => {
     if (!zones) return 0;
     return zones.reduce((acc, zone: any) => acc + (zone.clients || 0), 0);
+  }, [zones]);
+
+  // Top zones par clients
+  const topZones = useMemo(() => {
+    if (!zones) return [];
+    return [...zones]
+      .sort((a: any, b: any) => (b.clients || 0) - (a.clients || 0))
+      .slice(0, 3);
   }, [zones]);
 
   const stats = [
@@ -300,31 +303,41 @@ export default function DashboardPage() {
             <CardHeader className="p-6">
               <CardTitle className="text-lg font-black flex items-center gap-2">
                 <Signal className="h-5 w-5 text-sky-500" />
-                Bornes Actives
+                Zones les plus fréquentées
               </CardTitle>
-              <CardDescription className="text-xs font-medium">Statut des points d'accès</CardDescription>
+              <CardDescription className="text-xs font-medium">Répartition par secteur de distribution</CardDescription>
             </CardHeader>
             <CardContent className="p-6 pt-0 flex-1 space-y-4">
-              {accessPoints.map((ap, i) => (
+              {topZones.map((zone: any, i) => (
                 <div key={i} className="flex items-center justify-between p-3 rounded-2xl bg-slate-50/50 border border-slate-100/50 group hover:bg-white hover:shadow-md transition-all">
                   <div className="flex items-center gap-3">
-                    <div className={`h-2.5 w-2.5 rounded-full ${ap.status === 'online' ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`} />
+                    <div className={cn(
+                      "h-2.5 w-2.5 rounded-full",
+                      (zone.status === 'online' || !zone.status) ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'
+                    )} />
                     <div>
-                      <p className="text-sm font-bold text-slate-900">{ap.name}</p>
-                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{ap.clients} clients</p>
+                      <p className="text-sm font-bold text-slate-900">{zone.name}</p>
+                      <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">{zone.clients || 0} clients actifs</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[10px] font-black text-sky-500">{ap.load}</p>
+                    <p className="text-[10px] font-black text-sky-500">{zone.load || '0%'}</p>
                     <div className="w-12 h-1 bg-slate-100 rounded-full mt-1 overflow-hidden">
-                      <div className="h-full bg-sky-500" style={{ width: ap.load }} />
+                      <div className="h-full bg-sky-500" style={{ width: zone.load || '0%' }} />
                     </div>
                   </div>
                 </div>
               ))}
-              <Button variant="ghost" className="w-full mt-2 rounded-xl text-xs font-bold text-slate-400 hover:text-sky-500 hover:bg-sky-50 group">
-                Voir toutes les bornes <ArrowRight className="ml-2 h-3 w-3 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              {topZones.length === 0 && (
+                <div className="text-center py-10 text-slate-400 text-xs font-bold uppercase tracking-widest">
+                  Aucune zone active
+                </div>
+              )}
+              <Link href="/zones" className="block w-full">
+                <Button variant="ghost" className="w-full mt-2 rounded-xl text-xs font-bold text-slate-400 hover:text-sky-500 hover:bg-sky-50 group">
+                  Voir toutes les zones <ArrowRight className="ml-2 h-3 w-3 group-hover:translate-x-1 transition-transform" />
+                </Button>
+              </Link>
             </CardContent>
           </Card>
         </motion.div>
@@ -369,9 +382,9 @@ export default function DashboardPage() {
                       <TableCell className="py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full bg-sky-50 flex items-center justify-center text-sky-500 text-[10px] font-black">
-                            {v.user.substring(0, 2).toUpperCase()}
+                            {(v.user || 'CL').substring(0, 2).toUpperCase()}
                           </div>
-                          <span className="text-sm font-bold text-slate-700">{v.user}</span>
+                          <span className="text-sm font-bold text-slate-700">{v.user || 'CLIENT'}</span>
                         </div>
                       </TableCell>
                       <TableCell className="py-4 text-sm font-medium text-slate-500">{v.plan}</TableCell>
