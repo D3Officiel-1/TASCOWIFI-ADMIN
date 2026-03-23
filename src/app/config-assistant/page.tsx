@@ -159,23 +159,32 @@ export default function ConfigAssistantPage() {
 
                 <Separator className="bg-slate-50" />
 
-                {/* Redirection et Expérience */}
+                {/* Reconnexion Automatique */}
                 <div className="space-y-6">
                   <h3 className="text-sm font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
-                    <Globe className="h-4 w-4 text-sky-500" /> Redirection & Expérience de Connexion
+                    <Zap className="h-4 w-4 text-sky-500" /> Reconnexion Automatique (MAC Auth)
                   </h3>
-                  <div className="grid grid-cols-1 gap-6">
-                    <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">URL de Redirection (après login)</Label>
-                      <Input placeholder="https://www.google.com" className="rounded-xl h-12 border-slate-100 font-bold" />
-                      <p className="text-[10px] text-slate-400 font-medium">Page vers laquelle le client est envoyé automatiquement après avoir saisi son code.</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="flex items-center justify-between p-4 rounded-2xl bg-slate-50 border border-slate-100 md:col-span-2">
+                      <div className="space-y-0.5">
+                        <p className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                          <Shield className="h-4 w-4 text-slate-400" /> Activer l'Authentification MAC
+                        </p>
+                        <p className="text-xs text-slate-500 font-medium">Mémorise l'appareil pour éviter de resaisir le code à chaque déconnexion.</p>
+                      </div>
+                      <Switch defaultChecked />
                     </div>
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Message de Bienvenue personnalisé</Label>
-                      <Textarea 
-                        placeholder="Bienvenue sur le réseau TASCOWIFI ! Profitez de votre connexion." 
-                        className="rounded-xl border-slate-100 font-bold min-h-[100px] resize-none" 
-                      />
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Durée de mémorisation</Label>
+                      <div className="flex gap-2">
+                        <Input type="number" defaultValue="30" className="rounded-xl h-12 border-slate-100 font-bold" />
+                        <div className="h-12 flex items-center px-4 bg-slate-50 rounded-xl font-bold text-slate-400">Jours</div>
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs font-bold uppercase tracking-wider text-slate-400">Limite de changement d'appareil</Label>
+                      <Input type="number" defaultValue="3" className="rounded-xl h-12 border-slate-100 font-bold" />
+                      <p className="text-[10px] text-slate-400 font-medium">Nombre de fois qu'un utilisateur peut changer d'appareil avec le même code.</p>
                     </div>
                   </div>
                 </div>
