@@ -1,4 +1,3 @@
-
 {
   "entities": {
     "Voucher": {
@@ -8,14 +7,12 @@
       "properties": {
         "id": { "type": "string", "description": "Code d'accès alphanumérique généré." },
         "plan": { "type": "string", "description": "Durée du forfait (ex: 1 Heure)." },
-        "type": { "type": "string", "description": "Catégorie de service (ex: STANDARD, PREMIUM)." },
         "status": { 
           "type": "string", 
           "enum": ["ACTIF", "EXPIRÉ", "EN ATTENTE"],
           "description": "État actuel du ticket."
         },
         "user": { "type": "string", "description": "Nom ou référence de l'attributaire." },
-        "zoneId": { "type": "string", "description": "ID de la zone associée." },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "plan", "status"]

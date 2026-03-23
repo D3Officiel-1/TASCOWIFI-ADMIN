@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState, useMemo } from 'react';
@@ -25,7 +24,7 @@ import {
 } from '@/components/ui/select';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useFirestore, useDoc } from '@/firebase';
-import { generateVoucherCode, PLAN_MAPPING, TYPE_MAPPING } from '@/lib/voucher-utils';
+import { generateVoucherCode, PLAN_MAPPING } from '@/lib/voucher-utils';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 import { useToast } from '@/hooks/use-toast';
@@ -58,9 +57,8 @@ export function CreateVoucherForm() {
         const voucherData = {
           id: code,
           plan: PLAN_MAPPING[selectedPlan],
-          type: TYPE_MAPPING[selectedPlan],
           status: 'ACTIF',
-          user: 'CLIENT', // Valeur par défaut car le champ a été supprimé
+          user: 'CLIENT', 
           createdAt: new Date().toISOString(),
           timestamp: serverTimestamp(),
         };
@@ -128,10 +126,10 @@ export function CreateVoucherForm() {
                 <SelectValue placeholder="Sélectionner un plan" />
               </SelectTrigger>
               <SelectContent className="rounded-[28px] border-white/60 shadow-2xl backdrop-blur-3xl bg-white/90 p-2 border-[1.5px]">
-                <SelectItem value="1h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">1 Heure <span className="text-[10px] text-sky-400 ml-2">STANDARD</span></SelectItem>
-                <SelectItem value="3h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">3 Heures <span className="text-[10px] text-sky-400 ml-2">PREMIUM</span></SelectItem>
-                <SelectItem value="24h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">24 Heures <span className="text-[10px] text-sky-400 ml-2">FULL ACCESS</span></SelectItem>
-                <SelectItem value="7d" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">7 Jours <span className="text-[10px] text-sky-400 ml-2">EXECUTIVE</span></SelectItem>
+                <SelectItem value="1h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">1 Heure</SelectItem>
+                <SelectItem value="3h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">3 Heures</SelectItem>
+                <SelectItem value="24h" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">24 Heures</SelectItem>
+                <SelectItem value="7d" className="rounded-[18px] font-bold py-4 focus:bg-sky-50 transition-colors">7 Jours</SelectItem>
               </SelectContent>
             </Select>
           </div>

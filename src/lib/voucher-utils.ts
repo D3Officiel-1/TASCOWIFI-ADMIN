@@ -25,18 +25,11 @@ export function generateVoucherCode(
 }
 
 /**
- * Mappe les valeurs de durée vers les types de forfaits.
+ * Mappe les valeurs de durée vers les noms de forfaits.
  */
 export const PLAN_MAPPING: Record<string, string> = {
   '1h': '1 Heure',
   '3h': '3 Heures',
   '24h': '24 Heures',
   '7d': '7 Jours',
-};
-
-export const TYPE_MAPPING: Record<string, string> = {
-  '1h': 'STANDARD',
-  '3h': 'PREMIUM',
-  '24h': 'FULL ACCESS',
-  '7d': 'EXECUTIVE',
 };

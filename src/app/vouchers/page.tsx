@@ -111,8 +111,7 @@ export default function VouchersPage() {
   const filteredVouchers = (vouchers || []).filter(v => {
     const matchesSearch = v.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
       v.user.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      v.plan.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      v.type.toLowerCase().includes(searchQuery.toLowerCase());
+      v.plan.toLowerCase().includes(searchQuery.toLowerCase());
     
     const matchesStatus = statusFilter === 'TOUS' || v.status === statusFilter;
     
@@ -253,7 +252,6 @@ export default function VouchersPage() {
                         </div>
                         <div>
                           <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{v.plan}</p>
-                          <p className="text-sm font-black text-slate-900">{v.type}</p>
                         </div>
                       </div>
                       <Badge className={`shadow-none rounded-lg text-[10px] font-black px-2.5 py-1 ${
