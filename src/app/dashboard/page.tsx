@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { 
   Users, 
@@ -13,7 +13,8 @@ import {
   Clock,
   ArrowRight,
   Signal,
-  Map
+  Map,
+  UserCheck
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -125,6 +126,12 @@ export default function DashboardPage() {
 
   const { data: zones } = useCollection(zonesQuery);
 
+  // Calcul du nombre total de distributeurs agréés
+  const totalDistributors = useMemo(() => {
+    if (!zones) return 0;
+    return zones.reduce((acc, zone: any) => acc + (zone.distributorsCount || 0), 0);
+  }, [zones]);
+
   const stats = [
     {
       title: 'Clients',
@@ -151,10 +158,10 @@ export default function DashboardPage() {
       lightColor: 'bg-sky-50'
     },
     {
-      title: 'Débit',
-      value: '1.2 TB',
-      change: '+22%',
-      icon: Zap,
+      title: 'Distributeurs',
+      value: totalDistributors.toString(),
+      change: 'Agréés',
+      icon: UserCheck,
       color: 'bg-sky-600',
       lightColor: 'bg-sky-50'
     },
