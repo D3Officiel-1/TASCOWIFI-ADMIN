@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Map, 
   Plus, 
+  Minus,
   UserCheck, 
   Users, 
   Zap, 
@@ -33,7 +34,7 @@ import {
   DialogTrigger 
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { collection, deleteDoc, doc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, updateDoc } from 'firebase/firestore';
 import { useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { CreateZoneForm } from '@/components/create-zone-form';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -59,13 +60,15 @@ const itemVariants = {
 
 export default function ZonesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [detailZone, setDetailZone] = useState<any>(null);
+  const [detailZoneId, setDetailZoneId] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState(false);
   const db = useFirestore();
   const { toast } = useToast();
   
   const zonesQuery = useMemoFirebase(() => collection(db, 'zones'), [db]);
   const { data: zones, loading: loadingZones } = useCollection(zonesQuery);
+
+  const detailZone = zones?.find(z => z.id === detailZoneId);
 
   const handleDeleteZone = (zoneId: string) => {
     const zoneRef = doc(db, 'zones', zoneId);
@@ -76,6 +79,21 @@ export default function ZonesPage() {
       });
       errorEmitter.emit('permission-error', permissionError);
     });
+  };
+
+  const handleUpdateDistributors = (zoneId: string, currentCount: number, delta: number) => {
+    const newCount = Math.max(0, currentCount + delta);
+    const zoneRef = doc(db, 'zones', zoneId);
+    
+    updateDoc(zoneRef, { distributorsCount: newCount })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: zoneRef.path,
+          operation: 'update',
+          requestResourceData: { distributorsCount: newCount },
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      });
   };
 
   const copyToClipboard = (text: string) => {
@@ -156,7 +174,7 @@ export default function ZonesPage() {
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="rounded-2xl w-48 p-2 border-slate-100 shadow-xl bg-white/95 backdrop-blur-md">
                         <DropdownMenuItem 
-                          onClick={() => setDetailZone(zone)}
+                          onClick={() => setDetailZoneId(zone.id)}
                           className="rounded-xl px-3 py-2.5 font-bold text-slate-700 focus:bg-sky-50 focus:text-sky-500 cursor-pointer"
                         >
                           <Info className="h-4 w-4 mr-2" /> Voir Détails
@@ -197,7 +215,7 @@ export default function ZonesPage() {
                         variant="ghost" 
                         size="sm" 
                         className="h-8 rounded-lg text-xs font-black text-sky-500 hover:bg-sky-50 group"
-                        onClick={() => setDetailZone(zone)}
+                        onClick={() => setDetailZoneId(zone.id)}
                       >
                         Détails <ArrowUpRight className="ml-1 h-3 w-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </Button>
@@ -216,7 +234,7 @@ export default function ZonesPage() {
       )}
 
       {/* Modal de Détails de la Zone */}
-      <Dialog open={!!detailZone} onOpenChange={(open) => !open && setDetailZone(null)}>
+      <Dialog open={!!detailZoneId} onOpenChange={(open) => !open && setDetailZoneId(null)}>
         <DialogContent className="sm:max-w-[500px] p-0 bg-transparent border-none shadow-none">
           {detailZone && (
             <Card className="border-none shadow-2xl bg-white rounded-[40px] overflow-hidden border border-white/40">
@@ -284,8 +302,26 @@ export default function ZonesPage() {
                     </h3>
                     <div className="p-5 bg-slate-50 rounded-[28px] space-y-4">
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Distributeurs</span>
-                        <span className="text-xl font-black text-slate-900">{detailZone.distributorsCount || 1}</span>
+                        <span className="text-[9px] font-black text-slate-400 uppercase tracking-wider">Distributeurs Agréés</span>
+                        <div className="flex items-center gap-4 mt-1">
+                          <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-lg"
+                            onClick={() => handleUpdateDistributors(detailZone.id, detailZone.distributorsCount || 0, -1)}
+                          >
+                            <Minus className="h-4 w-4" />
+                          </Button>
+                          <span className="text-xl font-black text-slate-900">{detailZone.distributorsCount || 1}</span>
+                          <Button 
+                            variant="outline" 
+                            size="icon" 
+                            className="h-8 w-8 rounded-lg"
+                            onClick={() => handleUpdateDistributors(detailZone.id, detailZone.distributorsCount || 0, 1)}
+                          >
+                            <Plus className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -295,7 +331,7 @@ export default function ZonesPage() {
                   <Button 
                     variant="outline" 
                     className="w-full rounded-2xl h-12 font-bold border-slate-100 text-slate-400 hover:bg-slate-50"
-                    onClick={() => setDetailZone(null)}
+                    onClick={() => setDetailZoneId(null)}
                   >
                     Fermer les détails
                   </Button>
