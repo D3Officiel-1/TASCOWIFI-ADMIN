@@ -22,7 +22,7 @@ import {
   Trash2,
   CreditCard,
   Link as LinkIcon,
-  Sparkles,
+  Video,
   Paintbrush
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -47,7 +47,7 @@ interface PaymentButton {
   url: string;
 }
 
-type BgType = 'solid' | 'gradient' | 'animated';
+type BgType = 'solid' | 'gradient' | 'animated' | 'video';
 
 export default function PortalEditorPage() {
   const { toast } = useToast();
@@ -59,6 +59,7 @@ export default function PortalEditorPage() {
   const [primaryColor, setPrimaryColor] = useState('#0ea5e9');
   const [secondaryColor, setSecondaryColor] = useState('#6366f1');
   const [bgType, setBgType] = useState<BgType>('solid');
+  const [videoUrl, setVideoUrl] = useState('');
   const [welcomeMessage, setWelcomeMessage] = useState('Accès Internet Gratuit');
   const [buttonText, setButtonText] = useState('Se Connecter');
   const [logoUrl, setLogoUrl] = useState('https://i.postimg.cc/MH10bCsH/tascowifi.png');
@@ -117,6 +118,8 @@ export default function PortalEditorPage() {
         <a href="${btn.url}" class="btn-payment">${btn.label}</a>`).join('');
 
     let backgroundStyle = '';
+    let videoTag = '';
+
     if (bgType === 'solid') {
       backgroundStyle = `background-color: ${primaryColor};`;
     } else if (bgType === 'gradient') {
@@ -127,6 +130,12 @@ export default function PortalEditorPage() {
             background-size: 400% 400%;
             animation: gradient 15s ease infinite;
         `;
+    } else if (bgType === 'video' && videoUrl) {
+      backgroundStyle = `background: #000;`;
+      videoTag = `
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="${videoUrl}" type="video/mp4">
+    </video>`;
     }
 
     const animationCss = bgType === 'animated' ? `
@@ -134,6 +143,17 @@ export default function PortalEditorPage() {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
             100% { background-position: 0% 50%; }
+        }` : '';
+
+    const videoCss = bgType === 'video' ? `
+        #bg-video {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            min-width: 100%;
+            min-height: 100%;
+            z-index: -1;
+            object-fit: cover;
         }` : '';
 
     return `<!DOCTYPE html>
@@ -156,9 +176,10 @@ export default function PortalEditorPage() {
             ${backgroundStyle}
         }
         ${animationCss}
+        ${videoCss}
         .card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
             padding: 40px;
             border-radius: 32px;
             box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
@@ -166,6 +187,8 @@ export default function PortalEditorPage() {
             max-width: 380px;
             text-align: center;
             border: 1px solid rgba(255,255,255,0.4);
+            position: relative;
+            z-index: 10;
         }
         .logo { width: 80px; margin-bottom: 20px; }
         h1 { font-size: 24px; font-weight: 800; color: #0f172a; margin: 0 0 10px; }
@@ -218,6 +241,7 @@ export default function PortalEditorPage() {
     </style>
 </head>
 <body>
+    ${videoTag}
     <div class="card">
         <img src="${logoUrl}" alt="Logo" class="logo">
         <h1>${brandName}</h1>
@@ -242,7 +266,7 @@ export default function PortalEditorPage() {
     </div>
 </body>
 </html>`;
-  }, [brandName, primaryColor, secondaryColor, bgType, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons]);
+  }, [brandName, primaryColor, secondaryColor, bgType, videoUrl, welcomeMessage, buttonText, logoUrl, displayPlans, paymentButtons]);
 
   const copyCode = () => {
     navigator.clipboard.writeText(captivePortalHtml);
@@ -259,6 +283,7 @@ export default function PortalEditorPage() {
       background: `linear-gradient(-45deg, ${primaryColor}, ${secondaryColor}, ${primaryColor}, ${secondaryColor})`,
       backgroundSize: '400% 400%',
     };
+    if (bgType === 'video') return { backgroundColor: '#000' };
     return {};
   }, [bgType, primaryColor, secondaryColor]);
 
@@ -280,6 +305,7 @@ export default function PortalEditorPage() {
             setPrimaryColor('#0ea5e9');
             setSecondaryColor('#6366f1');
             setBgType('solid');
+            setVideoUrl('');
             setWelcomeMessage('Accès Internet Gratuit');
             setButtonText('Se Connecter');
             setLogoUrl('https://i.postimg.cc/MH10bCsH/tascowifi.png');
@@ -324,36 +350,51 @@ export default function PortalEditorPage() {
                         <SelectItem value="solid">Couleur Unie</SelectItem>
                         <SelectItem value="gradient">Dégradé Linéaire</SelectItem>
                         <SelectItem value="animated">Dégradé Animé</SelectItem>
+                        <SelectItem value="video">Arrière-plan Vidéo</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  {bgType === 'video' ? (
                     <div className="space-y-2">
-                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 1</Label>
-                      <div className="flex gap-2">
-                        <Input 
-                          type="color"
-                          value={primaryColor}
-                          onChange={(e) => setPrimaryColor(e.target.value)}
-                          className="w-full h-10 p-1 rounded-lg border-none cursor-pointer"
-                        />
-                      </div>
+                      <Label className="text-xs font-bold uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                        <Video className="h-3 w-3" /> URL de la Vidéo (Direct .mp4)
+                      </Label>
+                      <Input 
+                        placeholder="https://exemple.com/video.mp4"
+                        value={videoUrl}
+                        onChange={(e) => setVideoUrl(e.target.value)}
+                        className="rounded-xl border-slate-100 font-bold"
+                      />
                     </div>
-                    {(bgType === 'gradient' || bgType === 'animated') && (
+                  ) : (
+                    <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 2</Label>
+                        <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 1</Label>
                         <div className="flex gap-2">
                           <Input 
                             type="color"
-                            value={secondaryColor}
-                            onChange={(e) => setSecondaryColor(e.target.value)}
+                            value={primaryColor}
+                            onChange={(e) => setPrimaryColor(e.target.value)}
                             className="w-full h-10 p-1 rounded-lg border-none cursor-pointer"
                           />
                         </div>
                       </div>
-                    )}
-                  </div>
+                      {(bgType === 'gradient' || bgType === 'animated') && (
+                        <div className="space-y-2">
+                          <Label className="text-xs font-bold uppercase tracking-widest text-slate-400">Couleur 2</Label>
+                          <div className="flex gap-2">
+                            <Input 
+                              type="color"
+                              value={secondaryColor}
+                              onChange={(e) => setSecondaryColor(e.target.value)}
+                              className="w-full h-10 p-1 rounded-lg border-none cursor-pointer"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <Separator className="bg-slate-50" />
@@ -545,14 +586,27 @@ export default function PortalEditorPage() {
                 "mx-auto transition-all duration-500 border-[12px] border-slate-900 rounded-[48px] overflow-hidden shadow-2xl relative",
                 viewMode === 'mobile' ? "max-w-[340px] aspect-[9/19]" : "w-full aspect-video"
               )}>
-                <motion.div 
-                  className="absolute inset-0 z-0"
-                  animate={bgType === 'animated' ? {
-                    backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
-                  } : {}}
-                  transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
-                  style={currentBgStyle}
-                />
+                {bgType === 'video' && videoUrl ? (
+                  <video 
+                    autoPlay 
+                    muted 
+                    loop 
+                    playsInline 
+                    className="absolute inset-0 w-full h-full object-cover z-0"
+                    key={videoUrl}
+                  >
+                    <source src={videoUrl} type="video/mp4" />
+                  </video>
+                ) : (
+                  <motion.div 
+                    className="absolute inset-0 z-0"
+                    animate={bgType === 'animated' ? {
+                      backgroundPosition: ['0% 50%', '100% 50%', '0% 50%']
+                    } : {}}
+                    transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
+                    style={currentBgStyle}
+                  />
+                )}
                 
                 <div className="w-full h-full flex items-center justify-center p-8 overflow-y-auto relative z-10">
                   <div className="bg-white/95 backdrop-blur-xl p-10 rounded-[32px] shadow-xl w-full max-w-[320px] text-center border border-white/40">
