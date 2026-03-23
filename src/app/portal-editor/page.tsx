@@ -374,7 +374,7 @@ export default function PortalEditorPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-200px)] px-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:h-[calc(100vh-160px)] px-4">
         {/* COLONNE GAUCHE : PROTOTYPE (FIXE SUR LG) */}
         <div className="lg:col-span-7 lg:sticky lg:top-0 lg:h-full flex flex-col gap-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
@@ -500,7 +500,7 @@ export default function PortalEditorPage() {
         </div>
 
         {/* COLONNE DROITE : CONFIGURATION (SCROLLABLE SUR LG) */}
-        <div className="lg:col-span-5 h-full overflow-y-auto pr-2 scrollbar-hide">
+        <div className="lg:col-span-5 h-full overflow-y-auto pr-2 pb-10">
           <Card className="border-none shadow-sm rounded-[32px] bg-white overflow-hidden">
             <CardHeader className="p-8 border-b border-slate-50">
               <CardTitle className="flex items-center gap-3 text-xl font-black">
