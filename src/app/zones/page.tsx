@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -193,11 +192,7 @@ export default function ZonesPage() {
                   </div>
 
                   <div className="mt-6 space-y-4 pt-4 border-t border-dashed border-slate-100">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Zap className="h-4 w-4 text-emerald-500" />
-                        <span className="text-[10px] font-black text-slate-900 uppercase tracking-widest">Trafic : {zone.traffic || '0 Mbps'}</span>
-                      </div>
+                    <div className="flex items-center justify-end">
                       <Button 
                         variant="ghost" 
                         size="sm" 
