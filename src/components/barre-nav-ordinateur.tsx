@@ -85,22 +85,12 @@ export function BarreNavOrdinateur() {
         </nav>
       </div>
 
-      {/* Right Side: Search, Status, Profile */}
+      {/* Right Side: Status, Profile */}
       <div className="flex items-center gap-6">
         {/* Network Status */}
         <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 rounded-full border border-emerald-100">
           <div className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           <span className="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Réseau Actif</span>
-        </div>
-
-        <div className="flex items-center gap-2 border-r border-slate-100 pr-6 mr-2">
-          <Button variant="ghost" size="icon" className="rounded-xl text-slate-400 hover:text-sky-500 hover:bg-sky-50 relative">
-            <Bell className="h-5 w-5" />
-            <span className="absolute top-2.5 right-2.5 h-2 w-2 bg-destructive rounded-full border-2 border-white" />
-          </Button>
-          <Button variant="ghost" size="icon" className="rounded-xl text-slate-400 hover:text-sky-500 hover:bg-sky-50">
-            <Search className="h-5 w-5" />
-          </Button>
         </div>
 
         {/* User Profile */}
