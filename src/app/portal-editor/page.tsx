@@ -219,11 +219,12 @@ export default function PortalEditorPage() {
         ${videoCss}
         .card {
             padding: 40px;
-            width: 100%;
-            max-width: 380px;
+            width: 90%;
+            max-width: 400px;
             text-align: center;
             position: relative;
             z-index: 10;
+            box-sizing: border-box;
             ${cardCss}
         }
         .logo { width: 80px; margin-bottom: 20px; }
@@ -679,9 +680,9 @@ export default function PortalEditorPage() {
                   />
                 )}
                 
-                <div className="w-full h-full flex items-center justify-center p-8 overflow-y-auto relative z-10">
+                <div className="w-full h-full flex items-center justify-center p-4 md:p-8 overflow-y-auto relative z-10">
                   <div className={cn(
-                    "p-10 transition-all duration-300 w-full max-w-[320px] text-center border relative",
+                    "p-6 md:p-10 transition-all duration-300 w-[90%] max-w-[400px] text-center border relative",
                     currentCardClasses
                   )}>
                     <img src={logoUrl} alt="Logo Preview" className="w-16 mx-auto mb-6" />
